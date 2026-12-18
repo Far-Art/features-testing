@@ -100,6 +100,11 @@ export const routes: Routes = [
             import('./pages/format-demo/format-demo').then((module) => module.FormatDemo)
     },
     {
+        path: 'value-flash',
+        loadComponent: () =>
+            import('./pages/value-flash-demo/value-flash-demo').then((module) => module.ValueFlashDemo)
+    },
+    {
         path: 'text-truncate',
         loadComponent: () =>
             import('./pages/text-truncate-demo/text-truncate-demo').then(

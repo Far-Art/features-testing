@@ -1,0 +1,291 @@
+<section
+    class="value-flash-playground"
+    aria-labelledby="value-flash-playground-title"
+>
+    <div class="value-flash-playground__heading">
+        <h2 id="value-flash-playground-title">מגרש משחקים</h2>
+        <p>
+            כל תצוגה כאן נושאת את <code>imsValueFlash</code> עצמה, קשורה לפקד אחד שמשתנה בלולאה. שנו ערכים בזמן שההבזק מתנגן, או הקפיאו אותו ברגע אחד וגררו את הסמן. בסוף העתיקו את
+            ההגדרות מתחתית העמוד.
+        </p>
+    </div>
+
+    <div class="value-flash-playground__layout">
+        <div
+            class="value-flash-playground__stage-column"
+            [style.--ims-color-value-changed]="fill()"
+        >
+            <div class="value-flash-playground__stage">
+                <label class="value-flash-playground__preview-field">
+                    <span>סה״כ לתשלום</span>
+                    <input
+                        imsInput
+                        readonly
+                        dir="ltr"
+                        [value]="amount() | number: '1.2-2'"
+                        [imsValueFlash]="tick"
+                        [imsValueFlashDuration]="duration()"
+                        [imsValueFlashEffect]="shape()"
+                    />
+                </label>
+
+                <table
+                    ims-table
+                    class="value-flash-playground__preview-table"
+                >
+                    <thead>
+                        <tr>
+                            <th scope="col">מטבע</th>
+                            <th
+                                scope="col"
+                                class="ims-table-new__cell--numeric"
+                            >
+                                שער
+                            </th>
+                            <th scope="col">קוד</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>דולר</td>
+                            <td class="ims-table-new__cell--numeric">3.712</td>
+                            <td><span dir="ltr">USD</span></td>
+                        </tr>
+                        <tr>
+                            <td>אירו</td>
+                            <td
+                                class="ims-table-new__cell--numeric"
+                                [imsValueFlash]="tick"
+                                [imsValueFlashDuration]="duration()"
+                                [imsValueFlashEffect]="shape()"
+                            >
+                                {{ 4 + (count() % 40) / 1000 | number: '1.3-3' }}
+                            </td>
+                            <td><span dir="ltr">EUR</span></td>
+                        </tr>
+                        <tr>
+                            <td>לירה</td>
+                            <td class="ims-table-new__cell--numeric">4.731</td>
+                            <td><span dir="ltr">GBP</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div
+                    class="value-flash-playground__preview-card"
+                    [imsValueFlash]="tick"
+                    [imsValueFlashDuration]="duration()"
+                    [imsValueFlashEffect]="shape()"
+                >
+                    <strong>{{ count() }}</strong>
+                    <span>עדכונים</span>
+                </div>
+            </div>
+
+            <div
+                class="value-flash-playground__timeline"
+                aria-hidden="true"
+                [style.background-image]="timelineGradient()"
+            >
+                <span
+                    class="value-flash-playground__tick"
+                    [style.inset-inline-start.%]="shape().peakAt"
+                ></span>
+                <span
+                    class="value-flash-playground__tick"
+                    [style.inset-inline-start.%]="shape().coolAt"
+                ></span>
+                @if (frozen()) {
+                    <span
+                        class="value-flash-playground__marker"
+                        [style.inset-inline-start.%]="(freezeShownAt() / duration()) * 100"
+                    ></span>
+                }
+            </div>
+            <p class="value-flash-playground__timeline-legend">
+                <span>שיא ב־{{ (duration() * shape().peakAt) / 100 | number: '1.0-0' }}ms</span>
+                <span>התקררות ב־{{ (duration() * shape().coolAt) / 100 | number: '1.0-0' }}ms</span>
+                <span>סוף ב־{{ duration() }}ms</span>
+            </p>
+
+            <fieldset class="value-flash-playground__group">
+                <legend>ניגון</legend>
+                <div class="value-flash-playground__row">
+                    <label class="value-flash-playground__check">
+                        <input
+                            type="checkbox"
+                            [checked]="playing()"
+                            (change)="onPlayingChange($event)"
+                        />
+                        <span>ניגון רציף</span>
+                    </label>
+                    <button
+                        ims-button
+                        type="button"
+                        (click)="flashOnce()"
+                    >
+                        הבזק אחד
+                    </button>
+                </div>
+                <label class="value-flash-playground__range">
+                    <span>השהיה בין הבזקים</span>
+                    <input
+                        type="range"
+                        min="0"
+                        max="3000"
+                        step="50"
+                        [value]="pause()"
+                        (input)="onNumber('pause', $event)"
+                    />
+                    <output>{{ pause() }}ms</output>
+                </label>
+                <label class="value-flash-playground__check">
+                    <input
+                        type="checkbox"
+                        [checked]="frozen()"
+                        (change)="onFrozenChange($event)"
+                    />
+                    <span>הקפאה ברגע אחד</span>
+                </label>
+                <label class="value-flash-playground__range">
+                    <span>הרגע המוקפא</span>
+                    <input
+                        type="range"
+                        min="0"
+                        step="1"
+                        [max]="duration()"
+                        [value]="freezeShownAt()"
+                        [disabled]="!frozen()"
+                        (input)="onNumber('freezeAt', $event)"
+                    />
+                    <output>{{ freezeShownAt() }}ms</output>
+                </label>
+            </fieldset>
+        </div>
+
+        <div class="value-flash-playground__controls">
+            <fieldset class="value-flash-playground__group">
+                <legend>תזמון</legend>
+                <label class="value-flash-playground__range">
+                    <span>משך</span>
+                    <input
+                        type="range"
+                        min="100"
+                        max="3000"
+                        step="10"
+                        [value]="duration()"
+                        (input)="onNumber('duration', $event)"
+                    />
+                    <output>{{ duration() }}ms</output>
+                </label>
+                <label class="value-flash-playground__range">
+                    <span>שיא</span>
+                    <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="1"
+                        [value]="shape().peakAt"
+                        (input)="onPeakAt($event)"
+                    />
+                    <output>{{ shape().peakAt }}%</output>
+                </label>
+                <label class="value-flash-playground__range">
+                    <span>התקררות</span>
+                    <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="1"
+                        [value]="shape().coolAt"
+                        (input)="onCoolAt($event)"
+                    />
+                    <output>{{ shape().coolAt }}%</output>
+                </label>
+                @for (easing of easings; track easing.key) {
+                    <label class="value-flash-playground__field">
+                        <span>{{ easing.label }}</span>
+                        <input
+                            imsInput
+                            dir="ltr"
+                            spellcheck="false"
+                            autocomplete="off"
+                            list="value-flash-playground-easings"
+                            [class.ims-input--invalid]="easingInvalid(easing.key)"
+                            [attr.aria-invalid]="easingInvalid(easing.key)"
+                            [value]="easingDrafts()[easing.key]"
+                            (input)="onEasing(easing.key, $event)"
+                        />
+                    </label>
+                }
+                <datalist id="value-flash-playground-easings">
+                    @for (preset of easingPresets; track preset) {
+                        <option [value]="preset"></option>
+                    }
+                </datalist>
+            </fieldset>
+
+            <fieldset class="value-flash-playground__group">
+                <legend>צבע</legend>
+                <label class="value-flash-playground__color">
+                    <input
+                        type="color"
+                        [value]="fill()"
+                        (input)="onColor($event)"
+                    />
+                    <span>צבע ההבזק</span>
+                    <code>{{ fill() }}</code>
+                </label>
+                <label class="value-flash-playground__range">
+                    <span>מילוי בשיא · % צבע מול רקע האלמנט</span>
+                    <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="1"
+                        [value]="shape().peakFill"
+                        (input)="onPercent('peakFill', $event)"
+                    />
+                    <output>{{ shape().peakFill }}%</output>
+                </label>
+                <label class="value-flash-playground__range">
+                    <span>מילוי בהתקררות · % צבע מול רקע האלמנט</span>
+                    <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="1"
+                        [value]="shape().coolFill"
+                        (input)="onPercent('coolFill', $event)"
+                    />
+                    <output>{{ shape().coolFill }}%</output>
+                </label>
+            </fieldset>
+
+            <fieldset class="value-flash-playground__group">
+                <legend>הגדרות להעתקה</legend>
+                <pre
+                    class="value-flash-playground__export"
+                    dir="ltr"
+                ><code>{{ exportText() }}</code></pre>
+                <div class="value-flash-playground__row">
+                    <button
+                        ims-button
+                        ims-button-variation="primary"
+                        type="button"
+                        (click)="copyExport()"
+                    >
+                        {{ copied() ? 'הועתק' : 'העתקה' }}
+                    </button>
+                    <button
+                        ims-button
+                        type="button"
+                        (click)="reset()"
+                    >
+                        איפוס לברירת המחדל
+                    </button>
+                </div>
+            </fieldset>
+        </div>
+    </div>
+</section>

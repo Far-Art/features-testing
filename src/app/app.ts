@@ -21,7 +21,8 @@ const DEMO_CATEGORIES: readonly DemoCategory[] = [
             {path: '/selection', label: 'בחירה והשלמה'},
             {path: '/datepicker', label: 'תאריכים'},
             {path: '/pattern', label: 'תבניות קלט'},
-            {path: '/format', label: 'פורמט מספרים'}
+            {path: '/format', label: 'פורמט מספרים'},
+            {path: '/value-flash', label: 'סימון שינויים'}
         ]
     },
     {
