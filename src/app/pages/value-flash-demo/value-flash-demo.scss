@@ -55,6 +55,31 @@
     font-size: 0.875rem;
 }
 
+.value-flash-demo__cart {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1rem;
+    margin: 0;
+}
+
+.value-flash-demo__cart-item {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--ims-color-border);
+    border-radius: 0.5rem;
+}
+
+.value-flash-demo__cart-item dt {
+    color: var(--ims-color-on-surface-muted);
+    font-size: 0.875rem;
+}
+
+.value-flash-demo__cart-item dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
 .value-flash-demo__toolbar {
     display: flex;
     flex-wrap: wrap;

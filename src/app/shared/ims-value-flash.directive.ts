@@ -1,4 +1,4 @@
-import { AfterContentChecked, Directive, ElementRef, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
+import { AfterContentChecked, Directive, ElementRef, Signal, computed, effect, inject, input, isSignal, numberAttribute, signal, untracked } from '@angular/core';
 import { AbstractControl, NgControl, NgModel } from '@angular/forms';
 
 /** Flash color when no `--ims-color-value-changed` reaches the host. */
@@ -55,12 +55,13 @@ export const IMS_VALUE_FLASH_DEFAULT_EFFECT: ImsValueFlashEffect = {
 };
 
 /**
- * Flashes the host's background a pale amber when a form control's value
- * changes, then fades it back to the host's own background.
+ * Flashes the host's background a pale amber when the value of a form control
+ * or a signal changes, then fades it back to the host's own background.
  *
  * ```html
  * <input imsInput [formControl]="total" imsValueFlash />
  * <td [imsValueFlash]="row.controls.price">{{ row.controls.price.value }}</td>
+ * <output [imsValueFlash]="sum">{{ sum() }}</output>
  * ```
  *
  * - A bare attribute watches the control bound to the host itself, through
@@ -68,9 +69,13 @@ export const IMS_VALUE_FLASH_DEFAULT_EFFECT: ImsValueFlashEffect = {
  *   nothing.
  * - Any other element names the control to watch. Any `AbstractControl` works: a
  *   `FormGroup` or `FormArray` flashes when any of its descendants changes.
- * - Only a real change flashes. A `setValue` with the value the control already
- *   holds doesn't, and neither does enabling or disabling a child: values are
- *   compared with `getRawValue()`, by content.
+ * - A signal is passed itself, not called: `sum`, not `sum()`. Any signal works,
+ *   `computed`, `input` and `model` included. One that holds a control watches
+ *   that control.
+ * - Only a real change flashes. Values are compared by content, so setting an
+ *   equal value doesn't, and neither does enabling or disabling a control's
+ *   child. A signal set several times in one turn flashes once, and not at all
+ *   if it ends where it started.
  * - A change during a flash starts it over.
  * - Only the background color animates. The color is `--ims-color-value-changed`,
  *   read from the host when the flash starts, so a page can override it on the
@@ -88,10 +93,10 @@ export const IMS_VALUE_FLASH_DEFAULT_EFFECT: ImsValueFlashEffect = {
 })
 export class ImsValueFlashDirective implements AfterContentChecked {
     /**
-     * The control to watch. An empty value, as from a bare attribute, uses the
-     * host's own. `null` and `undefined` turn the flash off.
+     * The control or signal to watch. An empty value, as from a bare attribute,
+     * uses the host's own control. `null` and `undefined` turn the flash off.
      */
-    readonly control = input<AbstractControl | '' | null | undefined>(undefined, { alias: 'imsValueFlash' });
+    readonly source = input<AbstractControl | Signal<unknown> | '' | null | undefined>(undefined, { alias: 'imsValueFlash' });
 
     /** Length of one flash, in milliseconds. */
     readonly duration = input<number, number | string | null | undefined>(IMS_VALUE_FLASH_DEFAULT_DURATION, {
@@ -113,19 +118,52 @@ export class ImsValueFlashDirective implements AfterContentChecked {
     /** The control that form directive is bound to. It can be swapped for another. */
     private readonly hostControl = signal<AbstractControl | null>(null);
 
-    private readonly watched = computed(() => {
-        const control = this.control();
-        return control === '' ? this.hostControl() : control;
+    /** What to watch: the source, or the control it stands for. */
+    private readonly watched = computed<AbstractControl | Signal<unknown> | null | undefined>(() => {
+        const source = this.source();
+
+        if (source === '') {
+            return this.hostControl();
+        }
+
+        if (isSignal(source)) {
+            const held = source();
+            return held instanceof AbstractControl ? held : source;
+        }
+
+        return source;
     });
+
+    /** The watched signal and the last value seen in it. `null` while none is watched. */
+    private seen: { readonly source: Signal<unknown>; readonly value: unknown } | null = null;
 
     /** The running flash, if any. */
     private animation: Animation | null = null;
 
     constructor() {
+        effect(() => {
+            const source = this.watched();
+            const previous = this.seen;
+
+            if (!isSignal(source)) {
+                this.seen = null;
+                return;
+            }
+
+            const value = source();
+            this.seen = { source, value };
+
+            // The first value of a signal is the baseline: binding one, or
+            // swapping it for another, never flashes.
+            if (previous?.source === source && !sameValue(previous.value, value)) {
+                this.flash();
+            }
+        });
+
         effect((onCleanup) => {
             const control = this.watched();
 
-            if (!control) {
+            if (!control || isSignal(control)) {
                 return;
             }
 
@@ -224,11 +262,13 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Whether two control values hold the same content.
+ * Whether two values hold the same content.
  *
- * A `FormGroup` or `FormArray` builds a new value on every change, so arrays
- * and objects compare by their entries. An object that reduces to a primitive,
- * such as a `Date` or a Luxon `DateTime`, compares by that primitive.
+ * A `FormGroup`, a `FormArray` or a `computed` can build a new value every time,
+ * so arrays, sets, maps and plain objects compare by their entries. An object
+ * that reduces to a primitive, such as a `Date` or a Luxon `DateTime`, compares
+ * by that primitive. Any other object, such as a `File`, equals only itself: its
+ * entries don't tell what it holds.
  */
 function sameValue(a: unknown, b: unknown): boolean {
     if (Object.is(a, b)) {
@@ -248,10 +288,21 @@ function sameValue(a: unknown, b: unknown): boolean {
         return a.length === other.length && a.every((item, index) => sameValue(item, other[index]));
     }
 
-    const primitive: unknown = a.valueOf();
+    if (a instanceof Set || a instanceof Map) {
+        return sameValue([...(a as Iterable<unknown>)], [...(b as Iterable<unknown>)]);
+    }
+
+    const prototype: unknown = Object.getPrototypeOf(a);
+
+    // Without a prototype there is no `valueOf` to call.
+    const primitive: unknown = prototype === null ? a : a.valueOf();
 
     if (primitive !== a) {
         return Object.is(primitive, b.valueOf());
+    }
+
+    if (prototype !== null && prototype !== Object.prototype) {
+        return false;
     }
 
     const entriesA = a as Record<string, unknown>;

@@ -2,7 +2,7 @@
     <header class="page-heading">
         <h1>imsValueFlash · סימון ערך שהשתנה</h1>
         <p>
-            הדירקטיבה מקבלת <code>AbstractControl</code>, או לוקחת את הפקד של האלמנט עצמו כשכותבים רק <code dir="ltr">imsValueFlash</code>. כשהערך שלו משתנה רקע האלמנט שהיא יושבת עליו מבזיק בענבר בהיר ודוהה חזרה לרקע של האלמנט עצמו. רק צבע הרקע משתנה. רק שינוי אמיתי מהבהב:
+            הדירקטיבה מקבלת <code>AbstractControl</code> או <code>Signal</code>, או לוקחת את הפקד של האלמנט עצמו כשכותבים רק <code dir="ltr">imsValueFlash</code>. כשהערך שלו משתנה רקע האלמנט שהיא יושבת עליו מבזיק בענבר בהיר ודוהה חזרה לרקע של האלמנט עצמו. רק צבע הרקע משתנה. רק שינוי אמיתי מהבהב:
             <code>setValue</code> עם אותו ערך לא. הצבע הוא <code dir="ltr">--ims-color-value-changed</code>, והמשך הוא <code dir="ltr">imsValueFlashDuration</code> (ברירת מחדל 800ms). את צורת ההבזק — תזמון, האטה
             ועוצמה — משנה <code dir="ltr">imsValueFlashEffect</code>.
         </p>
@@ -62,6 +62,58 @@
                 />
             </label>
         </form>
+    </section>
+
+    <section
+        class="value-flash-demo__card"
+        aria-labelledby="value-flash-signals-title"
+    >
+        <h2 id="value-flash-signals-title">סיגנלים</h2>
+        <p>
+            מעבירים את הסיגנל עצמו, בלי לקרוא לו: <code dir="ltr">[imsValueFlash]="cartTotal"</code>. הסכום מהבהב בכל שינוי כמות. המשלוח מחושב מחדש יחד איתו, אבל מהבהב רק כשהמחיר שלו באמת משתנה, במעבר הסף של 100 ₪.
+        </p>
+
+        <div class="value-flash-demo__toolbar">
+            <button
+                ims-button
+                type="button"
+                (click)="changeCart(1)"
+            >
+                הוספת פריט
+            </button>
+            <button
+                ims-button
+                type="button"
+                [disabled]="cartQuantity() === 0"
+                (click)="changeCart(-1)"
+            >
+                הסרת פריט
+            </button>
+        </div>
+
+        <dl class="value-flash-demo__cart">
+            <div
+                class="value-flash-demo__cart-item"
+                [imsValueFlash]="cartQuantity"
+            >
+                <dt>כמות</dt>
+                <dd>{{ cartQuantity() }}</dd>
+            </div>
+            <div
+                class="value-flash-demo__cart-item"
+                [imsValueFlash]="cartTotal"
+            >
+                <dt>סכום</dt>
+                <dd>{{ cartTotal() }} ₪</dd>
+            </div>
+            <div
+                class="value-flash-demo__cart-item"
+                [imsValueFlash]="cartShipping"
+            >
+                <dt>משלוח</dt>
+                <dd>{{ cartShipping() === 0 ? 'חינם' : cartShipping() + ' ₪' }}</dd>
+            </div>
+        </dl>
     </section>
 
     <section

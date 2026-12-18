@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ImsButton } from '../../components/ims-button';
@@ -22,6 +22,14 @@ const INITIAL_RATES = [
     { code: 'CHF', name: 'פרנק שוויצרי', rate: 4.198 },
     { code: 'JPY', name: 'ין יפני (100)', rate: 2.451 },
 ];
+
+/** Price of one item in the signals cart. */
+const CART_ITEM_PRICE = 25;
+
+/** A cart that reaches this total ships for free. */
+const FREE_SHIPPING_FROM = 100;
+
+const SHIPPING_PRICE = 20;
 
 /** Gap between two automatic refreshes, in milliseconds. */
 const AUTO_REFRESH_INTERVAL = 1500;
@@ -46,6 +54,12 @@ export class ValueFlashDemo {
     /** Derived from `order`. Kept outside the group, so setting it doesn't re-emit the group. */
     protected readonly total = new FormControl(this.computeTotal(), { nonNullable: true });
 
+    protected readonly cartQuantity = signal(3);
+
+    protected readonly cartTotal = computed(() => this.cartQuantity() * CART_ITEM_PRICE);
+
+    protected readonly cartShipping = computed(() => (this.cartTotal() >= FREE_SHIPPING_FROM ? 0 : SHIPPING_PRICE));
+
     protected readonly rates = new FormArray<RateGroup>(
         INITIAL_RATES.map(
             (rate) =>
@@ -67,6 +81,11 @@ export class ValueFlashDemo {
     constructor() {
         this.order.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.total.setValue(this.computeTotal()));
         inject(DestroyRef).onDestroy(() => this.stopAutoRefresh());
+    }
+
+    /** Adds `step` items to the signals cart, or takes them out of it. */
+    protected changeCart(step: number): void {
+        this.cartQuantity.update((quantity) => Math.max(0, quantity + step));
     }
 
     /** Moves one or two rates by up to half a percent, as a server push would. */
