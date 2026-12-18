@@ -563,8 +563,16 @@ export class ImsPatternDirective {
     // A sibling may have rewritten the display on the way out: `imsFormat` groups the number on
     // blur. What it wrote is no longer a number to read, so the last accepted value stands in.
     const value = Number.isNaN(Number(shown)) ? this.acceptedValue : shown;
+    const excess = this.outOfRange(value);
 
-    this.announce(this.word(this.outOfRange(value)));
+    // Only a value outside the range has anything to say. `word` answers a field's own
+    // `imsPatternMessage` whatever the cause, so without this every edited field that sets
+    // one would repeat its refusal sentence each time it is left.
+    if (excess === null) {
+      return;
+    }
+
+    this.announce(this.word(excess));
   }
 
   /**
