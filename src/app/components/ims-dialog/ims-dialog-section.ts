@@ -16,6 +16,7 @@ import {
   IMS_READONLY_HOST_PARENT,
   IMS_READONLY_STATE,
   ImsReadonlyStateProvider,
+  resolveImsReadonly,
 } from '../../shared/readonly.directive';
 import { ImsDialogSection, ImsDialogSectionRegistry } from './ims-dialog-section-registry';
 import {
@@ -141,18 +142,27 @@ export class ImsDialogToolbar {}
       useExisting: forwardRef(() => ImsDialogContent),
     },
     {
+      // The dialog's own state, for a `ReadonlyDirective` on this same host.
       provide: IMS_READONLY_HOST_PARENT,
-      useFactory: () =>
-        inject(IMS_DIALOG_CONFIG, { optional: true })?.readonlySignal ?? signal(false),
+      useFactory: (): ImsReadonlyStateProvider => {
+        const config = inject(IMS_DIALOG_CONFIG, { optional: true });
+        return {
+          readonlySignal: config?.readonlySignal ?? signal(false),
+          lockedSignal: config?.lockedSignal ?? signal(false),
+        };
+      },
     },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ims-dialog-content',
     '[class.ims-readonly]': 'readonlySignal()',
+    '[class.ims-readonly-locked]': 'lockedSignal()',
     '[attr.disabled]': 'readonlySignal() ? "" : null',
     '[attr.ims-readonly-provider]': 'inherited() ? null : readonlySignal()',
     '[attr.ims-readonly-inherited]': 'inherited() ? readonlySignal() : null',
+    // A dialog's lock starts here: no provider sits above the content.
+    '[attr.ims-readonly-lock-provider]': 'lockedSignal() ? "" : null',
   },
 })
 export class ImsDialogContent extends ImsDialogSectionBase implements ImsReadonlyStateProvider {
@@ -160,34 +170,40 @@ export class ImsDialogContent extends ImsDialogSectionBase implements ImsReadonl
   private readonly config = inject(IMS_DIALOG_CONFIG, { optional: true }) as
     | ImsDialogRuntimeConfig
     | null;
-  /** Local readonly state. `null` and `undefined` inherit the dialog state. */
+  /** Local readonly state. `null` and `undefined` inherit the dialog state. Ignored while the dialog is locked. */
   readonly localReadonly = input<boolean | null | undefined>(null, { alias: 'ims-readonly' });
 
-  /** Allows the local state to replace an inherited readonly dialog state. */
+  /** Allows the local state to replace an inherited readonly dialog state. Never applies under a lock. */
   readonly overrideDialogReadonly = input<boolean, boolean | string | null | undefined>(false, {
     alias: 'ims-readonly-override-parent',
     transform: booleanAttribute,
   });
 
-  private readonly dialogReadonly = computed(() => this.config?.readonlySignal() ?? false);
+  private readonly state = computed(() =>
+    resolveImsReadonly(
+      {
+        readonly: this.config?.readonlySignal() ?? false,
+        locked: this.config?.lockedSignal() ?? false,
+      },
+      {
+        readonly: this.localReadonly(),
+        overrideParent: this.overrideDialogReadonly(),
+        locked: false,
+      },
+    ),
+  );
 
   /**
-   * Whether the effective state is the dialog's: no local value is set, or the
-   * local `false` sits under a readonly dialog it may not override.
+   * Whether the effective state is the dialog's: the dialog is locked, no local
+   * value is set, or the local `false` sits under a readonly dialog it may not
+   * override.
    */
-  protected readonly inherited = computed(() => {
-    const localReadonly = this.localReadonly();
+  protected readonly inherited = computed(() => this.state().inherited);
 
-    if (localReadonly === null || localReadonly === undefined) {
-      return true;
-    }
+  readonly readonlySignal = computed(() => this.state().readonly);
 
-    return !localReadonly && this.dialogReadonly() && !this.overrideDialogReadonly();
-  });
-
-  readonly readonlySignal = computed(() =>
-    this.inherited() ? this.dialogReadonly() : this.localReadonly() === true,
-  );
+  /** True while the dialog is locked. Passed on to every provider inside the content. */
+  readonly lockedSignal = computed(() => this.state().locked);
 }
 
 /**

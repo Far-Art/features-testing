@@ -5,6 +5,7 @@ import {
   ImsDialogContentType,
   ImsDialogMode,
   ImsDialogOpenOptions,
+  ImsDialogReadonlyOptions,
   ImsDialogSeverity,
   ImsDialogTitleAlign,
 } from './ims-dialog.types';
@@ -99,6 +100,7 @@ export class ImsDialogBuilder<C = unknown, Confirmation extends boolean = false>
   private materialIconName: string | null = null;
   private readonly detailLines: string[] = [];
   private dialogMode: ImsDialogMode = 'standard';
+  private locked = false;
   private labels: ImsDialogConfirmationLabels | null = null;
   private insideClassName: string | null = null;
 
@@ -245,13 +247,16 @@ export class ImsDialogBuilder<C = unknown, Confirmation extends boolean = false>
    * `ims-dialog-actions`. The readonly state is provided only to
    * `ims-dialog-content`, leaving the title, toolbar, and actions interactive.
    *
+   * @param options `locked: true` locks the content readonly, so nothing in it
+   * can become editable until `ImsDialogRef.setLocked(false)`.
    * @returns This builder for continued chaining.
    */
-  asReadonly(): ImsDialogBuilder<C, Confirmation> {
+  asReadonly(options: ImsDialogReadonlyOptions = {}): ImsDialogBuilder<C, Confirmation> {
     this.dialogMode =
       this.dialogMode === 'confirmation' || this.dialogMode === 'confirmation-readonly'
         ? 'confirmation-readonly'
         : 'readonly';
+    this.locked = options.locked ?? false;
     return this;
   }
 
@@ -274,6 +279,7 @@ export class ImsDialogBuilder<C = unknown, Confirmation extends boolean = false>
       iconRequested: this.hasIcon,
       iconName: this.materialIconName ?? this.defaultIconName,
       mode: this.dialogMode,
+      locked: this.locked,
       confirmationLabels: this.labels,
       data: this.customData,
       hasData: this.hasCustomData,

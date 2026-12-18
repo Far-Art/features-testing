@@ -86,6 +86,7 @@ export class ImsDialogShell {
   readonly confirmationMode =
     this.config.mode === 'confirmation' || this.config.mode === 'confirmation-readonly';
   readonly readonlyMode = this.config.readonlySignal;
+  readonly lockedMode = this.config.lockedSignal;
   readonly contentComponentType = (() => {
     const content = this.config.content;
     return typeof content === 'function' ? (content as Type<unknown>) : null;

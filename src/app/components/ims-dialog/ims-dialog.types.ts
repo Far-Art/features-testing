@@ -47,10 +47,26 @@ export interface ImsDialogConfig<D = unknown> extends DialogConfig<D> {
   readonly closeButtonLabel?: string;
 }
 
+/** Options accepted by the builder `asReadonly()` method. */
+export interface ImsDialogReadonlyOptions {
+  /**
+   * Locks the content: it stays readonly whatever it asks for, and
+   * `ims-readonly-override-parent` has no effect inside it.
+   * `ImsDialogRef.setReadonly(false)` can't lift the lock;
+   * `ImsDialogRef.setLocked(false)` can.
+   *
+   * @defaultValue `false`
+   */
+  readonly locked?: boolean;
+}
+
 export interface ImsDialogRuntimeConfig<D = unknown> {
   readonly severity: ImsDialogSeverity;
   readonly mode: ImsDialogMode;
+  /** Effective readonly state: readonly, or locked. */
   readonly readonlySignal: Signal<boolean>;
+  /** Whether the content is locked readonly. */
+  readonly lockedSignal: Signal<boolean>;
   readonly content: ImsDialogContentType | null;
   readonly title: string;
   readonly icon: string | null;
@@ -76,6 +92,8 @@ export interface ImsDialogOpenOptions {
   /** Icon shown in the generated title: the `withIcon()` name or the entrypoint default. */
   readonly iconName: string;
   readonly mode: ImsDialogMode;
+  /** Whether the dialog opens locked, from `asReadonly({ locked: true })`. */
+  readonly locked: boolean;
   readonly confirmationLabels: ImsDialogConfirmationLabels | null;
   readonly data: unknown;
   readonly hasData: boolean;

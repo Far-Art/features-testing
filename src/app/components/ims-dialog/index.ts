@@ -24,6 +24,7 @@ export type {
   ImsDialogMode,
   ImsDialogOnDismiss,
   ImsDialogOpenOptions,
+  ImsDialogReadonlyOptions,
   ImsDialogResolvedConfirmationLabels,
   ImsDialogRuntimeConfig,
   ImsDialogSeverity,

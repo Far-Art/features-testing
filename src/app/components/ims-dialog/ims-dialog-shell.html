@@ -30,6 +30,7 @@
         contentComponentType && sections.hasContent()
       "
       [ims-readonly]="readonlyMode() && !sections.hasContent()"
+      [ims-readonly-locked]="lockedMode() && !sections.hasContent()"
     >
       @if (contentComponentType; as component) {
         <ng-container *ngComponentOutlet="component"/>

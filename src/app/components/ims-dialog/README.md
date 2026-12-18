@@ -410,6 +410,19 @@ readonly dialog unless the parent override is enabled:
 </ims-dialog-content>
 ```
 
+`asReadonly({ locked: true })` locks the content instead. Nothing in it can
+become editable: `ims-readonly-override-parent` has no effect, and
+`ImsDialogRef.setReadonly(false)` leaves it readonly until
+`ImsDialogRef.setLocked(false)` lifts the lock. While locked,
+`ims-dialog-content` carries the `ims-readonly-locked` class and the
+`ims-readonly-lock-provider` attribute. A dialog doesn't inherit the page's
+readonly state, so a dialog opened from a locked page is locked only when the
+caller asks for it:
+
+```ts
+dialog.info(ReviewComponent).asReadonly({ locked: processCanceled() }).open();
+```
+
 The rendered dialog component can inject the live dialog state. It reflects
 changes made through `ImsDialogRef.setReadonly()`:
 
@@ -599,6 +612,7 @@ The reference exposes:
 ```ts
 dialogRef.close(result?);
 dialogRef.setReadonly(state?);
+dialogRef.setLocked(state?);
 dialogRef.closed;
 dialogRef.panelElement;
 ```
@@ -607,6 +621,10 @@ dialogRef.panelElement;
 editable state. It can be used on any open dialog, including one that was not
 configured with `asReadonly()`. The content and generated actions update in
 place, while the title, toolbar, and close control remain interactive.
+
+`setLocked()` locks the content the way `asReadonly({ locked: true })` does;
+pass `false` to unlock it. A locked dialog is readonly whatever `setReadonly()`
+last set, and unlocking returns it to that state.
 
 `panelElement` is the `.cdk-overlay-pane` HTML element containing the dialog
 shell. It can be used for scoped measurements, observation, or imperative
