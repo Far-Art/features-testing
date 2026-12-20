@@ -2,9 +2,10 @@
     <header class="page-heading">
         <h1>imsValueFlash · סימון ערך שהשתנה</h1>
         <p>
-            הדירקטיבה מקבלת <code>AbstractControl</code> או <code>Signal</code>, או לוקחת את הפקד של האלמנט עצמו כשכותבים רק <code dir="ltr">imsValueFlash</code>. כשהערך שלו משתנה רקע האלמנט שהיא יושבת עליו מבזיק בענבר בהיר ודוהה חזרה לרקע של האלמנט עצמו. רק צבע הרקע משתנה. רק שינוי אמיתי מהבהב:
-            <code>setValue</code> עם אותו ערך לא. הצבע הוא <code dir="ltr">--ims-color-value-changed</code>, והמשך הוא <code dir="ltr">imsValueFlashDuration</code> (ברירת מחדל 800ms). את צורת ההבזק — תזמון, האטה
-            ועוצמה — משנה <code dir="ltr">imsValueFlashEffect</code>.
+            הדירקטיבה מקבלת <code>AbstractControl</code> או <code>Signal</code>, או לוקחת את הפקד של האלמנט עצמו כשכותבים רק <code dir="ltr">imsValueFlash</code>. כשהערך שלו משתנה רקע האלמנט שהיא
+            יושבת עליו מבזיק בענבר בהיר ודוהה חזרה לרקע של האלמנט עצמו. רק צבע הרקע משתנה. כברירת מחדל כל עדכון מהבהב, גם <code>setValue</code> עם אותו ערך. עם
+            <code dir="ltr">imsValueFlashUniqueValue</code> מהבהב רק ערך ששונה מהקודם. הצבע הוא <code dir="ltr">--ims-color-value-changed</code>, והמשך הוא
+            <code dir="ltr">imsValueFlashDuration</code> (ברירת מחדל 800ms). את צורת ההבזק — תזמון, האטה ועוצמה — משנה <code dir="ltr">imsValueFlashEffect</code>.
         </p>
     </header>
 
@@ -16,7 +17,8 @@
     >
         <h2 id="value-flash-order-title">ערך מחושב</h2>
         <p>
-            שנו כמות, מחיר או הנחה — הסכום מחושב מחדש ומהבהב. הקלדה שלא משנה את הסכום, כמו <code dir="ltr">3</code> ל־<code dir="ltr">3.</code>, לא מהבהבת.
+            שנו כמות, מחיר או הנחה — הסכום מחושב מחדש ומהבהב. הקלדה שלא משנה את הסכום, כמו <code dir="ltr">3</code> ל־<code dir="ltr">3.</code>, לא מהבהבת, בזכות
+            <code dir="ltr">imsValueFlashUniqueValue</code>.
         </p>
 
         <form
@@ -59,6 +61,7 @@
                     readonly
                     [formControl]="total"
                     imsValueFlash
+                    imsValueFlashUniqueValue
                 />
             </label>
         </form>
@@ -70,7 +73,8 @@
     >
         <h2 id="value-flash-signals-title">סיגנלים</h2>
         <p>
-            מעבירים את הסיגנל עצמו, בלי לקרוא לו: <code dir="ltr">[imsValueFlash]="cartTotal"</code>. הסכום מהבהב בכל שינוי כמות. המשלוח מחושב מחדש יחד איתו, אבל מהבהב רק כשהמחיר שלו באמת משתנה, במעבר הסף של 100 ₪.
+            מעבירים את הסיגנל עצמו, בלי לקרוא לו: <code dir="ltr">[imsValueFlash]="cartTotal"</code>. הסכום מהבהב בכל שינוי כמות. המשלוח מחושב מחדש יחד איתו, אבל מהבהב רק כשהמחיר שלו באמת משתנה, במעבר
+            הסף של 100 ₪.
         </p>
 
         <div class="value-flash-demo__toolbar">
@@ -123,7 +127,7 @@
         <h2 id="value-flash-rates-title">ערכים מהשרת</h2>
         <p>
             כל שורה היא <code>FormGroup</code> בתוך <code>FormArray</code>. „עדכון מהשרת” מזיז שער אחד או שניים. „אותם ערכים שוב” שולח את כל השערים מחדש בלי שינוי: כל פקד משדר
-            <code>valueChanges</code>, ושום דבר לא מהבהב.
+            <code>valueChanges</code>, ולכן הכול מהבהב. סמנו „רק ערך ששונה מהקודם” ושום דבר לא יהבהב.
         </p>
 
         <div class="value-flash-demo__toolbar">
@@ -162,6 +166,18 @@
                 />
                 <span>סימון השורה כולה</span>
             </label>
+            <label
+                class="value-flash-demo__check"
+                for="value-flash-demo-unique"
+            >
+                <input
+                    id="value-flash-demo-unique"
+                    type="checkbox"
+                    [checked]="uniqueValue()"
+                    (change)="onUniqueValueChange($event)"
+                />
+                <span>רק ערך ששונה מהקודם</span>
+            </label>
         </div>
 
         <table
@@ -182,7 +198,10 @@
             </thead>
             <tbody>
                 @for (row of rates.controls; track row.controls.code.value) {
-                    <tr [imsValueFlash]="flashRow() ? row : null">
+                    <tr
+                        [imsValueFlash]="flashRow() ? row : null"
+                        [imsValueFlashUniqueValue]="uniqueValue()"
+                    >
                         <td>{{ row.controls.name.value }}</td>
                         <td>
                             <span dir="ltr">{{ row.controls.code.value }}</span>
@@ -190,6 +209,7 @@
                         <td
                             class="ims-table-new__cell--numeric"
                             [imsValueFlash]="flashRow() ? null : row.controls.rate"
+                            [imsValueFlashUniqueValue]="uniqueValue()"
                         >
                             {{ row.controls.rate.value | number: '1.3-3' }}
                         </td>
@@ -201,8 +221,9 @@
         <p
             class="value-flash-demo__array"
             [imsValueFlash]="rates"
+            [imsValueFlashUniqueValue]="uniqueValue()"
         >
-            <code dir="ltr">[imsValueFlash]="rates"</code> — ה־<code>FormArray</code> כולו, מהבהב כשאחד השערים בו משתנה.
+            <code dir="ltr">[imsValueFlash]="rates"</code> — ה־<code>FormArray</code> כולו, מהבהב כשאחד השערים בו מתעדכן.
         </p>
     </section>
 </section>

@@ -74,6 +74,9 @@ export class ValueFlashDemo {
     /** Flash the whole row instead of the rate cell. */
     protected readonly flashRow = signal(false);
 
+    /** Flash a rate only when it differs from the previous one. */
+    protected readonly uniqueValue = signal(false);
+
     protected readonly autoRefresh = signal(false);
 
     private autoRefreshTimer: ReturnType<typeof setInterval> | null = null;
@@ -102,7 +105,7 @@ export class ValueFlashDemo {
         this.changeDetector.markForCheck();
     }
 
-    /** Sends every rate again, unchanged: every control emits, and nothing flashes. */
+    /** Sends every rate again, unchanged: every control emits, and flashes unless `uniqueValue` is on. */
     protected pushSameRates(): void {
         this.rates.setValue(this.rates.getRawValue());
     }
@@ -118,6 +121,10 @@ export class ValueFlashDemo {
 
     protected onFlashRowChange(event: Event): void {
         this.flashRow.set((event.target as HTMLInputElement).checked);
+    }
+
+    protected onUniqueValueChange(event: Event): void {
+        this.uniqueValue.set((event.target as HTMLInputElement).checked);
     }
 
     private stopAutoRefresh(): void {

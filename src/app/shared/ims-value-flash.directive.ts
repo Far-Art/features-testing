@@ -1,4 +1,4 @@
-import { AfterContentChecked, Directive, ElementRef, Signal, computed, effect, inject, input, isSignal, numberAttribute, signal, untracked } from '@angular/core';
+import { AfterContentChecked, Directive, ElementRef, Signal, booleanAttribute, computed, effect, inject, input, isSignal, numberAttribute, signal, untracked } from '@angular/core';
 import { AbstractControl, NgControl, NgModel } from '@angular/forms';
 
 /** Flash color when no `--ims-color-value-changed` reaches the host. */
@@ -62,6 +62,7 @@ export const IMS_VALUE_FLASH_DEFAULT_EFFECT: ImsValueFlashEffect = {
  * <input imsInput [formControl]="total" imsValueFlash />
  * <td [imsValueFlash]="row.controls.price">{{ row.controls.price.value }}</td>
  * <output [imsValueFlash]="sum">{{ sum() }}</output>
+ * <input imsInput [formControl]="total" imsValueFlash imsValueFlashUniqueValue />
  * ```
  *
  * - A bare attribute watches the control bound to the host itself, through
@@ -72,10 +73,14 @@ export const IMS_VALUE_FLASH_DEFAULT_EFFECT: ImsValueFlashEffect = {
  * - A signal is passed itself, not called: `sum`, not `sum()`. Any signal works,
  *   `computed`, `input` and `model` included. One that holds a control watches
  *   that control.
- * - Only a real change flashes. Values are compared by content, so setting an
- *   equal value doesn't, and neither does enabling or disabling a control's
- *   child. A signal set several times in one turn flashes once, and not at all
- *   if it ends where it started.
+ * - Every change a control emits through `valueChanges` flashes, even one that
+ *   sets the value it already had, or that enables or disables the control.
+ * - With `imsValueFlashUniqueValue`, only a value that differs from the previous
+ *   one flashes. Values are compared by content.
+ * - A signal reports only a value its own `equal` finds new, so setting the same
+ *   number or string again never flashes. A new object with the same content
+ *   does, unless `imsValueFlashUniqueValue` is on. A signal set several times in
+ *   one turn flashes once.
  * - A change during a flash starts it over.
  * - Only the background color animates. The color is `--ims-color-value-changed`,
  *   read from the host when the flash starts, so a page can override it on the
@@ -83,9 +88,9 @@ export const IMS_VALUE_FLASH_DEFAULT_EFFECT: ImsValueFlashEffect = {
  * - `imsValueFlashEffect` reshapes the flash: its timing, easing and strength.
  *   The value-flash demo page has a playground for tuning one.
  *
- * The directive flashes on every change, the user's own typing included. Place
- * it on fields whose value changes from elsewhere, such as derived totals or
- * values pushed from the server.
+ * The user's own typing flashes too. Place the directive on fields whose value
+ * changes from elsewhere, such as derived totals or values pushed from the
+ * server.
  */
 @Directive({
     selector: '[imsValueFlash]',
@@ -109,6 +114,9 @@ export class ImsValueFlashDirective implements AfterContentChecked {
      * starts, so a change applies from the next flash.
      */
     readonly effect = input<Partial<ImsValueFlashEffect> | null | undefined>(null, { alias: 'imsValueFlashEffect' });
+
+    /** Flash only when the new value differs in content from the previous one. */
+    readonly imsValueFlashUniqueValue = input<boolean, boolean | string | null | undefined>(false, { transform: booleanAttribute });
 
     private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -155,8 +163,8 @@ export class ImsValueFlashDirective implements AfterContentChecked {
 
             // The first value of a signal is the baseline: binding one, or
             // swapping it for another, never flashes.
-            if (previous?.source === source && !sameValue(previous.value, value)) {
-                this.flash();
+            if (previous?.source === source) {
+                this.flashForChange(previous.value, value);
             }
         });
 
@@ -197,25 +205,27 @@ export class ImsValueFlashDirective implements AfterContentChecked {
     }
 
     /**
-     * Flashes on every change of `control` from here on, and returns the
-     * function that stops it. The value it holds now is the baseline: binding a
+     * Flashes on changes of `control` from here on, and returns the function
+     * that stops it. The value it holds now is the baseline: binding a
      * control never flashes, only a later change does.
      */
     private watch(control: AbstractControl): () => void {
         let previous: unknown = untracked(() => control.getRawValue());
 
         const subscription = control.valueChanges.subscribe(() => {
-            const current: unknown = control.getRawValue();
-
-            if (sameValue(previous, current)) {
-                return;
-            }
-
-            previous = current;
-            this.flash();
+            const before = previous;
+            previous = control.getRawValue();
+            this.flashForChange(before, previous);
         });
 
         return () => subscription.unsubscribe();
+    }
+
+    /** Flashes for a value just set, unless only unique values flash and it equals the previous one. */
+    private flashForChange(previous: unknown, current: unknown): void {
+        if (!untracked(this.imsValueFlashUniqueValue) || !sameValue(previous, current)) {
+            this.flash();
+        }
     }
 
     private flash(): void {
