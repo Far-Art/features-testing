@@ -198,6 +198,46 @@
 
 <section class="table-demo">
     <div class="table-demo__description">
+        <h2>מיון על FormArray</h2>
+        <p>
+            <code>[imsGridSort]</code> מקבל <code>FormArray</code>; <code>sortedData()</code> מחזיר את ה-controls.
+            עריכת ערך לא ממיינת מחדש, כדי שהשורה הנערכת לא תזוז; הוספה, מחיקה או לחיצה על כותרת כן.
+        </p>
+        <button type="button" (click)="addPolicyForm()">הוספת שורה</button>
+    </div>
+
+    <ims-grid
+        ims-table
+        aria-label="פוליסות לעריכה לפי מיון"
+        [imsGridSort]="policyForms"
+        #formSort="imsGridSort"
+    >
+        <ims-grid-header>
+            <ims-grid-cell>
+                <ims-grid-sort-header field="customerName">שם לקוח</ims-grid-sort-header>
+            </ims-grid-cell>
+            <ims-grid-cell class="ims-table-new__cell--numeric">
+                <ims-grid-sort-header field="premium" arrowPosition="before">פרמיה חודשית</ims-grid-sort-header>
+            </ims-grid-cell>
+            <ims-grid-cell width="3rem"></ims-grid-cell>
+        </ims-grid-header>
+
+        @for (form of formSort.sortedData(); track form) {
+            <ims-grid-row ims-table-row [formGroup]="form">
+                <ims-grid-cell><input class="ims-input" formControlName="customerName" aria-label="שם לקוח" /></ims-grid-cell>
+                <ims-grid-cell class="ims-table-new__cell--numeric">
+                    <input class="ims-input" type="number" formControlName="premium" aria-label="פרמיה חודשית" />
+                </ims-grid-cell>
+                <ims-grid-cell>
+                    <button type="button" aria-label="מחיקה" (click)="removePolicyForm(form)">✕</button>
+                </ims-grid-cell>
+            </ims-grid-row>
+        }
+    </ims-grid>
+</section>
+
+<section class="table-demo">
+    <div class="table-demo__description">
         <h2>גלילה וירטואלית</h2>
         <p>
             {{ manyPolicies.length | number }} שורות, מתוכן רק החלון הנראה קיים ב-DOM. מעבר עם החצים

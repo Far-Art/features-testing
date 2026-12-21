@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, computed, signal} from '@angular/core';
 import {DatePipe, DecimalPipe} from '@angular/common';
 import {ScrollingModule} from '@angular/cdk/scrolling';
+import {FormArray, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {ImsButtonIcon} from '../../components/ims-button';
 import {ImsGrid, ImsGridCell, ImsGridRow, ImsGridSortDirective, ImsGridSortHeader} from '../../components/ims-grid';
 import {ImsIcon} from '../../components/ims-icon';
@@ -56,7 +57,8 @@ function createPolicies(count: number): DemoPolicy[] {
         ImsGridSortHeader,
         ImsIcon,
         ImsTableDirective,
-        ImsTableRowDirective
+        ImsTableRowDirective,
+        ReactiveFormsModule
     ],
     templateUrl: './table-demo.html',
     styleUrl: './table-demo.scss',
@@ -73,6 +75,10 @@ export class TableDemo {
     readonly manyPolicies = createPolicies(2000);
     readonly totalPremium = sumPremiums(this.policies);
     readonly manyTotalPremium = sumPremiums(this.manyPolicies);
+
+    /** Editable rows for the FormArray sort demo. */
+    readonly policyForms = new FormArray(this.policies.slice(0, 5).map((policy) => createPolicyForm(policy)));
+    private nextFormPolicyId = 100;
 
     /** The row the color picker paints, and the cell that shows a cell-only fill. */
     readonly highlightedRowId = 2;
@@ -91,6 +97,19 @@ export class TableDemo {
     readonly latestEvents = computed(() => this.events().slice(0, 5));
 
     readonly trackPolicy = (_: number, policy: DemoPolicy): number => policy.id;
+
+    addPolicyForm(): void {
+        const id = this.nextFormPolicyId++;
+        this.policyForms.push(createPolicyForm({
+            id,
+            customerName: `לקוח חדש ${id}`,
+            premium: 500
+        }));
+    }
+
+    removePolicyForm(form: DemoPolicyForm): void {
+        this.policyForms.removeAt(this.policyForms.controls.indexOf(form));
+    }
 
     onZebraChange(event: Event): void {
         this.zebra.set((event.target as HTMLInputElement).checked);
@@ -125,6 +144,16 @@ export class TableDemo {
     private log(entry: string): void {
         this.events.update((events) => [entry, ...events].slice(0, 20));
     }
+}
+
+type DemoPolicyForm = ReturnType<typeof createPolicyForm>;
+
+function createPolicyForm(policy: Pick<DemoPolicy, 'id' | 'customerName' | 'premium'>) {
+    return new FormGroup({
+        id: new FormControl(policy.id, {nonNullable: true}),
+        customerName: new FormControl(policy.customerName, {nonNullable: true}),
+        premium: new FormControl(policy.premium, {nonNullable: true})
+    });
 }
 
 function sumPremiums(policies: readonly DemoPolicy[]): number {
