@@ -167,6 +167,10 @@ export class ImsErrorPopoverDirective
      */
     private focusDismissed = false;
     private autoVisible = false;
+    /** Watches whether the host can be seen, for as long as there is something to show. */
+    private hostObserver: IntersectionObserver | null = null;
+    /** Whether an ancestor clips the host away, as a collapsed panel does. */
+    private hostClipped = false;
     private lastPointer: {readonly x: number; readonly y: number} | null = null;
     private panelEntryArmed = false;
     private panelListenersElement: HTMLElement | null = null;
@@ -258,6 +262,7 @@ export class ImsErrorPopoverDirective
             this.clearAnnouncement();
             this.cancelPositionFrame();
             this.removePanelListeners();
+            this.unobserveHost();
             this.restoreAriaState();
             this.hostElementRef.nativeElement.ownerDocument.defaultView?.removeEventListener(
                 'pageshow',
@@ -520,11 +525,43 @@ export class ImsErrorPopoverDirective
         // An open announcement is shown on its own terms, under the rows of the source.
         const rows = sourceVisible ? [...errors, ...this.announcedRows] : this.announcedRows;
 
-        if (!this.effectiveDisabled() && rows.length > 0) {
-            this.showOrUpdatePopover(rows);
-        } else {
+        if (this.effectiveDisabled() || rows.length === 0) {
+            this.unobserveHost();
             this.hidePopover();
+            return;
         }
+
+        this.observeHost();
+        if (this.hostClipped || !isRendered(this.popoverHost)) {
+            this.hidePopover();
+        } else {
+            this.showOrUpdatePopover(rows);
+        }
+    }
+
+    /**
+     * Starts watching whether the host can be seen. A panel beside a field that a closing row,
+     * panel or tab has hidden would float over the page with nothing to point at.
+     *
+     * Watched for as long as the rows are due rather than only while they show, so they come
+     * back when the field does, if their time is not up.
+     */
+    private observeHost(): void {
+        const view = this.popoverHost.ownerDocument.defaultView;
+        if (this.hostObserver || typeof view?.IntersectionObserver !== 'function') return;
+
+        this.hostObserver = new view.IntersectionObserver((entries) => {
+            const entry = entries[entries.length - 1];
+            this.hostClipped = !entry.isIntersecting && isInsideRoot(entry);
+            this.reconcileVisibility();
+        });
+        this.hostObserver.observe(this.popoverHost);
+    }
+
+    private unobserveHost(): void {
+        this.hostObserver?.disconnect();
+        this.hostObserver = null;
+        this.hostClipped = false;
     }
 
     /** Attaches or updates the panel in place and synchronizes ARIA references. */
@@ -604,7 +641,7 @@ export class ImsErrorPopoverDirective
         this.hostHovered = false;
         this.autoVisible = false;
         this.clearTimeoutWindow();
-        this.hidePopover();
+        this.reconcileVisibility();
     };
 
     /** Arms dismissal after the pointer has left a panel that appeared beneath it. */
@@ -704,6 +741,25 @@ export class ImsErrorPopoverDirective
 }
 
 const INITIAL_SOURCE = Symbol('INITIAL_SOURCE');
+
+/** Whether an element takes part in rendering: not under `display: none` or `visibility: hidden`. */
+function isRendered(element: HTMLElement): boolean {
+    return typeof element.checkVisibility === 'function'
+        ? element.checkVisibility({visibilityProperty: true})
+        : true;
+}
+
+/**
+ * Whether an observed element's own box lies in the viewport. When it does and still cannot be
+ * seen, an ancestor is clipping it; when it does not, the page has merely been scrolled past it.
+ */
+function isInsideRoot({boundingClientRect: box, rootBounds: root}: IntersectionObserverEntry): boolean {
+    return root !== null
+        && box.bottom > root.top
+        && box.top < root.bottom
+        && box.right > root.left
+        && box.left < root.right;
+}
 
 /** Clones the top-level error map so control events always reach signal consumers. */
 function cloneErrors(errors: ValidationErrors | null): ValidationErrors | null {

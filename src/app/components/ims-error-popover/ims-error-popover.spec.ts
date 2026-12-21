@@ -10,6 +10,7 @@ import {
     Validators
 } from '@angular/forms';
 import { ImsErrorPopoverDirective } from './ims-error-popover.directive';
+import { IMS_ERROR_POPOVER_CONFIG } from './ims-error-popover.types';
 
 @Component({
     imports: [ReactiveFormsModule, ImsErrorPopoverDirective],
@@ -28,6 +29,31 @@ class ErrorPopoverTestHost {
     });
     readonly form = new FormGroup({ name: this.name });
     readonly serverErrors = signal<ValidationErrors | null>(null);
+}
+
+/** Stands in for the browser's observer, which jsdom lacks, and reports what a test tells it to. */
+class FakeIntersectionObserver {
+    static active: FakeIntersectionObserver[] = [];
+
+    constructor(private readonly callback: IntersectionObserverCallback) {}
+
+    observe(): void {
+        FakeIntersectionObserver.active.push(this);
+    }
+
+    disconnect(): void {
+        FakeIntersectionObserver.active = FakeIntersectionObserver.active.filter((observer) => observer !== this);
+    }
+
+    /** Reports a field 20px high whose top is at `top`, in a window 600px high. */
+    report(isIntersecting: boolean, top: number): void {
+        const entry = {
+            isIntersecting,
+            boundingClientRect: { top, bottom: top + 20, left: 0, right: 100 },
+            rootBounds: { top: 0, bottom: 600, left: 0, right: 800 }
+        } as IntersectionObserverEntry;
+        this.callback([entry], this as unknown as IntersectionObserver);
+    }
 }
 
 describe('ImsErrorPopoverDirective', () => {
@@ -182,5 +208,100 @@ describe('ImsErrorPopoverDirective', () => {
         render();
 
         expect(visibleMessages()).toEqual(['Policy Rejected.']);
+    });
+
+    describe('when the field is hidden', () => {
+        const view = document.defaultView as unknown as { IntersectionObserver?: unknown };
+        const originalObserver = view.IntersectionObserver;
+
+        /** Says whether the field is rendered, which jsdom cannot. */
+        function setRendered(rendered: boolean): void {
+            nameInput().checkVisibility = () => rendered;
+        }
+
+        /** Reports the field to the one observer that should be watching it. */
+        function reportField(isIntersecting: boolean, top = 100): void {
+            expect(FakeIntersectionObserver.active.length).toBe(1);
+            FakeIntersectionObserver.active[0].report(isIntersecting, top);
+            render();
+        }
+
+        beforeEach(() => {
+            FakeIntersectionObserver.active = [];
+            view.IntersectionObserver = FakeIntersectionObserver;
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+            view.IntersectionObserver = originalObserver;
+        });
+
+        it('closes when a collapsing ancestor clips the field, and comes back with it', () => {
+            host.name.markAsTouched();
+            render();
+            expect(visibleMessages()).toEqual(['This field is required.']);
+
+            reportField(false);
+            expect(visibleMessages()).toEqual([]);
+
+            reportField(true);
+            expect(visibleMessages()).toEqual(['This field is required.']);
+        });
+
+        it('does not come back once its time is up', () => {
+            vi.useFakeTimers();
+            host.name.markAsTouched();
+            render();
+            const [observer] = FakeIntersectionObserver.active;
+            reportField(false);
+
+            vi.advanceTimersByTime(TestBed.inject(IMS_ERROR_POPOVER_CONFIG).duration);
+            observer.report(true, 100);
+            render();
+
+            expect(visibleMessages()).toEqual([]);
+        });
+
+        it('opens nothing for a field that is already hidden until the field shows', () => {
+            setRendered(false);
+            host.name.markAsTouched();
+            render();
+
+            expect(visibleMessages()).toEqual([]);
+            // The error stands whether or not there is a message beside the field.
+            expect(nameInput().getAttribute('aria-invalid')).toBe('true');
+
+            setRendered(true);
+            reportField(true);
+            expect(visibleMessages()).toEqual(['This field is required.']);
+        });
+
+        it('stays open beside a field the page has only been scrolled past', () => {
+            host.name.markAsTouched();
+            render();
+
+            reportField(false, -200);
+
+            expect(visibleMessages()).toEqual(['This field is required.']);
+        });
+
+        it('watches the field only while there is a message to show', () => {
+            expect(FakeIntersectionObserver.active.length).toBe(0);
+
+            host.name.markAsTouched();
+            render();
+            expect(FakeIntersectionObserver.active.length).toBe(1);
+
+            host.name.setValue('Dana');
+            render();
+            expect(FakeIntersectionObserver.active.length).toBe(0);
+
+            host.name.setValue('');
+            render();
+            expect(FakeIntersectionObserver.active.length).toBe(1);
+
+            fixture.destroy();
+            expect(FakeIntersectionObserver.active.length).toBe(0);
+        });
     });
 });
