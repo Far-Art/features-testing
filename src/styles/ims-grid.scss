@@ -117,6 +117,8 @@ ims-grid {
 
         .mat-sort-header-content {
             min-width: 0;
+            // Angular Material 18 centers it, which shows once the text wraps.
+            text-align: start;
             white-space: normal;
             overflow-wrap: break-word;
             word-break: break-word;

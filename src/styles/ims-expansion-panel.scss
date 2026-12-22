@@ -167,6 +167,9 @@
 .ims-expansion-panel__region-content {
     align-self: stretch;
     min-block-size: 0;
+    // Holds the body to the panel's width. Without it wide content widens the body
+    // instead of overflowing it, and the body's overflow-x has nothing to cut.
+    min-inline-size: 0;
     overflow: clip;
 }
 
@@ -227,6 +230,7 @@
     box-sizing: border-box;
     padding: var(--ims-expansion-panel-padding, 0.75rem);
     background: var(--ims-expansion-panel-body-background, transparent);
+    overflow-x: hidden;
 }
 
 .ims-expansion-panel-toggle {
