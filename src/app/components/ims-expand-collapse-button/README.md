@@ -90,7 +90,7 @@ dark one, and the focus halo.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `--ims-expand-collapse-button-size` | `20px` | Width and height, rounded to whole device pixels, an odd number of them at 150%; set it to `var(--field-height)` (26px) for a button as tall as a field. The glyph is about 52% of it. Read with a fallback, so it can be set on the button or any ancestor. |
+| `--ims-expand-collapse-button-size` | `18px` | Width and height, rounded to whole device pixels, an odd number of them at 150%; set it to `var(--field-height)` (26px) for a button as tall as a field. The glyph is about 52% of it. Read with a fallback, so it can be set on the button or any ancestor. |
 | `--ims-expand-collapse-button-radius` | `4px` | Corner radius. |
 | `--ims-expand-collapse-button-shadow` | `0 1px 2px`, `primary-950` at 20% | The slight shadow under the button. `none` removes it, on the button or any ancestor. |
 

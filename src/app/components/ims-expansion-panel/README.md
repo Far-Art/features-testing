@@ -555,7 +555,7 @@ The rest of the customization API:
 | `--ims-expansion-panel-radius` | `0.75rem` | Frame radius. |
 | `--ims-expansion-panel-shadow` | a low two-layer shadow tinted with `--ims-color-primary-950`, cast downward only | The frame's shadow. The default reaches the sides and the bottom but not above the top edge, so the top border stays sharp. A panel that is a group of rows in an `ims-grid`, an expandable row, has none. Set `none` to turn it off. |
 | `--ims-expansion-panel-padding` | `0.75rem` | The header's inline padding and the body's padding, so their text shares an edge. |
-| `--ims-expand-collapse-button-size` | `20px` | Toggle size. The button's own variable, read with a fallback, so it can be set on the panel or any ancestor. |
+| `--ims-expand-collapse-button-size` | `18px` | Toggle size. The button's own variable, read with a fallback, so it can be set on the panel or any ancestor. |
 | `--ims-expand-collapse-button-radius` | `4px` | Toggle corner radius, read the same way. |
 | `--ims-expand-collapse-button-shadow` | `0 1px 2px`, `primary-950` at 20% | The toggle's slight shadow, read the same way. `none` removes it. |
 | `--ims-expansion-panel-spacing` | `1rem` | The space an open panel opens above and below itself, in an `ims-accordion` and in an `ims-grid`. Held by the neighbouring panels' margins, so the first panel has none above it and the last none below. |

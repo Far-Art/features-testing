@@ -3,7 +3,7 @@
 //
 // --ims-expand-collapse-button-size, -radius and -shadow are read with a fallback
 // rather than declared, so they can be set on any ancestor — a panel, a table —
-// as well as on the button. The default size, 20px, sits inside a field's height
+// as well as on the button. The default size, 18px, sits inside a field's height
 // (26px) with room around it: a toggle beside a row's text, not a control of the
 // row's size.
 //
@@ -19,8 +19,8 @@
     position: relative;
     display: inline-grid;
     box-sizing: border-box;
-    inline-size: var(--ims-expand-collapse-button-size, 20px);
-    block-size: var(--ims-expand-collapse-button-size, 20px);
+    inline-size: var(--ims-expand-collapse-button-size, 18px);
+    block-size: var(--ims-expand-collapse-button-size, 18px);
     padding: 0;
     border: 0;
     border-radius: var(--ims-expand-collapse-button-radius, 4px);
@@ -104,7 +104,7 @@
 
     content: '';
     position: absolute;
-    inset: calc(var(--ims-expand-collapse-button-size, 20px) * 0.24);
+    inset: calc(var(--ims-expand-collapse-button-size, 18px) * 0.24);
     background:
         linear-gradient(to bottom, var(--ims-expand-collapse-button-bar-stops)) center / 100% 100% no-repeat,
         linear-gradient(to right, var(--ims-expand-collapse-button-bar-stops)) center / 100% 100% no-repeat;
@@ -137,7 +137,7 @@
     .ims-expand-collapse-button {
         --ims-expand-collapse-button-device-pixel: 1px;
         --ims-expand-collapse-button-pixel-size: round(
-            var(--ims-expand-collapse-button-size, 20px),
+            var(--ims-expand-collapse-button-size, 18px),
             var(--ims-expand-collapse-button-device-pixel)
         );
 
@@ -153,15 +153,15 @@
     }
 
     // At 150% a 2px bar is 3 device pixels, which has a middle only in a button an
-    // odd number of them across. So the size steps down to an odd number there:
-    // the 20px default, 30 device pixels, becomes 29. The 0.1px keeps a size
-    // that is odd already from being rounded down past itself.
+    // odd number of them across. The 18px default is 27 there and keeps its size; an
+    // even size steps down, so 20px, 30 device pixels, becomes 29. The 0.1px keeps
+    // a size that is odd already from being rounded down past itself.
     @media (min-resolution: 1.495dppx) and (max-resolution: 1.505dppx) {
         .ims-expand-collapse-button {
             --ims-expand-collapse-button-pixel-size: calc(
                 round(
                     down,
-                    var(--ims-expand-collapse-button-size, 20px) - var(--ims-expand-collapse-button-device-pixel) + 0.1px,
+                    var(--ims-expand-collapse-button-size, 18px) - var(--ims-expand-collapse-button-device-pixel) + 0.1px,
                     2 * var(--ims-expand-collapse-button-device-pixel)
                 ) + var(--ims-expand-collapse-button-device-pixel)
             );
