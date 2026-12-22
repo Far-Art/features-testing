@@ -1,7 +1,8 @@
-import {computed, DestroyRef, Directive, effect, inject, input, output, signal} from '@angular/core';
+import {computed, DestroyRef, Directive, effect, forwardRef, inject, input, output, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {AbstractControl, FormArray} from '@angular/forms';
 import {MatSort, Sort} from '@angular/material/sort';
+import {IMS_GRID_SORT, ImsGridSortContext} from './ims-grid.tokens';
 
 
 /** Resolves the value used to sort an item for a given field id. */
@@ -28,6 +29,12 @@ export type ImsGridSortSource<T> = T[] | ImsGridSortFormArray<T>;
                 'matSortDisabled'
             ],
             outputs: ['matSortChange']
+        }
+    ],
+    providers: [
+        {
+            provide: IMS_GRID_SORT,
+            useExisting: forwardRef(() => ImsGridSortDirective)
         }
     ]
 })
@@ -57,10 +64,16 @@ export type ImsGridSortSource<T> = T[] | ImsGridSortFormArray<T>;
  * place rather than jumping away from the field under the cursor. The next sort
  * change, or the next change to the rows, sorts by the values as they are then.
  * A change made with `emitEvent: false` is not seen until one of those.
+ *
+ * Rows nested in others are sorted a list at a time, each among its siblings:
+ * `sort.sortRows(policy.funds)`. The bare attribute, with no data, is for that.
  */
-export class ImsGridSortDirective<T> {
+export class ImsGridSortDirective<T> implements ImsGridSortContext {
     /** Source data to sort: an array, or a `FormArray` of row controls. Returned as-is when no sort direction is active. */
-    readonly data = input<ImsGridSortSource<T>>([], {alias: 'imsGridSort'});
+    readonly data = input<ImsGridSortSource<T>, ImsGridSortSource<T> | ''>([], {
+        alias: 'imsGridSort',
+        transform: (data) => data || []
+    });
     /** Optional custom accessor for resolving values from each data item. A FormArray's items are its controls. */
     readonly accessor = input<ImsGridSortAccessor<T> | null>(null, {alias: 'imsGridSortAccessor'});
     /** Optional custom comparator for resolved sort values. */
@@ -82,32 +95,8 @@ export class ImsGridSortDirective<T> {
         // A copy of a FormArray's controls: the array itself is mutated in
         // place, and handing out the same instance would read as unchanged.
         const data: T[] = source instanceof FormArray ? [...source.controls] : source;
-        const sort = this.sortState();
-        if (!sort.active || !sort.direction) {
-            return data;
-        }
-
-        const accessor = this.accessor();
-        const compare = this.compare() ?? compareSortValues;
-        const activeField = sort.active;
-        const directionMultiplier = sort.direction === 'asc' ? 1 : -1;
-
-        return data
-            .map((item, index) => ({
-                item,
-                index
-            }))
-            .sort((left, right) => {
-                const leftValue = accessor
-                    ? accessor(left.item, activeField)
-                    : resolvePathValue(rowValue(left.item), activeField);
-                const rightValue = accessor
-                    ? accessor(right.item, activeField)
-                    : resolvePathValue(rowValue(right.item), activeField);
-                const result = compare(leftValue, rightValue, activeField) * directionMultiplier;
-                return result !== 0 ? result : left.index - right.index;
-            })
-            .map(({item}) => item);
+        // Either `data` itself or a new array, so handing it out as mutable is safe.
+        return this.sortRows(data) as T[];
     });
 
     constructor() {
@@ -144,6 +133,40 @@ export class ImsGridSortDirective<T> {
             });
             onCleanup(() => subscription.unsubscribe());
         });
+    }
+
+    /**
+     * Sorts any list by the active header, with the same accessor and comparator
+     * as `data`. Rows of another type than `data`'s are fine: a field they do not
+     * have leaves them in the order they came in.
+     */
+    sortRows<R>(rows: readonly R[]): readonly R[] {
+        const sort = this.sortState();
+        if (!sort.active || !sort.direction) {
+            return rows;
+        }
+
+        const accessor = this.accessor() as ImsGridSortAccessor<unknown> | null;
+        const compare = this.compare() ?? compareSortValues;
+        const activeField = sort.active;
+        const directionMultiplier = sort.direction === 'asc' ? 1 : -1;
+
+        return rows
+            .map((item, index) => ({
+                item,
+                index
+            }))
+            .sort((left, right) => {
+                const leftValue = accessor
+                    ? accessor(left.item, activeField)
+                    : resolvePathValue(rowValue(left.item), activeField);
+                const rightValue = accessor
+                    ? accessor(right.item, activeField)
+                    : resolvePathValue(rowValue(right.item), activeField);
+                const result = compare(leftValue, rightValue, activeField) * directionMultiplier;
+                return result !== 0 ? result : left.index - right.index;
+            })
+            .map(({item}) => item);
     }
 }
 

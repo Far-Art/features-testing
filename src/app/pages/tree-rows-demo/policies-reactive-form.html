@@ -1,0 +1,92 @@
+<form class="tree-rows-demo" [formGroup]="form">
+    <h2>פוליסות · Reactive Forms</h2>
+    <p class="tree-rows-demo__description">
+        כל רמה כתובה ב-<code>ims-tree-node</code> משלה מעל הנתונים כפי שהם, בלי המרה, ולכן
+        <code>formGroupName</code> יושב על הפוליסה ועל הקרן. סכום שגבוה מהיתרה הופך את הטופס ללא תקין, גם אחרי
+        שהשורה נסגרת.
+    </p>
+
+    <div class="tree-rows-demo__scroll">
+        <ims-grid ims-table [zebra]="zebra()" imsGridSort #sort="imsGridSort" [imsGridSortAccessor]="sortValue" aria-label="פוליסות, Reactive Forms">
+            <ims-grid-header>
+                <ims-grid-cell minWidth="16rem" maxWidth="1fr">
+                    <ims-grid-sort-header field="name">פוליסה</ims-grid-sort-header>
+                </ims-grid-cell>
+                <ims-grid-cell width="9rem" class="ims-table-new__cell--numeric">
+                    <ims-grid-sort-header field="annualReturn" arrowPosition="before">תשואה שנתית</ims-grid-sort-header>
+                </ims-grid-cell>
+                <ims-grid-cell width="9rem" class="ims-table-new__cell--numeric">
+                    <ims-grid-sort-header field="balance" arrowPosition="before">יתרה</ims-grid-sort-header>
+                </ims-grid-cell>
+                <ims-grid-cell width="10rem">סכום מבוקש</ims-grid-cell>
+            </ims-grid-header>
+
+            <ims-tree-rows lines>
+                @for (policy of sort.sortRows(policies); track policy.id) {
+                    <ims-tree-node [formGroupName]="policy.id">
+                        <ims-grid-row class="font-weight-semibold">
+                            <ims-grid-cell>{{ policy.customerName }} · {{ policy.policyNumber }}</ims-grid-cell>
+                            <ims-grid-cell></ims-grid-cell>
+                            <ims-grid-cell class="ims-table-new__cell--numeric">₪ {{ policy.balance | number: '1.2-2' }}</ims-grid-cell>
+                            <ims-grid-cell></ims-grid-cell>
+                        </ims-grid-row>
+
+                        @for (fund of sort.sortRows(policy.funds); track fund.id) {
+                            <ims-tree-node [formGroupName]="fund.id">
+                                <ims-grid-row>
+                                    <ims-grid-cell>{{ fund.name }}</ims-grid-cell>
+                                    <ims-grid-cell class="ims-table-new__cell--numeric">
+                                        <span dir="ltr">{{ fund.annualReturn | number: '1.1-1' }}%</span>
+                                    </ims-grid-cell>
+                                    <ims-grid-cell class="ims-table-new__cell--numeric">₪ {{ fund.balance | number: '1.2-2' }}</ims-grid-cell>
+                                    <ims-grid-cell></ims-grid-cell>
+                                </ims-grid-row>
+
+                                @for (part of fund.parts; track part.kind) {
+                                    <ims-tree-node>
+                                        <ims-grid-row>
+                                            <ims-grid-cell>{{ part.name }}</ims-grid-cell>
+                                            <ims-grid-cell></ims-grid-cell>
+                                            <ims-grid-cell class="ims-table-new__cell--numeric">₪ {{ part.balance | number: '1.2-2' }}</ims-grid-cell>
+                                            <ims-grid-cell>
+                                                <input
+                                                    imsInput
+                                                    ims-error-popover
+                                                    imsPattern="decimal"
+                                                    imsFormatCurrency
+                                                    dir="ltr"
+                                                    inputmode="decimal"
+                                                    autocomplete="off"
+                                                    [attr.aria-label]="'סכום מבוקש, ' + part.name + ', ' + fund.name + ', ' + policy.customerName"
+                                                    [formControlName]="part.kind"
+                                                >
+                                            </ims-grid-cell>
+                                        </ims-grid-row>
+
+                                        @for (section of sort.sortRows(part.sections); track section.id) {
+                                            <ims-tree-node>
+                                                <ims-grid-row>
+                                                    <ims-grid-cell>{{ section.name }}</ims-grid-cell>
+                                                    <ims-grid-cell></ims-grid-cell>
+                                                    <ims-grid-cell class="ims-table-new__cell--numeric">₪ {{ section.balance | number: '1.2-2' }}</ims-grid-cell>
+                                                    <ims-grid-cell></ims-grid-cell>
+                                                </ims-grid-row>
+                                            </ims-tree-node>
+                                        }
+                                    </ims-tree-node>
+                                }
+                            </ims-tree-node>
+                        }
+                    </ims-tree-node>
+                }
+            </ims-tree-rows>
+
+            <ims-grid-footer>
+                <ims-grid-cell span="1 / 4">
+                    סה״כ מבוקש{{ form.invalid ? ' · יש סכום שגבוה מהיתרה' : '' }}
+                </ims-grid-cell>
+                <ims-grid-cell span="4 / 5" class="ims-table-new__cell--numeric">₪ {{ requestedTotal() | number: '1.2-2' }}</ims-grid-cell>
+            </ims-grid-footer>
+        </ims-grid>
+    </div>
+</form>

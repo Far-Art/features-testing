@@ -1,4 +1,4 @@
-import {InjectionToken, Signal} from '@angular/core';
+import {InjectionToken, Signal, TemplateRef} from '@angular/core';
 
 
 export type ImsGridAppearance = 'default';
@@ -25,6 +25,15 @@ export interface ImsGridRowContext {
 
     /** Returns a header-declared CSS track for the requested column, when one exists. */
     resolveColumnTrack(columnIndex: number): string | null;
+
+    /** Returns what `cell` draws ahead of its own content: the row's lead, in its first cell only. */
+    resolveLead(cell: HTMLElement): TemplateRef<ImsGridRowLeadContext> | null;
+}
+
+/** What a row's lead can read about the cell it is drawn in. */
+export interface ImsGridRowLeadContext {
+    /** Id of the cell, so a control in the lead can take its name from the cell's text. */
+    readonly $implicit: string;
 }
 
 /** Internal root grid contract injected by rows and related directives. */
@@ -46,5 +55,23 @@ export interface ImsGridContext {
 /** Injection token used to connect projected grid rows/cells to their owning root grid. */
 export const IMS_GRID_CONTEXT = new InjectionToken<ImsGridContext>('IMS_GRID_CONTEXT');
 
+/** What a grid's sort headers have chosen, for whatever renders rows inside the grid. */
+export interface ImsGridSortContext {
+    /** `rows` in the order of the active sort header, or as they are when none is active. */
+    sortRows<R>(rows: readonly R[]): readonly R[];
+}
+
+/** Lets rows rendered from data, such as those of `ims-tree-rows`, follow the grid's sort headers. */
+export const IMS_GRID_SORT = new InjectionToken<ImsGridSortContext>('IMS_GRID_SORT');
+
 /** Connects projected cells to their nearest row or header. */
 export const IMS_GRID_ROW_CONTEXT = new InjectionToken<ImsGridRowContext>('IMS_GRID_ROW_CONTEXT');
+
+/**
+ * Content drawn at the start of a row's first cell, provided by whatever renders
+ * the row, such as the expand button of `ims-tree-rows`. Every `ims-grid` resets
+ * it, so a grid nested in a cell does not repeat its outer row's.
+ */
+export const IMS_GRID_ROW_LEAD = new InjectionToken<Signal<TemplateRef<ImsGridRowLeadContext> | undefined> | null>(
+    'IMS_GRID_ROW_LEAD'
+);

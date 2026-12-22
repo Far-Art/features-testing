@@ -349,6 +349,9 @@ Selection is `aria-selected="true"` on the row; emphasis is
 `.ims-table-new__row--active`. See `src/app/components/ims-table/README.md`
 for the slots, the interactive mode and virtual scrolling.
 
+For rows that expand to show nested rows, put `ims-tree-rows` inside the
+`ims-grid`. See `src/app/components/ims-tree-rows/README.md`.
+
 ## Selectors and Sass nesting
 
 Use Sass nesting only for actual descendants, pseudo-classes, pseudo-elements,

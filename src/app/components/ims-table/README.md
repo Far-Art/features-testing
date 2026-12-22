@@ -177,6 +177,11 @@ therefore stay non-interactive.
 `ImsGrid` reads an `ims-table` on its own host and passes the semantics down
 through `IMS_GRID_CONTEXT`; each row and cell takes them from its nearest grid.
 
+## Nested Rows
+
+`ims-tree-rows` adds rows that expand and collapse, to any depth, inside an
+`<ims-grid ims-table>`. See `../ims-tree-rows/README.md`.
+
 ## Virtual Scrolling
 
 ```html

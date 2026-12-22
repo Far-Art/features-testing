@@ -1,0 +1,71 @@
+<header class="page-heading">
+    <h1>שורות מקוננות</h1>
+    <p>
+        <code>ims-tree-rows</code> מוסיף לטבלת <code>ims-grid</code> שורות שנפתחות ונסגרות, בכל עומק. העמודות נשארות
+        במקומן בכל הרמות, ורק תוכן העמודה הראשונה מוזח.
+    </p>
+</header>
+
+<section class="tree-rows-demo">
+    <h2>קבצים ותיקיות</h2>
+    <p class="tree-rows-demo__description">
+        רק הכפתור שבתחילת השורה פותח וסוגר אותה. בטבלה אינטראקטיבית לחיצה על השורה בוחרת אותה, ועדיין לא פותחת.
+        לחיצה על כותרת ממיינת כל רמה בפני עצמה, והשורות הפתוחות נשארות פתוחות.
+    </p>
+
+    <div class="tree-rows-demo__toolbar">
+        <label class="tree-rows-demo__option" for="tree-rows-demo-zebra">
+            <input id="tree-rows-demo-zebra" type="checkbox" [checked]="zebra()" (change)="onZebraChange($event)">
+            <span>פסי זברה בכל הטבלאות (<code>zebra</code>)</span>
+        </label>
+        <label class="tree-rows-demo__option" for="tree-rows-demo-interactive">
+            <input id="tree-rows-demo-interactive" type="checkbox" [checked]="interactive()" (change)="onInteractiveChange($event)">
+            <span>שורות אינטראקטיביות (<code>interactive</code>)</span>
+        </label>
+        <label class="tree-rows-demo__option" for="tree-rows-demo-lines">
+            <input id="tree-rows-demo-lines" type="checkbox" [checked]="lines()" (change)="onLinesChange($event)">
+            <span>קווי חיבור (<code>lines</code>)</span>
+        </label>
+    </div>
+
+    <div class="tree-rows-demo__scroll">
+        <ims-grid ims-table imsGridSort [zebra]="zebra()" [interactive]="interactive()" aria-label="קבצים">
+            <ims-grid-header>
+                <ims-grid-cell minWidth="16rem" maxWidth="1fr">
+                    <ims-grid-sort-header field="name">שם</ims-grid-sort-header>
+                </ims-grid-cell>
+                <ims-grid-cell width="11rem">
+                    <ims-grid-sort-header field="modified">תאריך שינוי</ims-grid-sort-header>
+                </ims-grid-cell>
+                <ims-grid-cell width="7rem" class="ims-table-new__cell--numeric">
+                    <ims-grid-sort-header field="size" arrowPosition="before">גודל</ims-grid-sort-header>
+                </ims-grid-cell>
+                <ims-grid-cell width="9rem">
+                    <ims-grid-sort-header field="kind">סוג</ims-grid-sort-header>
+                </ims-grid-cell>
+            </ims-grid-header>
+
+            <ims-tree-rows [lines]="lines()">
+                <ims-grid-row
+                    *imsTreeRow="let file of files; let expanded = expanded"
+                    ims-table-row
+                    [attr.aria-selected]="interactive() ? file.path === selectedPath() : null"
+                    (rowClick)="selectedPath.set(file.path)"
+                >
+                    <ims-grid-cell>
+                        <ims-icon class="tree-rows-demo__file-icon" [filled]="!!file.children">
+                            {{ file.children ? (expanded ? 'folder_open' : 'folder') : 'draft' }}
+                        </ims-icon>
+                        <span class="tree-rows-demo__file-name" dir="ltr">{{ file.name }}</span>
+                    </ims-grid-cell>
+                    <ims-grid-cell><span dir="ltr">{{ file.modified | date: 'dd/MM/yyyy HH:mm' }}</span></ims-grid-cell>
+                    <ims-grid-cell class="ims-table-new__cell--numeric"><span dir="ltr">{{ file.size === null ? '--' : (file.size | number) + ' KB' }}</span></ims-grid-cell>
+                    <ims-grid-cell>{{ file.kind }}</ims-grid-cell>
+                </ims-grid-row>
+            </ims-tree-rows>
+        </ims-grid>
+    </div>
+</section>
+
+<app-policies-reactive-form [zebra]="zebra()"/>
+<app-policies-template-form [zebra]="zebra()"/>

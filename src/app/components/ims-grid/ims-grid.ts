@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, forwardRef, inject, input, Signal, signal} from '@angular/core';
 import {IMS_TABLE_CONTEXT} from '../ims-table/ims-table.tokens';
-import {IMS_GRID_CONTEXT, ImsGridAppearance, ImsGridContext, ImsGridRowContext, ImsGridSemantics} from './ims-grid.tokens';
+import {IMS_GRID_CONTEXT, IMS_GRID_ROW_LEAD, ImsGridAppearance, ImsGridContext, ImsGridRowContext, ImsGridSemantics} from './ims-grid.tokens';
 
 
 @Component({
@@ -19,6 +19,10 @@ import {IMS_GRID_CONTEXT, ImsGridAppearance, ImsGridContext, ImsGridRowContext, 
         {
             provide: IMS_GRID_CONTEXT,
             useExisting: forwardRef(() => ImsGrid)
+        },
+        {
+            provide: IMS_GRID_ROW_LEAD,
+            useValue: null
         }
     ],
     changeDetection: ChangeDetectionStrategy.OnPush

@@ -1,0 +1,260 @@
+// Nested, collapsible rows inside an `<ims-grid ims-table>`.
+//
+// Closed, the rows are the table's own rows and look it. An open top-level row
+// and everything in it move apart from their neighbours as one block. Inside it,
+// nested rows follow their row directly, and the indentation tells the levels
+// apart, with lines drawn in it when the call site asks for `lines`.
+//
+// Slots, each read with its default so it can be set on the table or above it:
+//   --ims-tree-rows-indent      how far each level is indented
+//   --ims-tree-rows-gap         space above and below an open top-level row's block
+//   --ims-tree-rows-gap-fill    what shows in that space
+//   --ims-tree-rows-line        colour of the lines drawn with `lines`
+//   --ims-tree-rows-line-hover  colour of those from the hovered row up
+//   --ims-tree-rows-duration    length of the open and close animation
+
+// Subgrids all the way down: this is what holds a nested row's cells on the
+// header's columns at any depth. See ims-grid.scss for what would break it.
+.ims-tree-rows,
+.ims-tree-node,
+.ims-tree-node__nested,
+.ims-tree-node__clip {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: 0;
+    min-inline-size: 0;
+}
+
+// A node adds one step to the indentation it is given, and hands the sum to the
+// nodes nested in it. Two variables, since one cannot be defined from itself.
+.ims-tree-rows {
+    --ims-tree-node-outer-indent: calc(-1 * var(--ims-tree-rows-indent, 1rem));
+}
+
+.ims-tree-node {
+    --ims-tree-node-indent: calc(var(--ims-tree-node-outer-indent) + var(--ims-tree-rows-indent, 1rem));
+}
+
+.ims-tree-node__nested {
+    --ims-tree-node-outer-indent: var(--ims-tree-node-indent);
+}
+
+// The gap around an open top-level row. It keeps blocks apart, so there is none
+// above the first row or below the last, where the header and the frame are.
+.ims-tree-rows {
+    background: var(--ims-tree-rows-gap-fill, var(--ims-color-surface-subtle));
+}
+
+.ims-tree-rows > .ims-tree-node {
+    // The line above the block. A row draws the line below itself, which leaves
+    // the first row after a gap without one; with no gap the two coincide.
+    box-shadow: 0 -1px 0 var(--ims-table-separator);
+    transition: margin-block var(--ims-tree-rows-duration, 225ms) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ims-tree-rows > .ims-tree-node--open {
+    margin-block: var(--ims-tree-rows-gap, 0.5rem);
+}
+
+// One gap between two open neighbours, not two: grid margins do not collapse.
+.ims-tree-rows > .ims-tree-node--open + .ims-tree-node--open,
+.ims-tree-rows > .ims-tree-node--open:first-child {
+    margin-block-start: 0;
+}
+
+.ims-tree-rows > .ims-tree-node--open:last-child {
+    margin-block-end: 0;
+}
+
+// Opening and closing. `0fr` to `1fr` animates to the content's height without
+// anything having to measure it.
+.ims-tree-node__nested {
+    // Not stretched: that makes this height definite, and a fraction such as
+    // `0.4fr` is then taken a second time, of the height it already set. The
+    // rows would be cut short halfway through, with a hole below them.
+    align-self: start;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--ims-tree-rows-duration, 225ms) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ims-tree-node--open > .ims-tree-node__nested {
+    grid-template-rows: 1fr;
+}
+
+.ims-tree-node__clip {
+    min-block-size: 0;
+    overflow: hidden;
+}
+
+// Takes closed rows away from Tab, the arrow keys and assistive technology once
+// the animation is over. Said only for the closed state: an open row inside a
+// closed one has to inherit `hidden` rather than answer it with `visible`.
+.ims-tree-node:not(.ims-tree-node--open) > .ims-tree-node__nested > .ims-tree-node__clip {
+    visibility: hidden;
+    transition: visibility 0s linear var(--ims-tree-rows-duration, 225ms);
+}
+
+// Nested cells take their column's width and never ask for more, so opening a
+// row cannot move the columns: the header and the top-level rows size them.
+// Safe on a cell, which is the end of the subgrid chain, and nowhere above it.
+.ims-tree-node__nested ims-grid-cell {
+    contain: inline-size;
+}
+
+// ims-table leaves out the line under a table's last row, where the frame draws
+// one. Here that row can be at any depth: it is the last of a list whose parent
+// is the last of its own, up to the top. So only a last node passes the
+// missing line down, and an open row, with its nested rows below it, keeps its
+// line regardless.
+.ims-tree-rows {
+    --ims-tree-node-end-line: transparent;
+}
+
+.ims-tree-node:not(:last-child) {
+    --ims-tree-node-end-line: var(--ims-table-separator);
+}
+
+.ims-tree-node > ims-grid-row[role='row'] {
+    border-block-end-color: var(--ims-tree-node-end-line);
+}
+
+.ims-tree-node--open > ims-grid-row[role='row'] {
+    border-block-end-color: var(--ims-table-separator);
+}
+
+// ims-table stripes rows by counting siblings. A tree counts the rows showing.
+.ims-tree-node--alternate > ims-grid-row[role='row'] {
+    --ims-table-row-stripe-paint: var(--ims-table-row-stripe);
+}
+
+.ims-tree-node__toggle {
+    // Neither may make a row with a button taller than one without. Inline, the
+    // button would leave a baseline's descent under it; and the line under a row
+    // comes out of the row's height, which a button is then 1px too tall for.
+    display: grid;
+    margin-block: -1px;
+    flex: none;
+    inline-size: var(--field-height);
+    margin-inline: var(--ims-tree-node-indent) 0.25rem;
+}
+
+// Lines from an open row's button to the rows nested in it, with `lines`. Three
+// pieces make them up:
+//
+//   stem    from the button to the end of its row, on the row
+//   trunk   past a nested row and everything in it, on to the next one
+//   step    from the row's top to its middle, and across to its content
+//
+// The last nested row has a step and no trunk, which is what ends the line there
+// however tall the row or whatever is open inside it. Each piece is drawn over
+// the rows, whose fills would cover it, and under the button, whose hover would
+// otherwise have a line across it. `isolation` keeps that order in here, away
+// from the table's sticky header.
+.ims-tree-rows--lines {
+    isolation: isolate;
+
+    .ims-tree-node {
+        // Centre of this row's button, and of its parent's one level out.
+        --ims-tree-node-button-center: calc(var(--ims-table-cell-padding-inline) + var(--field-height) / 2 - 0.5px);
+        --ims-tree-node-stem: calc(var(--ims-tree-node-button-center) + var(--ims-tree-node-indent));
+        --ims-tree-node-trunk: calc(var(--ims-tree-node-button-center) + var(--ims-tree-node-outer-indent));
+
+        position: relative;
+    }
+
+    .ims-tree-node__toggle {
+        position: relative;
+        z-index: 2;
+    }
+
+    .ims-tree-node > ims-grid-row ims-grid-cell:has(> .ims-tree-node__toggle) {
+        position: relative;
+    }
+
+    .ims-tree-node--open > ims-grid-row[role='row']::after,
+    .ims-tree-node__clip > .ims-tree-node:not(:last-child)::after,
+    .ims-tree-node__clip > .ims-tree-node > ims-grid-row ims-grid-cell:has(> .ims-tree-node__toggle)::before {
+        content: '';
+        position: absolute;
+        border: 0 solid var(--ims-tree-rows-line, var(--ims-color-border));
+        border-inline-start-width: 1px;
+        pointer-events: none;
+    }
+
+    // Stem: from just under the chevron, and over the line that ends the row.
+    .ims-tree-node--open > ims-grid-row[role='row']::after {
+        inset-block: calc(50% + 0.5rem) -1px;
+        inset-inline-start: calc(var(--ims-grid-offset-start) + var(--ims-tree-node-stem));
+    }
+
+    // Trunk.
+    .ims-tree-node__clip > .ims-tree-node:not(:last-child)::after {
+        inset-block: 0;
+        inset-inline-start: calc(var(--ims-grid-offset-start) + var(--ims-tree-node-trunk));
+    }
+
+    // Step, up to the row's chevron.
+    .ims-tree-node__clip > .ims-tree-node > ims-grid-row ims-grid-cell:has(> .ims-tree-node__toggle)::before {
+        inset-block-start: 0;
+        inset-inline-start: var(--ims-tree-node-trunk);
+        box-sizing: border-box;
+        block-size: 50%;
+        inline-size: calc(var(--ims-tree-rows-indent, 1rem) / 2);
+        border-block-end-width: 1px;
+    }
+
+    // A row with no button: across the space it leaves, up to the text.
+    .ims-tree-node__clip > .ims-tree-node--leaf > ims-grid-row ims-grid-cell:has(> .ims-tree-node__toggle)::before {
+        inline-size: calc(var(--ims-tree-rows-indent, 1rem) + var(--field-height) / 2);
+    }
+
+    // The way up from the hovered row to its top-level parent. A node holds the
+    // nodes nested in it, so `:hover` is on every node along that way. Each adds
+    // its own step, the trunks of the siblings above it, and its parent's stem.
+    // Raised over the plain lines, since a node's trunk runs over its own step.
+    //
+    // Twice as thick as those, and still centred on them. The outline is a filter
+    // because it has to follow a step around its corner, which a box's own outline
+    // or shadow would not. It is see-through, so where two pieces meet it does not
+    // cover the line of the other.
+    .ims-tree-node__clip > .ims-tree-node:hover > ims-grid-row ims-grid-cell:has(> .ims-tree-node__toggle)::before,
+    .ims-tree-node__clip > .ims-tree-node:has(~ .ims-tree-node:hover)::after,
+    .ims-tree-node--open:has(> .ims-tree-node__nested:hover) > ims-grid-row[role='row']::after {
+        --ims-tree-node-line-hover: var(--ims-tree-rows-line-hover, var(--ims-color-interactive-strong));
+
+        z-index: 1;
+        margin-inline-start: -0.5px;
+        border-color: var(--ims-tree-node-line-hover);
+        border-inline-start-width: 2px;
+        filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--ims-tree-node-line-hover) 65%, transparent));
+    }
+
+    .ims-tree-node__clip > .ims-tree-node:hover > ims-grid-row ims-grid-cell:has(> .ims-tree-node__toggle)::before {
+        block-size: calc(50% + 0.5px);
+        border-block-end-width: 2px;
+    }
+}
+
+// Closed, the chevron points along the row, toward its text; open, down.
+.ims-tree-node__toggle-icon {
+    transform: rotate(-90deg);
+    transition: transform var(--ims-tree-rows-duration, 225ms) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ims-tree-node__toggle-icon:dir(rtl) {
+    transform: rotate(90deg);
+}
+
+.ims-tree-node--open > ims-grid-row .ims-tree-node__toggle-icon {
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ims-tree-rows > .ims-tree-node,
+    .ims-tree-node__nested,
+    .ims-tree-node:not(.ims-tree-node--open) > .ims-tree-node__nested > .ims-tree-node__clip,
+    .ims-tree-node__toggle-icon {
+        transition: none;
+    }
+}

@@ -117,6 +117,11 @@ export const routes: Routes = [
             import('./pages/table-demo/table-demo').then((module) => module.TableDemo)
     },
     {
+        path: 'tree-rows',
+        loadComponent: () =>
+            import('./pages/tree-rows-demo/tree-rows-demo').then((module) => module.TreeRowsDemo)
+    },
+    {
         path: 'panel',
         loadComponent: () =>
             import('./pages/panel-demo/panel-demo').then((module) => module.PanelDemo)

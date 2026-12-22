@@ -58,6 +58,7 @@ const DEMO_CATEGORIES: readonly DemoCategory[] = [
         label: 'תצוגה',
         links: [
             {path: '/table', label: 'טבלאות'},
+            {path: '/tree-rows', label: 'שורות מקוננות'},
             {path: '/text-truncate', label: 'קיצור טקסט'},
             {path: '/icons', label: 'אייקונים'}
         ]

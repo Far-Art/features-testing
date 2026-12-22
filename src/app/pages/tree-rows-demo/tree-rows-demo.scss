@@ -1,0 +1,89 @@
+.page-heading {
+    margin-block-end: 1.5rem;
+}
+
+.page-heading h1,
+.page-heading p {
+    margin: 0;
+}
+
+.page-heading p {
+    margin-block-start: 0.5rem;
+    color: var(--ims-color-on-surface-muted);
+}
+
+.page-heading code,
+.tree-rows-demo__description code,
+.tree-rows-demo__toolbar code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85em;
+}
+
+.tree-rows-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-block-end: 2rem;
+    padding: 1.75rem 2rem;
+    border-radius: 1.25rem;
+    background: var(--ims-background-page);
+    box-shadow: 0 0.5rem 1.75rem color-mix(in srgb, var(--ims-color-primary-950) 8%, transparent);
+}
+
+.tree-rows-demo h2 {
+    margin: 0;
+    color: var(--ims-color-on-surface);
+}
+
+.tree-rows-demo__description {
+    max-width: 52rem;
+    margin: 0;
+    color: var(--ims-color-on-surface-muted);
+    line-height: 1.6;
+}
+
+.tree-rows-demo__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    color: var(--ims-color-on-surface-muted);
+    font-size: 0.875rem;
+}
+
+.tree-rows-demo__option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tree-rows-demo__file-icon {
+    flex: none;
+    // Both sides: ims-icon is always left to right, so its end is not the row's.
+    margin-inline: 0.25rem;
+    color: var(--ims-color-interactive);
+}
+
+.tree-rows-demo__file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+    .tree-rows-demo {
+        padding: 1.25rem;
+    }
+
+    // The table clips at its frame, so below its columns' widths it has to stay
+    // as wide as they are and be scrolled. Only here: a scroller of its own
+    // would keep the sticky header from pinning to the page.
+    .tree-rows-demo__scroll {
+        overflow-x: auto;
+    }
+
+    .tree-rows-demo__scroll ims-grid {
+        min-inline-size: min-content;
+    }
+}

@@ -1,16 +1,24 @@
+import {NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, signal} from '@angular/core';
-import {IMS_GRID_CONTEXT, IMS_GRID_ROW_CONTEXT} from './ims-grid.tokens';
+import {IMS_GRID_CONTEXT, IMS_GRID_ROW_CONTEXT, ImsGridRowLeadContext} from './ims-grid.tokens';
 
 type ResolvedCellSpan =
     | {kind: 'cell'}
     | {kind: 'row'}
     | {kind: 'range'; startColumn: number; endColumn: number};
 
+let nextCellId = 0;
 
 @Component({
     selector: 'ims-grid-cell',
     standalone: true,
-    template: '<ng-content/>',
+    imports: [NgTemplateOutlet],
+    template: `
+        @if (lead(); as template) {
+            <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="leadContext()"/>
+        }
+        <ng-content/>
+    `,
     host: {
         '[class.ims-grid-cell-row-span]': 'isRowSpan()',
         '[style.grid-column-start]': 'gridColumnStart()',
@@ -65,6 +73,12 @@ export class ImsGridCell {
 
         return semantics === 'grid' ? 'gridcell' : 'cell';
     });
+    /** What the owning row draws ahead of this cell's own content, in its first cell. */
+    protected readonly lead = computed(() => this.row?.resolveLead(this.elementRef.nativeElement) ?? null);
+    /** Gives the cell an id when the call site did not: read only once there is a lead to use it. */
+    protected readonly leadContext = computed<ImsGridRowLeadContext>(() => ({
+        $implicit: (this.elementRef.nativeElement.id ||= `ims-grid-cell-${nextCellId++}`)
+    }));
     private readonly resolvedSpan = computed(() => resolveCellSpan(this.span()));
     /** Whether this cell spans the full parent row data area. */
     readonly isRowSpan = computed(() => this.resolvedSpan().kind === 'row');

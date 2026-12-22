@@ -518,10 +518,13 @@ function isSelectedRow(row: ImsTableRowRef): boolean {
     return row.element.getAttribute('aria-selected') === 'true';
 }
 
-/** A row inside a collapsed panel cannot take focus, so arrow keys pass over it. */
+/**
+ * A row inside a collapsed panel cannot take focus, so arrow keys pass over it.
+ * That includes one collapsed with `visibility: hidden`, as nested tree rows are.
+ */
 function isVisibleRow(row: ImsTableRowRef): boolean {
     const element = row.element;
-    return typeof element.checkVisibility === 'function' ? element.checkVisibility() : true;
+    return typeof element.checkVisibility === 'function' ? element.checkVisibility({visibilityProperty: true}) : true;
 }
 
 function sortByDocumentOrder(rows: readonly ImsTableRowRef[]): ImsTableRowRef[] {

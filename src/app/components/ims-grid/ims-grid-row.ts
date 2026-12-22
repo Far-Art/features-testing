@@ -13,10 +13,18 @@ import {
     input,
     Signal,
     signal,
+    TemplateRef,
     untracked
 } from '@angular/core';
 import {ImsGridCell} from './ims-grid-cell';
-import {IMS_GRID_CONTEXT, IMS_GRID_ROW_CONTEXT, ImsGridAppearance, ImsGridRowContext} from './ims-grid.tokens';
+import {
+    IMS_GRID_CONTEXT,
+    IMS_GRID_ROW_CONTEXT,
+    IMS_GRID_ROW_LEAD,
+    ImsGridAppearance,
+    ImsGridRowContext,
+    ImsGridRowLeadContext
+} from './ims-grid.tokens';
 
 
 @Component({
@@ -51,6 +59,7 @@ export class ImsGridRow implements ImsGridRowContext {
     private readonly destroyRef = inject(DestroyRef);
     private readonly hostElement = inject(ElementRef<HTMLElement>).nativeElement;
     private readonly grid = inject(IMS_GRID_CONTEXT, {optional: true});
+    private readonly lead = inject(IMS_GRID_ROW_LEAD, {optional: true});
     /** Header appearance after applying the optional row override over the root grid value. */
     readonly effectiveAppearance: Signal<ImsGridAppearance | null> = computed(() => {
         if (!this.isHeaderRow) {
@@ -181,6 +190,12 @@ export class ImsGridRow implements ImsGridRowContext {
     resolveColumnTrack(columnIndex: number): string | null {
         const cells = this.resolvePrimaryContainerCells(this.ownCells());
         return cells[columnIndex]?.columnTrackCss ?? null;
+    }
+
+    /** Returns the row's lead for its first cell, and nothing for the others or in a row without one. */
+    resolveLead(cell: HTMLElement): TemplateRef<ImsGridRowLeadContext> | null {
+        const template = this.lead?.();
+        return template && this.ownCells()[0]?.getHostElement() === cell ? template : null;
     }
 
 }
