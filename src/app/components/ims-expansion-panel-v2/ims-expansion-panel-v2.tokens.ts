@@ -31,6 +31,11 @@ export interface ImsExpansionPanelContextV2 {
      * holds the row's cells, and the toggle goes in one of them.
      */
     readonly isInGridRow: boolean;
+    /**
+     * Whether a row of a grid or a table stands in for the header. Such a row is
+     * white rather than a tinted band, so the toggle in it defaults to dark.
+     */
+    readonly isHeadedByRow: Signal<boolean>;
     /** The id of the element the toggle shows and hides, for `aria-controls`. */
     readonly bodyId: string;
     /** The id the header gives its title area, which names the body region. */

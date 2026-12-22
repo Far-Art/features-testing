@@ -1,9 +1,9 @@
 import {ChangeDetectionStrategy, Component, computed, inject, input} from '@angular/core';
-import {ImsButtonSeverity} from '../ims-button/ims-button';
 import {
-    ImsExpandCollapseButtonDirectiveV2,
-    ImsExpandCollapseButtonVariationV2
-} from '../ims-expand-collapse-button-v2/ims-expand-collapse-button-v2.directive';
+    ImsExpandCollapseButtonDirective,
+    ImsExpandCollapseButtonSeverity,
+    ImsExpandCollapseButtonVariation
+} from '../ims-expand-collapse-button/ims-expand-collapse-button.directive';
 import {IMS_EXPANSION_PANEL_V2} from './ims-expansion-panel-v2.tokens';
 
 /**
@@ -27,12 +27,11 @@ import {IMS_EXPANSION_PANEL_V2} from './ims-expansion-panel-v2.tokens';
 @Component({
     selector: 'ims-expansion-panel-toggle-v2',
     standalone: true,
-    imports: [ImsExpandCollapseButtonDirectiveV2],
+    imports: [ImsExpandCollapseButtonDirective],
     template: `
         <button
-            imsExpandCollapseButtonV2
+            imsExpandCollapseButton
             class="ims-expansion-panel-toggle-v2__button"
-            [class.ims-expansion-panel-toggle-v2__button--own-severity]="resolvedSeverity() !== undefined"
             [variation]="resolvedVariation()"
             [ims-button-severity]="resolvedSeverity() ?? 'info'"
             [expanded]="panel.isExpanded()"
@@ -51,29 +50,29 @@ import {IMS_EXPANSION_PANEL_V2} from './ims-expansion-panel-v2.tokens';
 })
 export class ImsExpansionPanelToggleV2 {
     /**
-     * `light`, a white plate like `ims-button-variation="secondary"`, or
-     * `dark`, a solid fill like `primary`.
+     * `light`, a white plate with a coloured glyph, or `dark`, a solid fill
+     * with a white one.
      *
-     * Unset, it follows the panel: `light` in a `default` panel, `dark` in a
-     * `secondary` one, so it stands out from the header it sits on.
+     * Unset, it stands out from what it sits on: `light` on the tinted header
+     * of a `default` panel; `dark` on the white header of a `secondary` one, and
+     * in a grid or table row that heads a panel, which is white too.
      *
      * @defaultValue `undefined`
      */
-    readonly variation = input<ImsExpandCollapseButtonVariationV2 | undefined>(undefined);
+    readonly variation = input<ImsExpandCollapseButtonVariation | undefined>(undefined);
     /**
      * The button's own severity, as `ims-button-severity` is on any button.
-     * `danger` paints a light toggle's glyph, hover and press red and a dark
+     * `danger` paints a light toggle's glyph red and a dark
      * one's fill, for a panel whose content needs attention before it is
      * opened — a field inside it that does not validate, say.
      *
-     * Unset, a light toggle hovers in the panel's severity and a dark one keeps
-     * the house blue. A panel marked `invalid` makes it `danger` whatever this
+     * Unset, it keeps the house blue whatever the panel's severity. A panel marked `invalid` makes it `danger` whatever this
      * says. Colour does not reach a screen reader, so say the same in
      * `expandLabel` and `collapseLabel`.
      *
      * @defaultValue `undefined`
      */
-    readonly severity = input<ImsButtonSeverity | undefined>(undefined);
+    readonly severity = input<ImsExpandCollapseButtonSeverity | undefined>(undefined);
     /**
      * Accessible name while the panel is closed.
      *
@@ -89,10 +88,12 @@ export class ImsExpansionPanelToggleV2 {
 
     protected readonly panel = inject(IMS_EXPANSION_PANEL_V2);
     /** The severity the button is painted in: danger while the panel's content is invalid, else its own, if any. */
-    protected readonly resolvedSeverity = computed<ImsButtonSeverity | undefined>(() =>
+    protected readonly resolvedSeverity = computed<ImsExpandCollapseButtonSeverity | undefined>(() =>
         this.panel.invalid() ? 'danger' : this.severity()
     );
-    protected readonly resolvedVariation = computed<ImsExpandCollapseButtonVariationV2>(
-        () => this.variation() ?? (this.panel.variation() === 'secondary' ? 'dark' : 'light')
+    protected readonly resolvedVariation = computed<ImsExpandCollapseButtonVariation>(
+        () =>
+            this.variation() ??
+            (this.panel.variation() === 'secondary' || this.panel.isHeadedByRow() ? 'dark' : 'light')
     );
 }

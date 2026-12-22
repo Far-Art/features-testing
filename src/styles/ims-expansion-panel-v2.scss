@@ -33,8 +33,8 @@
 // --ims-expansion-panel-v2-padding (the header's inline padding and the body's
 // padding, so their text shares an edge), and --ims-expansion-panel-v2-spacing
 // (the space an open panel opens above and below itself, in an accordion or in
-// a grid). The toggle is an imsExpandCollapseButtonV2, 20px by default;
-// --ims-expand-collapse-button-v2-size resizes it from the panel or any ancestor.
+// a grid). The toggle is an imsExpandCollapseButton, 20px by default;
+// --ims-expand-collapse-button-size resizes it from the panel or any ancestor.
 
 // Severity: which voice the panel speaks in, in the colours ims-panel gives the
 // same word. Each block repoints the values below and does nothing else. They
@@ -49,13 +49,6 @@
     --ims-expansion-panel-v2-tone-header-fill: var(--ims-color-primary-100);
     --ims-expansion-panel-v2-tone-header-color: var(--ims-color-on-status-info);
     --ims-expansion-panel-v2-tone-heading-color: var(--ims-color-primary-700);
-    // A light toggle's plate under the pointer and while pressed, and its press
-    // ring: the steps .ims-button--secondary takes from a button's ramp, taken
-    // from the panel's hue. Neutral and info keep the house blue the toggle
-    // always had, which is the band's own hue.
-    --ims-expansion-panel-v2-tone-toggle-hover: var(--ims-color-primary-100);
-    --ims-expansion-panel-v2-tone-toggle-active: var(--ims-color-primary-150);
-    --ims-expansion-panel-v2-tone-toggle-ring: var(--ims-color-primary-450);
 }
 
 :where(.ims-expansion-panel-v2--info) {
@@ -70,9 +63,6 @@
     --ims-expansion-panel-v2-tone-header-fill: var(--ims-color-status-success-accent);
     --ims-expansion-panel-v2-tone-header-color: var(--ims-color-on-status-success);
     --ims-expansion-panel-v2-tone-heading-color: var(--ims-color-success-800);
-    --ims-expansion-panel-v2-tone-toggle-hover: var(--ims-color-success-100);
-    --ims-expansion-panel-v2-tone-toggle-active: var(--ims-color-success-150);
-    --ims-expansion-panel-v2-tone-toggle-ring: var(--ims-color-success-450);
 }
 
 // Amber's ink one step darker than its on-status token, and its ring one step
@@ -84,9 +74,6 @@
     --ims-expansion-panel-v2-tone-header-fill: var(--ims-color-status-warning-accent);
     --ims-expansion-panel-v2-tone-header-color: var(--ims-color-warning-900);
     --ims-expansion-panel-v2-tone-heading-color: var(--ims-color-warning-850);
-    --ims-expansion-panel-v2-tone-toggle-hover: var(--ims-color-warning-100);
-    --ims-expansion-panel-v2-tone-toggle-active: var(--ims-color-warning-150);
-    --ims-expansion-panel-v2-tone-toggle-ring: var(--ims-color-warning-500);
 }
 
 :where(.ims-expansion-panel-v2--danger) {
@@ -95,9 +82,6 @@
     --ims-expansion-panel-v2-tone-header-fill: var(--ims-color-status-danger-accent);
     --ims-expansion-panel-v2-tone-header-color: var(--ims-color-on-status-danger);
     --ims-expansion-panel-v2-tone-heading-color: var(--ims-color-danger-800);
-    --ims-expansion-panel-v2-tone-toggle-hover: var(--ims-color-danger-100);
-    --ims-expansion-panel-v2-tone-toggle-active: var(--ims-color-danger-150);
-    --ims-expansion-panel-v2-tone-toggle-ring: var(--ims-color-danger-450);
 }
 
 // Invalid content: the header's text and its headings in danger red, over
@@ -252,20 +236,12 @@
     vertical-align: middle;
 }
 
-// A light toggle hovers and presses in the panel's severity: its white plate
-// tints toward the panel's hue under the pointer, rather than toward the house
-// blue on a green, amber or red panel, and its press ring follows. The dark
-// toggle keeps its solid house-blue fill. The values reach the button from its
-// nearest panel by inheritance, wherever the toggle sits — in the header, or in
-// a cell of the row heading the panel.
-//
-// Not on a toggle given a severity of its own, `danger` for content that needs
-// attention: that one is painted from its own ramp throughout, and a hover in
-// the panel's hue would contradict the red glyph it just showed.
-.ims-expansion-panel-toggle-v2__button.ims-button--secondary:not(.ims-expansion-panel-toggle-v2__button--own-severity) {
-    --ims-button-background-hover: var(--ims-expansion-panel-v2-tone-toggle-hover);
-    --ims-button-background-active: var(--ims-expansion-panel-v2-tone-toggle-active);
-    --ims-button-ring-color: var(--ims-expansion-panel-v2-tone-toggle-ring);
+// An ims-grid-v2 cell clips its content, which cuts a long text off at the
+// column. A cell holding the toggle must not: where the grid pads no cells, the
+// button reaches the cell's edges, and the clip would take its shadow and its
+// focus halo. Both draw outside the button's box.
+ims-grid-cell-v2:has(> .ims-expansion-panel-toggle-v2) {
+    overflow: visible;
 }
 
 // A hidden toggle keeps its place: hidden rather than left out, so a header's

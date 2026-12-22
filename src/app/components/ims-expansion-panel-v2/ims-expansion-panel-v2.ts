@@ -98,16 +98,16 @@ export class ImsExpansionPanelV2 extends CdkAccordionItem implements ImsExpansio
     /**
      * `default` paints the header in the house-blue band with a light toggle;
      * `secondary` paints it white with a dark one. The toggle follows unless
-     * it names a variation of its own.
+     * it names a variation of its own. Where a grid or table row heads the
+     * panel there is no band, and the toggle is dark in both.
      *
      * @defaultValue `'default'`
      */
     readonly variation = input<ImsExpansionPanelVariationV2>('default');
     /**
      * The tone the panel is painted in: its frame, body, header band and header
-     * text, in the colours `ims-panel` gives the same severity. A light toggle
-     * hovers and presses in it too. A `secondary` panel keeps its white header
-     * and takes the rest.
+     * text, in the colours `ims-panel` gives the same severity. A
+     * `secondary` panel keeps its white header and takes the rest.
      *
      * `neutral` is the default and binds no class of its own, as on `ims-panel`.
      *
@@ -164,6 +164,8 @@ export class ImsExpansionPanelV2 extends CdkAccordionItem implements ImsExpansio
     private readonly gridRow = contentChild(IMS_GRID_ROW_CONTEXT_V2, {descendants: false});
     /** Whether an `ims-grid-row-v2` heads the panel, making it a group of rows in its grid. */
     protected readonly isGridRow = computed(() => this.gridRow() !== undefined);
+    /** Whether a row stands in for the header: an `ims-grid-row-v2`, or a `tbody`'s first `tr`. */
+    readonly isHeadedByRow = computed(() => this.isTableBody || this.isGridRow());
     /** The semantics of the table the panel's row is in, or `null` outside one. */
     private readonly tableSemantics = computed(() => (this.isGridRow() ? this.grid?.semantics() ?? null : null));
     /**

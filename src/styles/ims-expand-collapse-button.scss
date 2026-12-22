@@ -1,0 +1,199 @@
+// The expand/collapse button: a small square plate with a plus that folds into
+// a minus. It stands alone and takes nothing from ims-buttons.scss.
+//
+// --ims-expand-collapse-button-size, -radius and -shadow are read with a fallback
+// rather than declared, so they can be set on any ancestor — a panel, a table —
+// as well as on the button. The default size, 20px, sits inside a field's height
+// (26px) with room around it: a toggle beside a row's text, not a control of the
+// row's size.
+//
+// It has no hover or press look: the glyph turning is its only response to a
+// click.
+.ims-expand-collapse-button {
+    // The severity's colours: a light button's glyph, a dark one's fill, and the
+    // focus halo of both. The blocks below swap them.
+    --ims-expand-collapse-button-ink: var(--ims-color-primary-800);
+    --ims-expand-collapse-button-solid: var(--ims-color-brand);
+    --ims-expand-collapse-button-halo: var(--ims-color-primary-200);
+
+    position: relative;
+    display: inline-grid;
+    box-sizing: border-box;
+    inline-size: var(--ims-expand-collapse-button-size, 20px);
+    block-size: var(--ims-expand-collapse-button-size, 20px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ims-expand-collapse-button-radius, 4px);
+    background: var(--ims-color-surface-input);
+    // One small layer, cheap to draw on a CPU-rendered screen. `none` on the
+    // button or any ancestor turns it off.
+    box-shadow: var(
+        --ims-expand-collapse-button-shadow,
+        0 1px 2px color-mix(in srgb, var(--ims-color-primary-950) 20%, transparent)
+    );
+    color: var(--ims-expand-collapse-button-ink);
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+}
+
+.ims-expand-collapse-button--dark {
+    background: var(--ims-expand-collapse-button-solid);
+    color: var(--ims-color-on-interactive);
+}
+
+.ims-expand-collapse-button--success {
+    --ims-expand-collapse-button-ink: var(--ims-color-success-800);
+    --ims-expand-collapse-button-solid: var(--ims-color-success-600);
+    --ims-expand-collapse-button-halo: var(--ims-color-success-200);
+}
+
+// One step darker as a fill than the other hues: amber at 600 is too light under
+// a white glyph.
+.ims-expand-collapse-button--warning {
+    --ims-expand-collapse-button-ink: var(--ims-color-warning-800);
+    --ims-expand-collapse-button-solid: var(--ims-color-warning-700);
+    --ims-expand-collapse-button-halo: var(--ims-color-warning-200);
+}
+
+.ims-expand-collapse-button--danger {
+    --ims-expand-collapse-button-ink: var(--ims-color-danger-800);
+    --ims-expand-collapse-button-solid: var(--ims-color-danger-600);
+    --ims-expand-collapse-button-halo: var(--ims-color-danger-200);
+}
+
+.ims-expand-collapse-button:focus-visible {
+    outline: 3px solid var(--ims-expand-collapse-button-halo);
+}
+
+.ims-expand-collapse-button:disabled {
+    filter: grayscale(55%);
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+// `hidden` hides it, as it hides any element. The display above outranks the user
+// agent's `[hidden] { display: none }`, so without this a hidden button still
+// shows.
+.ims-expand-collapse-button[hidden] {
+    display: none;
+}
+
+// The plus, as two bars drawn in the button's text colour. One pseudo-element
+// with two background layers.
+//
+// Each layer fills the whole glyph box and draws its bar as colour stops around
+// the box's 50%, rather than being a 2px-wide layer placed at the center. The
+// browser moves every layer's edges to device pixels on its own, so at 125% or
+// 150% display scaling two small layers round apart from each other, and
+// differently on every row of a list: one bar thicker than the other, or the
+// crossing off center. Layers of one size and position round together, and the
+// stops are symmetrical in them whatever the rounding.
+//
+// The stops ramp over half a pixel. A bar edge that falls between two device
+// pixels is then shaded equally on both sides, where a hard stop would give the
+// pixel to one side. An edge that falls on a device pixel stays sharp.
+.ims-expand-collapse-button::after {
+    // Half a bar's thickness: the bar reaches this far to each side of 50%.
+    --ims-expand-collapse-button-bar-reach: 1px;
+    --ims-expand-collapse-button-bar-stops:
+        transparent calc(50% - var(--ims-expand-collapse-button-bar-reach) - 0.25px),
+        currentColor calc(50% - var(--ims-expand-collapse-button-bar-reach) + 0.25px),
+        currentColor calc(50% + var(--ims-expand-collapse-button-bar-reach) - 0.25px),
+        transparent calc(50% + var(--ims-expand-collapse-button-bar-reach) + 0.25px);
+
+    content: '';
+    position: absolute;
+    inset: calc(var(--ims-expand-collapse-button-size, 20px) * 0.24);
+    background:
+        linear-gradient(to bottom, var(--ims-expand-collapse-button-bar-stops)) center / 100% 100% no-repeat,
+        linear-gradient(to right, var(--ims-expand-collapse-button-bar-stops)) center / 100% 100% no-repeat;
+    pointer-events: none;
+    transition:
+        background-size 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+// The minus: the upright bar shrinks into the crossbar while the glyph makes a
+// half turn, so the plus reads as folding into the minus.
+.ims-expand-collapse-button--expanded::after {
+    background-size: 100% 100%, 100% 0%;
+    transform: rotate(180deg);
+}
+
+// Whole device pixels, so the glyph sits at the same place in its plate on
+// every row. The inset is a whole number of them on all four sides, which makes
+// the plate and the glyph round the same way wherever the row lands. A CSS pixel
+// is not a device pixel under display scaling or browser zoom, and CSS has no
+// unit for one, so the scales are listed below: Windows display scaling, the
+// browser's zoom steps around 100%, and those steps on a 150% display. At any
+// other the plus can come out a device pixel off on some rows. So it can at 0.9
+// and 1.1, where a device pixel is not a round number of layout units; listing
+// them makes that rarer. Nudging the inset to compensate breaks 1.25 and 1.5.
+//
+// Behind @supports, as in ims-checkbox.scss and ims-radio.scss: without round()
+// these declarations would be dropped as invalid, and the rules above stand.
+@supports (width: round(1.5px, 1px)) {
+    .ims-expand-collapse-button {
+        --ims-expand-collapse-button-device-pixel: 1px;
+        --ims-expand-collapse-button-pixel-size: round(
+            var(--ims-expand-collapse-button-size, 20px),
+            var(--ims-expand-collapse-button-device-pixel)
+        );
+
+        inline-size: var(--ims-expand-collapse-button-pixel-size);
+        block-size: var(--ims-expand-collapse-button-pixel-size);
+
+        // A narrow range, since a zoomed browser reports 1.1 as 1.10000002.
+        @each $scale in (0.9, 1.1, 1.2, 1.25, 1.35, 1.5, 1.65, 1.75, 1.875, 2, 2.25, 2.5, 3) {
+            @media (min-resolution: #{$scale - 0.005}dppx) and (max-resolution: #{$scale + 0.005}dppx) {
+                --ims-expand-collapse-button-device-pixel: calc(1px / #{$scale});
+            }
+        }
+    }
+
+    // At 150% a 2px bar is 3 device pixels, which has a middle only in a button an
+    // odd number of them across. So the size steps down to an odd number there:
+    // the 20px default, 30 device pixels, becomes 29. The 0.1px keeps a size
+    // that is odd already from being rounded down past itself.
+    @media (min-resolution: 1.495dppx) and (max-resolution: 1.505dppx) {
+        .ims-expand-collapse-button {
+            --ims-expand-collapse-button-pixel-size: calc(
+                round(
+                    down,
+                    var(--ims-expand-collapse-button-size, 20px) - var(--ims-expand-collapse-button-device-pixel) + 0.1px,
+                    2 * var(--ims-expand-collapse-button-device-pixel)
+                ) + var(--ims-expand-collapse-button-device-pixel)
+            );
+        }
+    }
+
+    .ims-expand-collapse-button::after {
+        --ims-expand-collapse-button-glyph-inset: round(
+            var(--ims-expand-collapse-button-pixel-size) * 0.24,
+            var(--ims-expand-collapse-button-device-pixel)
+        );
+        // Half the glyph box.
+        --ims-expand-collapse-button-glyph-reach: calc(
+            var(--ims-expand-collapse-button-pixel-size) / 2 - var(--ims-expand-collapse-button-glyph-inset)
+        );
+        // About 1px, but such that a bar's edge is a whole number of device
+        // pixels from the edge of the glyph box, which keeps it sharp. When
+        // two thicknesses are equally near, the extra 0.05px picks the thicker.
+        --ims-expand-collapse-button-bar-reach: calc(
+            var(--ims-expand-collapse-button-glyph-reach) -
+                round(
+                    var(--ims-expand-collapse-button-glyph-reach) - 1.05px,
+                    var(--ims-expand-collapse-button-device-pixel)
+                )
+        );
+
+        inset: var(--ims-expand-collapse-button-glyph-inset);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ims-expand-collapse-button::after {
+        transition: none;
+    }
+}

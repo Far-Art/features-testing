@@ -19,11 +19,11 @@ requested change explicitly replaces it.
 ## The `-v2` Names
 
 Every name here carries a `-v2` (or `V2`) postfix while it lives beside the
-application's older `ims-expansion-panel`, `imsExpandCollapseButton` and
-`ims-grid`, so the two never share a selector, a class, a CSS variable, a
+application's older `ims-expansion-panel` and `ims-grid`, so the two never share a selector, a class, a CSS variable, a
 TypeScript name or a file path, and the old ones keep working untouched while
-they are replaced one by one. The toggle's button is postfixed because the old
-panels may use the old button, and the grid because the panel sits in its rows.
+they are replaced one by one. The grid is postfixed because the panel sits in its
+rows. The toggle's button is not: `imsExpandCollapseButton` has the old button's
+names and replaces it, so old panels that use the old button get this one.
 `ims-table` and `ims-form-layout` are not renamed, but they recognise only
 `ims-grid-v2`.
 
@@ -33,15 +33,14 @@ panels may use the old button, and the grid because the panel sits in its rows.
 | `ims-expansion-panel-header`, `-body`, `-toggle` | `ims-expansion-panel-header-v2`, `-body-v2`, `-toggle-v2` |
 | `ng-template[imsExpansionPanelContent]` | `ng-template[imsExpansionPanelContentV2]` |
 | `ims-accordion`, `[imsAccordion]` | `ims-accordion-v2`, `[imsAccordionV2]` |
-| `button[imsExpandCollapseButton]` | `button[imsExpandCollapseButtonV2]` |
 | `ims-grid`, `ims-grid-header`, `-row`, `-footer`, `-cell`, `ims-grid-sort-header` | `ims-grid-v2`, `ims-grid-header-v2`, `-row-v2`, `-footer-v2`, `-cell-v2`, `ims-grid-sort-header-v2` |
 | `[imsGridSort]`, `imsGridSortAccessor`, `imsGridSortCompare`, `(imsGridSortedDataChange)`, `[imsGridClip]` | `[imsGridSortV2]`, `imsGridSortAccessorV2`, `imsGridSortCompareV2`, `(imsGridSortedDataChangeV2)`, `[imsGridClipV2]` |
 | `exportAs` `imsExpansionPanel`, `imsAccordion`, `imsGridSort` | `imsExpansionPanelV2`, `imsAccordionV2`, `imsGridSortV2` |
-| `.ims-expansion-panel…`, `.ims-accordion`, `.ims-expand-collapse-button…`, `.ims-grid-cell-row-span`, `.ims-grid-clip`, `.ims-grid-sort-header-trigger` | the same with `-v2` after the block: `.ims-expansion-panel-v2--expanded`, `.ims-expansion-panel-header-v2__content`, `.ims-grid-cell-v2-row-span`, `.ims-grid-sort-header-v2-trigger` |
-| `--ims-expansion-panel-…`, `--ims-expand-collapse-button-…`, `--ims-grid-…` | `--ims-expansion-panel-v2-…`, `--ims-expand-collapse-button-v2-…`, `--ims-grid-v2-…` |
-| `ImsExpansionPanel`, `ImsAccordionDirective`, `ImsExpandCollapseButtonDirective`, `ImsGrid`, `ImsGridRow`, `ImsGridSortDirective`, … | the same with `V2`: `ImsExpansionPanelV2`, `ImsGridRowV2`, `ImsGridSortDirectiveV2`, … |
+| `.ims-expansion-panel…`, `.ims-accordion`, `.ims-grid-cell-row-span`, `.ims-grid-clip`, `.ims-grid-sort-header-trigger` | the same with `-v2` after the block: `.ims-expansion-panel-v2--expanded`, `.ims-expansion-panel-header-v2__content`, `.ims-grid-cell-v2-row-span`, `.ims-grid-sort-header-v2-trigger` |
+| `--ims-expansion-panel-…`, `--ims-grid-…` | `--ims-expansion-panel-v2-…`, `--ims-grid-v2-…` |
+| `ImsExpansionPanel`, `ImsAccordionDirective`, `ImsGrid`, `ImsGridRow`, `ImsGridSortDirective`, … | the same with `V2`: `ImsExpansionPanelV2`, `ImsGridRowV2`, `ImsGridSortDirectiveV2`, … |
 | `IMS_EXPANSION_PANEL`, `IMS_GRID_CONTEXT`, `IMS_GRID_ROW_CONTEXT` | the same with `_V2` |
-| `ims-expansion-panel/`, `ims-expand-collapse-button/`, `ims-grid/`, `ims-expansion-panel.scss`, `ims-grid.scss`, `ims-grid-adapters.scss`, … | the same with `-v2` |
+| `ims-expansion-panel/`, `ims-grid/`, `ims-expansion-panel.scss`, `ims-grid.scss`, `ims-grid-adapters.scss`, … | the same with `-v2` |
 
 ### Renaming back
 
@@ -53,21 +52,18 @@ the postfix. From the folder that holds the components:
 for d in ims-expansion-panel-v2 ims-grid-v2; do (cd "$d" && for f in *-v2*; do git mv "$f" "${f/-v2/}"; done); done
 git mv ims-expansion-panel-v2 ims-expansion-panel
 git mv ims-grid-v2 ims-grid
-git mv ims-expand-collapse-button-v2/ims-expand-collapse-button-v2.directive.ts ims-expand-collapse-button-v2/ims-expand-collapse-button.directive.ts
-git mv ims-expand-collapse-button-v2 ims-expand-collapse-button
 ```
 
 From the folder with the stylesheets:
 
 ```bash
-for f in ims-expansion-panel-v2 ims-expand-collapse-button-v2 ims-grid-v2 ims-grid-adapters-v2; do git mv "$f.scss" "${f%-v2}.scss"; done
+for f in ims-expansion-panel-v2 ims-grid-v2 ims-grid-adapters-v2; do git mv "$f.scss" "${f%-v2}.scss"; done
 ```
 
-Then, from the project root, over the sources, `styles.scss` and the ESLint
-config:
+Then, from the project root, over the sources and `styles.scss`:
 
 ```bash
-find src eslint.config.js -type f \( -name '*.ts' -o -name '*.html' -o -name '*.scss' -o -name '*.md' -o -name '*.js' \) -print0 | xargs -0 perl -pi -e 's/\b(ims-expansion-panel(?:-header|-body|-toggle|-content)?|ims-accordion|ims-expand-collapse-button|ims-grid(?:-sort-header|-sort|-header|-footer|-row|-cell|-clip|-adapters)?)-v2(?![A-Za-z0-9])/$1/g; s/\b(IMS-GRID(?:-SORT-HEADER|-SORT|-HEADER|-FOOTER|-ROW|-CELL|-CLIP)?)-V2\b/$1/g; s/\b([Ii]ms(?:ExpansionPanel|Accordion|ExpandCollapseButton|Grid)\w*?)V2\b/$1/g; s/\b(IMS_EXPANSION_PANEL|IMS_GRID_\w+?)_V2\b/$1/g'
+find src -type f \( -name '*.ts' -o -name '*.html' -o -name '*.scss' -o -name '*.md' \) -print0 | xargs -0 perl -pi -e 's/\b(ims-expansion-panel(?:-header|-body|-toggle|-content)?|ims-accordion|ims-grid(?:-sort-header|-sort|-header|-footer|-row|-cell|-clip|-adapters)?)-v2(?![A-Za-z0-9])/$1/g; s/\b(IMS-GRID(?:-SORT-HEADER|-SORT|-HEADER|-FOOTER|-ROW|-CELL|-CLIP)?)-V2\b/$1/g; s/\b([Ii]ms(?:ExpansionPanel|Accordion|Grid)\w*?)V2\b/$1/g; s/\b(IMS_EXPANSION_PANEL|IMS_GRID_\w+?)_V2\b/$1/g'
 ```
 
 The second substitution covers the tag names compared in code
@@ -83,7 +79,7 @@ from before the postfix.
 | `ims-expansion-panel-header-v2.ts` | `ImsExpansionPanelHeaderV2`: the top row, with a toggle at its start. |
 | `ims-expansion-panel-body-v2.ts` | `ImsExpansionPanelBodyV2`: the content box that opens and closes. |
 | `ims-expansion-panel-content-v2.directive.ts` | `ImsExpansionPanelContentV2`, on `ng-template[imsExpansionPanelContentV2]`: body content rendered the first time the panel opens. |
-| `ims-expansion-panel-toggle-v2.ts` | `ImsExpansionPanelToggleV2`: the button, an `imsExpandCollapseButtonV2` (see `../ims-expand-collapse-button-v2/README.md`). Rendered by the header; placed by hand in a table row. |
+| `ims-expansion-panel-toggle-v2.ts` | `ImsExpansionPanelToggleV2`: the button, an `imsExpandCollapseButton` (see `../ims-expand-collapse-button/README.md`). Rendered by the header; placed by hand in a table row. |
 | `ims-accordion-v2.directive.ts` | `ImsAccordionDirectiveV2`, on `ims-accordion-v2` and `[imsAccordionV2]`. |
 | `ims-expansion-panel-v2.tokens.ts` | `IMS_EXPANSION_PANEL_V2` and `ImsExpansionPanelContextV2`, which connect the header, body and toggle to their panel. |
 | `index.ts` | Public API barrel. |
@@ -450,13 +446,14 @@ Added:
 | Member | Kind | Purpose |
 | --- | --- | --- |
 | `hideToggle` | `input<boolean>` | Hides the panel's toggle instead of greying it out: the header's, and an `ims-expansion-panel-toggle-v2` placed in a grid or table cell. The toggle keeps its space, so the header's title stays lined up with the other panels' and a table row keeps its height. The panel still opens from `expanded`, its methods and its accordion; bind `disabled` too for a row with nothing to show. `booleanAttribute`. |
-| `variation` | `input<'default' \| 'secondary'>` | `default`: the house-blue header band and a `light` toggle. `secondary`: a white header and a `dark` toggle. Defaults to `'default'`. |
-| `severity` | `input<'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'>` | The tone the panel is painted in, in the colours `ims-panel` gives the same word: frame, body, header band and header text. A `light` toggle hovers and presses in it too. A `secondary` panel keeps its white header and takes the rest. Defaults to `'neutral'`, the soft house-blue band. |
+| `variation` | `input<'default' \| 'secondary'>` | `default`: the house-blue header band and a `light` toggle. `secondary`: a white header and a `dark` toggle. Where a grid or table row heads the panel, the toggle is `dark` in both. Defaults to `'default'`. |
+| `severity` | `input<'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'>` | The tone the panel is painted in, in the colours `ims-panel` gives the same word: frame, body, header band and header text. A `secondary` panel keeps its white header and takes the rest. Defaults to `'neutral'`, the soft house-blue band. |
 | `invalid` | `input<boolean>` | The panel's content needs attention — a field inside it that does not validate, say, unseen while the panel is closed. The header's text and the toggle turn danger red, the toggle over any severity of its own; the panel keeps its `severity`. Say it in the toggle's `expandLabel` too. `booleanAttribute`. See [Invalid content](#invalid-content). |
 | `isExpanded` | `Signal<boolean>` | `expanded` as a signal, for OnPush views and template references. |
 | `isDisabled` | `Signal<boolean>` | `disabled` as a signal. Updated in `ngDoCheck`; see [Angular 18.2](#angular-182). |
 | `bodyId`, `headerId` | `string` | Ids of the region and the header's title area. |
 | `isTableBody` | `boolean` | Whether the panel is on a `tbody`. |
+| `isHeadedByRow` | `Signal<boolean>` | Whether an `ims-grid-row-v2` or a `tbody`'s first `tr` stands in for the header. |
 
 ### `ImsExpansionPanelHeaderV2`
 
@@ -464,15 +461,17 @@ Added:
 | --- | --- | --- |
 | `hideToggle` | `input<boolean>` | Hides this header's toggle, keeping its space. `booleanAttribute`; a bare `hideToggle` attribute works. The panel's own `hideToggle` does the same and also reaches toggles placed in cells. |
 | `toggleVariation` | `input<'light' \| 'dark' \| undefined>` | The toggle's variation. Unset, it follows the panel's `variation`. |
-| `toggleSeverity` | `input<'info' \| 'success' \| 'warning' \| 'danger' \| undefined>` | The toggle's own severity, its `ims-button-severity`. Unset, a light toggle hovers in the panel's severity. The panel's `invalid` overrides it with `danger`. |
+| `toggleSeverity` | `input<'info' \| 'success' \| 'warning' \| 'danger' \| undefined>` | The toggle's own severity, its `ims-button-severity`. Unset, it keeps the house blue. The panel's `invalid` overrides it with `danger`. |
 | `expandLabel` | `input<string>` | Toggle's accessible name while closed. Defaults to `'הרחב'`. |
 | `collapseLabel` | `input<string>` | Toggle's accessible name while open. Defaults to `'כווץ'`. |
 
 ### `ImsExpansionPanelToggleV2`
 
 `expandLabel` and `collapseLabel`, as on the header, and `variation`
-(`'light' | 'dark'`), which follows the panel's `variation` when unset: `light`
-in a `default` panel, `dark` in a `secondary` one. `severity` (`'info' |
+(`'light' | 'dark'`): `light` is a white plate with a blue plus, `dark` the
+inverse, a dark blue plate with a white plus. Unset, it stands out from what it
+sits on: `light` on a `default` panel's tinted header, `dark` on a `secondary`
+panel's white one and in a grid or table row that heads a panel. `severity` (`'info' |
 'success' | 'warning' | 'danger'`) is the button's own `ims-button-severity`, as
 `toggleSeverity` on the header; the panel's `invalid` overrides it with
 `danger`. It toggles the nearest panel, wherever inside it it sits. In a table,
@@ -562,11 +561,8 @@ agree wherever both appear:
 Amber's text is one step darker than its token, as on `ims-panel` and
 `.ims-button--warning`: read straight across, it misses AA on the amber band.
 
-A `light` toggle hovers and presses in the panel's severity: its white plate
-tints to the hue's 100 step under the pointer and its 150 step while pressed,
-and its press ring follows — the steps `.ims-button--secondary` takes from a
-button's ramp. `neutral` and `info` keep the house blue, the band's own hue. The
-glyph keeps the house navy, and a `dark` toggle its solid house-blue fill.
+The toggle keeps the house blue at every severity: a navy glyph on a `light`
+one, a solid fill on a `dark` one.
 
 The severity sets the values the panel falls back to, declared on every panel —
 `neutral` included — so a panel nested in another's body never takes its
@@ -586,8 +582,8 @@ severity alone, so the panel still reads as the panel it is:
   an expandable row in a grid, a `tbody`'s first row — the row's text, through
   `--ims-table-row-color` in an `ims-table`.
 - The toggle: `ims-button-severity="danger"`, over any severity it was given.
-  A light toggle is a white plate with a red plus that hovers and presses in red;
-  a dark one is a solid red fill.
+  A light toggle is a white plate with a red plus; a dark
+  one is a solid red fill.
 
 ```html
 <ims-expansion-panel-v2 [invalid]="form.invalid">
@@ -609,15 +605,16 @@ The rest of the customization API:
 | `--ims-expansion-panel-v2-radius` | `0.75rem` | Frame radius. |
 | `--ims-expansion-panel-v2-shadow` | a low two-layer shadow tinted with `--ims-color-primary-950`, cast downward only | The frame's shadow. The default reaches the sides and the bottom but not above the top edge, so the top border stays sharp. A panel that is a group of rows in an `ims-grid-v2`, an expandable row, has none. Set `none` to turn it off. |
 | `--ims-expansion-panel-v2-padding` | `0.75rem` | The header's inline padding and the body's padding, so their text shares an edge. |
-| `--ims-expand-collapse-button-v2-size` | `20px` | Toggle size. The button's own variable, read with a fallback, so it can be set on the panel or any ancestor. |
-| `--ims-expand-collapse-button-v2-radius` | `6px` | Toggle corner radius, read the same way. |
+| `--ims-expand-collapse-button-size` | `20px` | Toggle size. The button's own variable, read with a fallback, so it can be set on the panel or any ancestor. |
+| `--ims-expand-collapse-button-radius` | `4px` | Toggle corner radius, read the same way. |
+| `--ims-expand-collapse-button-shadow` | `0 1px 2px`, `primary-950` at 20% | The toggle's slight shadow, read the same way. `none` removes it. |
 | `--ims-expansion-panel-v2-spacing` | `1rem` | The space an open panel opens above and below itself, in an `ims-accordion-v2` and in an `ims-grid-v2`. Held by the neighbouring panels' margins, so the first panel has none above it and the last none below. |
 
 Classes: `.ims-expansion-panel-v2`, `--expanded`, `--disabled`, `--grid-row`, `--secondary`,
 `--info`, `--success`, `--warning`, `--danger`, `--invalid`;
 `.ims-expansion-panel-v2__region`, `__region-content`; `.ims-expansion-panel-header-v2`,
 `__content`, `__toggle`, `__toggle--hidden`; `.ims-expansion-panel-body-v2`;
-`.ims-expansion-panel-toggle-v2`, `--hidden`, `__button`, `__button--own-severity`;
+`.ims-expansion-panel-toggle-v2`, `--hidden`, `__button`;
 `.ims-accordion-v2`.
 
 ## Angular 18.2
@@ -636,13 +633,11 @@ the panel is written so that neither matters:
 step works in both.
 
 Everything else used is Angular 17.2 or older: `input()`, `model()` (in
-`imsExpandCollapseButtonV2`), `contentChild()`, `@if`, `ng-content` inside `@if`.
+`imsExpandCollapseButton`), `contentChild()`, `@if`, `ng-content` inside `@if`.
 
-The toggle is an `imsExpandCollapseButtonV2`, which extends `ImsButtonBase`, so
-porting the panel brings `ims-button` along: `ims-button.ts`,
-`ims-button-presets.ts`, `ims-tooltip/ims-tooltip.types.ts`,
-`shared/readonly.directive.ts` and `ims-buttons.scss`. All of them compile and
-run on 18.2 unchanged.
+The toggle is an `imsExpandCollapseButton`, so porting the panel brings
+`ims-expand-collapse-button/`, its stylesheet and
+`ims-tooltip/ims-tooltip.types.ts` along, but not `ims-button`.
 
 Rows that hold a panel bring three more: the changed `ims-grid-v2/ims-grid-row-v2.ts`,
 `shared/ims-virtual-scroll-autosize.directive.ts` for a virtual viewport, and
@@ -669,7 +664,7 @@ now logs.
   list or chart in it measures the same open or closed.
 - The header carries no `role`, since it may hold controls. Project an `h2` or
   `h3` when it is a heading; the stylesheet zeroes the heading's margins.
-- The toggle's focus halo, press ring and disabled look are `ims-button`'s.
+- The toggle's focus halo and disabled look are `imsExpandCollapseButton`'s.
 - `invalid` and a toggle's severity are colour, which a screen reader does not
   announce. Say the same in the toggle's `expandLabel` (and `collapseLabel`),
   as the demo does, so the closed panel tells everyone that it needs attention.
@@ -692,14 +687,10 @@ now logs.
   Repointing the band or the frame too would turn the panel into a `danger`
   one and lose the severity it was given; declared before the severity blocks,
   it would lose to them.
-- Keep the panel-tone hover off a toggle that has a severity of its own
-  (`__button--own-severity`), which `invalid` gives it too. Its whole ramp is
-  that severity's; a hover in the panel's hue would contradict the glyph.
-- Keep the light toggle's hover, press and ring reading the panel's tone
-  values on `.ims-expansion-panel-toggle-v2__button.ims-button--secondary`, two
-  classes, so they hold over `.ims-button--secondary` in any load order. The
-  button takes them from its nearest panel by inheritance, so a toggle in a
-  grid cell or a table cell follows its panel as one in the header does.
+- Keep a grid cell that holds the toggle unclipped
+  (`ims-grid-cell-v2:has(> .ims-expansion-panel-toggle-v2)`), or in a grid that
+  pads no cells the button loses its shadow and its focus halo at the cell's
+  edges.
 - Keep the divider inside the clip (`__region-content::before`), or a closed
   panel shows a line above its bottom edge.
 - Keep `visibility` in the region's transition, or closing hides the content

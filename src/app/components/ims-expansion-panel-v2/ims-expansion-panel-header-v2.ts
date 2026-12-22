@@ -1,6 +1,8 @@
 import {booleanAttribute, ChangeDetectionStrategy, Component, inject, input} from '@angular/core';
-import {ImsButtonSeverity} from '../ims-button/ims-button';
-import {ImsExpandCollapseButtonVariationV2} from '../ims-expand-collapse-button-v2/ims-expand-collapse-button-v2.directive';
+import {
+    ImsExpandCollapseButtonSeverity,
+    ImsExpandCollapseButtonVariation
+} from '../ims-expand-collapse-button/ims-expand-collapse-button.directive';
 import {ImsExpansionPanelToggleV2} from './ims-expansion-panel-toggle-v2';
 import {IMS_EXPANSION_PANEL_V2} from './ims-expansion-panel-v2.tokens';
 
@@ -65,16 +67,16 @@ export class ImsExpansionPanelHeaderV2 {
      *
      * @defaultValue `undefined`
      */
-    readonly toggleVariation = input<ImsExpandCollapseButtonVariationV2 | undefined>(undefined);
+    readonly toggleVariation = input<ImsExpandCollapseButtonVariation | undefined>(undefined);
     /**
      * The toggle's own severity: `danger`, for one, when the content of the
-     * panel needs attention, such as a field that does not validate. Unset, a
-     * light toggle hovers in the panel's severity. A panel in a grid row has
+     * panel needs attention, such as a field that does not validate. Unset, it
+     * keeps the house blue. A panel in a grid row has
      * its toggle in a cell; set `severity` on that toggle instead.
      *
      * @defaultValue `undefined`
      */
-    readonly toggleSeverity = input<ImsButtonSeverity | undefined>(undefined);
+    readonly toggleSeverity = input<ImsExpandCollapseButtonSeverity | undefined>(undefined);
     /**
      * Accessible name of the toggle while the panel is closed.
      *
