@@ -82,7 +82,7 @@
 // multiple value's labels to the trigger cannot widen the trigger it measured.
 //
 // The containment drops the content from the trigger's intrinsic width too, so
-// where nothing gives the field a width — an automatic ims-grid-v2 column, a flex
+// where nothing gives the field a width — an automatic ims-grid column, a flex
 // row, a line of text — it fell to its 3rem floor and showed only an ellipsis.
 // It takes a medium field's width there instead, border and padding included,
 // whatever the value. A narrower container still shrinks it to that floor.

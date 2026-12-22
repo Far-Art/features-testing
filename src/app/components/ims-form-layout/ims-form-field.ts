@@ -86,7 +86,7 @@ function formFieldSpanAttribute(value: number | string): ImsFormFieldSpan {
  * When the label and value cannot sit side by side at their natural widths,
  * the label moves above the value. A field on its own measures this itself.
  * A grid or row measures for every field it lays out, so they stack together,
- * and a field inside an `ims-grid-v2` cell never stacks.
+ * and a field inside an `ims-grid` cell never stacks.
  *
  * With a direct `ims-checkbox`, the checkbox component and main field label
  * share value column 2 and row 1. The form layout only handles placement;
@@ -363,7 +363,7 @@ export class ImsFormField {
      * so an element with `display: contents` in between, such as the host of
      * a component that groups fields, still leaves the field in the grid. A
      * grid or row measures for the fields it lays out, so they flip together.
-     * An `ims-grid-v2` cell sizes its own content, so a field there never stacks.
+     * An `ims-grid` cell sizes its own content, so a field there never stacks.
      */
     private joinLayout(): void {
         const grid = findLayoutGrid(this.hostElement);
@@ -375,7 +375,7 @@ export class ImsFormField {
         }
 
         this.layoutRow = findLayoutRow(this.hostElement);
-        if (this.layoutRow !== null || this.hostElement.closest('ims-grid-cell-v2')) {
+        if (this.layoutRow !== null || this.hostElement.closest('ims-grid-cell')) {
             return;
         }
 
@@ -394,7 +394,7 @@ export class ImsFormField {
      * natural width without resizing it, such as its font weights.
      *
      * A standalone row measures for its fields. A field in a grid is measured
-     * by the grid, and one in an `ims-grid-v2` cell never stacks.
+     * by the grid, and one in an `ims-grid` cell never stacks.
      */
     private refit(): void {
         if (this.layoutRow !== null) {

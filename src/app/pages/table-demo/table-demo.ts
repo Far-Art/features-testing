@@ -3,7 +3,7 @@ import {DatePipe, DecimalPipe} from '@angular/common';
 import {ScrollingModule} from '@angular/cdk/scrolling';
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {ImsButton, ImsButtonIcon} from '../../components/ims-button';
-import {ImsGridV2, ImsGridCellV2, ImsGridRowV2, ImsGridSortDirectiveV2, ImsGridSortHeaderV2} from '../../components/ims-grid-v2';
+import {ImsGrid, ImsGridCell, ImsGridRow, ImsGridSortDirective, ImsGridSortHeader} from '../../components/ims-grid';
 import {ImsIcon} from '../../components/ims-icon';
 import {ImsTableDirective, ImsTableRowDirective, ImsTableRowTrigger} from '../../components/ims-table';
 import {ImsInputDirective} from '../../ims-input.directive';
@@ -64,11 +64,11 @@ function createPolicies(count: number): DemoPolicy[] {
         ScrollingModule,
         ImsButton,
         ImsButtonIcon,
-        ImsGridV2,
-        ImsGridCellV2,
-        ImsGridRowV2,
-        ImsGridSortDirectiveV2,
-        ImsGridSortHeaderV2,
+        ImsGrid,
+        ImsGridCell,
+        ImsGridRow,
+        ImsGridSortDirective,
+        ImsGridSortHeader,
         ImsIcon,
         ImsInputDirective,
         ImsTableDirective,

@@ -4,20 +4,20 @@ import {
     ImsExpandCollapseButtonSeverity,
     ImsExpandCollapseButtonVariation
 } from '../ims-expand-collapse-button/ims-expand-collapse-button.directive';
-import {IMS_EXPANSION_PANEL_V2} from './ims-expansion-panel-v2.tokens';
+import {IMS_EXPANSION_PANEL} from './ims-expansion-panel.tokens';
 
 /**
- * The button that opens and closes the nearest `ims-expansion-panel-v2`.
+ * The button that opens and closes the nearest `ims-expansion-panel`.
  *
  * It is the only thing that does: the header row around it is not clickable,
  * so the header can hold checkboxes, selects and buttons of its own.
  *
- * `ims-expansion-panel-header-v2` renders one at its start. Place one yourself where
- * the header is not that component — in a cell of the `ims-grid-row-v2` or `tr`
+ * `ims-expansion-panel-header` renders one at its start. Place one yourself where
+ * the header is not that component — in a cell of the `ims-grid-row` or `tr`
  * that heads a panel in a table:
  *
  * ```html
- * <ims-grid-cell-v2><ims-expansion-panel-toggle-v2/></ims-grid-cell-v2>
+ * <ims-grid-cell><ims-expansion-panel-toggle/></ims-grid-cell>
  * ```
  *
  * While the panel's `hideToggle` is set the button is hidden in place: it
@@ -25,13 +25,13 @@ import {IMS_EXPANSION_PANEL_V2} from './ims-expansion-panel-v2.tokens';
  * seen, clicked, focused or found by assistive technology.
  */
 @Component({
-    selector: 'ims-expansion-panel-toggle-v2',
+    selector: 'ims-expansion-panel-toggle',
     standalone: true,
     imports: [ImsExpandCollapseButtonDirective],
     template: `
         <button
             imsExpandCollapseButton
-            class="ims-expansion-panel-toggle-v2__button"
+            class="ims-expansion-panel-toggle__button"
             [variation]="resolvedVariation()"
             [ims-button-severity]="resolvedSeverity() ?? 'info'"
             [expanded]="panel.isExpanded()"
@@ -44,11 +44,11 @@ import {IMS_EXPANSION_PANEL_V2} from './ims-expansion-panel-v2.tokens';
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
-        class: 'ims-expansion-panel-toggle-v2',
-        '[class.ims-expansion-panel-toggle-v2--hidden]': 'panel.hideToggle()'
+        class: 'ims-expansion-panel-toggle',
+        '[class.ims-expansion-panel-toggle--hidden]': 'panel.hideToggle()'
     }
 })
-export class ImsExpansionPanelToggleV2 {
+export class ImsExpansionPanelToggle {
     /**
      * `light`, a white plate with a coloured glyph, or `dark`, a solid fill
      * with a white one.
@@ -86,7 +86,7 @@ export class ImsExpansionPanelToggleV2 {
      */
     readonly collapseLabel = input('כווץ');
 
-    protected readonly panel = inject(IMS_EXPANSION_PANEL_V2);
+    protected readonly panel = inject(IMS_EXPANSION_PANEL);
     /** The severity the button is painted in: danger while the panel's content is invalid, else its own, if any. */
     protected readonly resolvedSeverity = computed<ImsExpandCollapseButtonSeverity | undefined>(() =>
         this.panel.invalid() ? 'danger' : this.severity()

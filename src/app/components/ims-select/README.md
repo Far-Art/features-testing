@@ -63,7 +63,7 @@ the multi-select toolbar once `options().length >= toolbarAutoMinOptions()`
 (default `10`).
 
 The host sets no width of its own. A grid cell or a form field stretches it.
-Where nothing gives it a width — an automatic `ims-grid-v2` column, a flex row, a
+Where nothing gives it a width — an automatic `ims-grid` column, a flex row, a
 line of text — it is as wide as a `field-m` field, whatever its value: the
 trigger never sizes from its content, so a multiple select compacting its labels
 cannot change the width it compacts them to. A narrower container still shrinks

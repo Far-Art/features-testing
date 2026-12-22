@@ -152,14 +152,14 @@ export class ImsFormFieldRow {
             // In a grid the row adopts the grid's tracks, and the grid decides
             // where labels go. The row marks itself, since an element with
             // display: contents may sit between the two, which the styles'
-            // child combinator cannot cross. An ims-grid-v2 cell sizes its own
+            // child combinator cannot cross. An ims-grid cell sizes its own
             // content.
             if (layoutParent(this.hostElement)?.matches('ims-form-field-grid')) {
                 this.hostElement.setAttribute(SUBGRID_ATTRIBUTE, '');
                 this.layoutGrid = findLayoutGrid(this.hostElement);
                 return;
             }
-            if (this.hostElement.closest('ims-grid-cell-v2')) {
+            if (this.hostElement.closest('ims-grid-cell')) {
                 return;
             }
 
@@ -193,7 +193,7 @@ export class ImsFormFieldRow {
      * Measures the row again after a change that alters its fields' natural
      * widths without resizing the row, such as their font weights.
      *
-     * In a grid, the grid measures. A row in an `ims-grid-v2` cell never stacks,
+     * In a grid, the grid measures. A row in an `ims-grid` cell never stacks,
      * so it has nothing to measure.
      */
     refit(): void {

@@ -5,18 +5,18 @@ import {MatSort, Sort} from '@angular/material/sort';
 
 
 /** Resolves the value used to sort an item for a given field id. */
-export type ImsGridSortAccessorV2<T> = (item: T, field: string) => unknown;
+export type ImsGridSortAccessor<T> = (item: T, field: string) => unknown;
 /** Compares two resolved sort values for a field. */
-export type ImsGridSortCompareV2 = (left: unknown, right: unknown, field: string) => number;
+export type ImsGridSortCompare = (left: unknown, right: unknown, field: string) => number;
 /** A `FormArray` whose controls are the rows: `T` is the control type, a `FormGroup` per row as a rule. */
-export type ImsGridSortFormArrayV2<T> = FormArray & {controls: T[]};
-/** What `[imsGridSortV2]` sorts: an array of rows, or a `FormArray` whose controls are the rows. */
-export type ImsGridSortSourceV2<T> = T[] | ImsGridSortFormArrayV2<T>;
+export type ImsGridSortFormArray<T> = FormArray & {controls: T[]};
+/** What `[imsGridSort]` sorts: an array of rows, or a `FormArray` whose controls are the rows. */
+export type ImsGridSortSource<T> = T[] | ImsGridSortFormArray<T>;
 
 @Directive({
-    selector: 'ims-grid-v2[imsGridSortV2]',
+    selector: 'ims-grid[imsGridSort]',
     standalone: true,
-    exportAs: 'imsGridSortV2',
+    exportAs: 'imsGridSort',
     hostDirectives: [
         {
             directive: MatSort,
@@ -32,11 +32,11 @@ export type ImsGridSortSourceV2<T> = T[] | ImsGridSortFormArrayV2<T>;
     ]
 })
 /**
- * Adds data sorting behavior to an `ims-grid-v2` while delegating header UI state
+ * Adds data sorting behavior to an `ims-grid` while delegating header UI state
  * to Angular Material `MatSort`.
  *
- * Consumers pass the source data to `[imsGridSortV2]` and render
- * `#sort="imsGridSortV2"; sort.sortedData()`. The directive never mutates the
+ * Consumers pass the source data to `[imsGridSort]` and render
+ * `#sort="imsGridSort"; sort.sortedData()`. The directive never mutates the
  * source data array; sorted output is stable and recomputed from current inputs.
  *
  * The source may also be a `FormArray`, one control per row. `sortedData()` is
@@ -44,12 +44,12 @@ export type ImsGridSortSourceV2<T> = T[] | ImsGridSortFormArrayV2<T>;
  * field is read from the control's raw value, so a disabled field still sorts:
  *
  * ```html
- * <ims-grid-v2 [imsGridSortV2]="rows" #sort="imsGridSortV2">
+ * <ims-grid [imsGridSort]="rows" #sort="imsGridSort">
  *     …
  *     @for (row of sort.sortedData(); track row) {
- *         <ims-grid-row-v2 [formGroup]="row">…</ims-grid-row-v2>
+ *         <ims-grid-row [formGroup]="row">…</ims-grid-row>
  *     }
- * </ims-grid-v2>
+ * </ims-grid>
  * ```
  *
  * The order follows the FormArray's rows — a control added, removed or moved
@@ -58,15 +58,15 @@ export type ImsGridSortSourceV2<T> = T[] | ImsGridSortFormArrayV2<T>;
  * change, or the next change to the rows, sorts by the values as they are then.
  * A change made with `emitEvent: false` is not seen until one of those.
  */
-export class ImsGridSortDirectiveV2<T> {
+export class ImsGridSortDirective<T> {
     /** Source data to sort: an array, or a `FormArray` of row controls. Returned as-is when no sort direction is active. */
-    readonly data = input<ImsGridSortSourceV2<T>>([], {alias: 'imsGridSortV2'});
+    readonly data = input<ImsGridSortSource<T>>([], {alias: 'imsGridSort'});
     /** Optional custom accessor for resolving values from each data item. A FormArray's items are its controls. */
-    readonly accessor = input<ImsGridSortAccessorV2<T> | null>(null, {alias: 'imsGridSortAccessorV2'});
+    readonly accessor = input<ImsGridSortAccessor<T> | null>(null, {alias: 'imsGridSortAccessor'});
     /** Optional custom comparator for resolved sort values. */
-    readonly compare = input<ImsGridSortCompareV2 | null>(null, {alias: 'imsGridSortCompareV2'});
+    readonly compare = input<ImsGridSortCompare | null>(null, {alias: 'imsGridSortCompare'});
     /** Emits whenever the computed sorted data changes. */
-    readonly sortedDataChange = output<T[]>({alias: 'imsGridSortedDataChangeV2'});
+    readonly sortedDataChange = output<T[]>({alias: 'imsGridSortedDataChange'});
     private readonly destroyRef = inject(DestroyRef);
     private readonly matSort = inject(MatSort, {host: true});
     private readonly sortState = signal<Sort>({
