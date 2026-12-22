@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>IMS form layout: label and value font weights (2/4)</title></head>
+<body style="margin:0;padding:16px;background-color:#ffffff;">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1f2328;">
+<p style="margin:0 0 10px;font-weight:bold;">SUBJECT: IMS form layout: label and value font weights (2/4)</p>
+<p style="margin:0 0 10px;">Email 2 of 4. Files 3 to 5 of 9.</p>
+<p style="margin:0 0 10px;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;">3. src/app/components/ims-form-layout/ims-form-field-row.ts<br>
+4. src/app/components/ims-form-layout/ims-form-field-grid.ts<br>
+5. src/app/components/ims-form-layout/index.ts</p>
+<div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:28px 0 6px;">████████████████████████████████████████████████████████████████
+█ FILE 3 / 9 · src/app/components/ims-form-layout/ims-form-field-row.ts
+████████████████████████████████████████████████████████████████</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#cf8e6d;">import</span> {
+    ChangeDetectionStrategy,
+    Component,
+    DestroyRef,
+    ElementRef,
+    Injector,
+    afterNextRender,
+    booleanAttribute,
+    computed,
+    effect,
+    inject,
+    input,
+    untracked
+} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'@angular/core'</span>;
+<span style="color:#cf8e6d;">import</span> {
+    STACKED_ATTRIBUTE,
+    SUBGRID_ATTRIBUTE,
+    layoutParent,
+    observeInlineSize,
+    overflowsInline
+} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-fit'</span>;
+<span style="color:#cf8e6d;">import</span> {<span style="color:#cf8e6d;">type</span> ImsFormFieldFontWeight, fontWeightToken} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-font-weight'</span>;
+<span style="color:#cf8e6d;">import</span> {<span style="color:#cf8e6d;">type</span> ImsFormFieldGrid, findLayoutGrid} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-grid'</span>;
+
+<span style="color:#5f826b;">/**
+ * Rows by host element, so a field finds the row that lays it out from the
+ * rendered layout, wherever the field is declared.
+ */</span>
+<span style="color:#cf8e6d;">const</span> rowsByHost = <span style="color:#cf8e6d;">new</span> WeakMap&lt;HTMLElement, ImsFormFieldRow&gt;();
+
+<span style="color:#5f826b;">/**
+ * Returns the row that lays out a field. An element with `display: contents`
+ * on the way is passed over, as the layout itself passes over it.
+ */</span>
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">findLayoutRow</span>(field: HTMLElement): ImsFormFieldRow | <span style="color:#cf8e6d;">null</span> {
+    <span style="color:#cf8e6d;">const</span> parent = <span style="color:#56a8f5;">layoutParent</span>(field);
+    <span style="color:#cf8e6d;">return</span> parent === <span style="color:#cf8e6d;">null</span> ? <span style="color:#cf8e6d;">null</span> : rowsByHost.<span style="color:#56a8f5;">get</span>(parent) ?? <span style="color:#cf8e6d;">null</span>;
+}
+
+<span style="color:#b3ae60;">@Component</span>({
+    <span style="color:#c77dbb;">selector</span>: <span style="color:#6aab73;">'ims-form-field-row'</span>,
+    <span style="color:#c77dbb;">standalone</span>: <span style="color:#cf8e6d;">true</span>,
+    <span style="color:#c77dbb;">template</span>: <span style="color:#6aab73;">'&lt;ng-content/&gt;'</span>,
+    <span style="color:#c77dbb;">changeDetection</span>: ChangeDetectionStrategy.<span style="color:#c77dbb;">OnPush</span>,
+    <span style="color:#c77dbb;">host</span>: {
+        <span style="color:#6aab73;">'[style.visibility]'</span>: <span style="color:#6aab73;">'!visible() ? "hidden" : null'</span>,
+        <span style="color:#6aab73;">'[style.--ims-form-label-font-weight]'</span>: <span style="color:#6aab73;">'labelFontWeightToken()'</span>,
+        <span style="color:#6aab73;">'[style.--ims-form-value-font-weight]'</span>: <span style="color:#6aab73;">'valueFontWeightToken()'</span>,
+        <span style="color:#6aab73;">'[attr.data-fill]'</span>: <span style="color:#6aab73;">'fill() ? "" : null'</span>
+    }
+})
+<span style="color:#5f826b;">/**
+ * Row of `ims-form-field` instances, laid out on one line.
+ *
+ * Inside an `ims-form-field-grid`, the row spans every field track of the
+ * parent grid and adopts those tracks through CSS `subgrid`. Use it there when
+ * a set of fields must remain on one visual row even when sibling fields are
+ * conditionally added or removed. Child `ims-form-field` instances can use
+ * their `column` input to target a stable one-based logical form column within
+ * the row, and the grid decides whether their labels stack. The row may also
+ * reach the grid through an element with `display: contents`, such as the host
+ * of a component that holds the row.
+ *
+ * On its own, the row places its fields side by side on one line, each at its
+ * natural width, packed at the inline start unless `fill` is set. When the
+ * fields cannot sit side by side at their natural widths, every field in the
+ * row moves its label above its value, and fields that still do not fit move
+ * onto further lines rather than being squeezed. `column` and `span` have no
+ * effect here. In a flex container, the row takes the space its siblings
+ * leave, as it does in a block.
+ *
+ * `labelFontWeight` and `valueFontWeight` set the font weights of the row's
+ * fields, over those of a grid around it. A field's own take precedence.
+ */</span>
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">class</span> ImsFormFieldRow {
+    <span style="color:#5f826b;">/**
+     * Controls whether the row is visible while preserving its grid space.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field-row [visible]="showContactFields"&gt;...&lt;/ims-form-field-row&gt;
+     * &lt;ims-form-field-row [visible]="false"&gt;...&lt;/ims-form-field-row&gt;
+     * ```
+     */</span>
+    visible = <span style="color:#56a8f5;">input</span>&lt;<span style="color:#cf8e6d;">boolean</span>&gt;(<span style="color:#cf8e6d;">true</span>);
+    <span style="color:#5f826b;">/**
+     * Stretches the fields of a standalone row across the row's full width.
+     *
+     * Without it, fields keep their natural widths, packed at the inline start.
+     * Inside an `ims-form-field-grid` the grid's tracks decide instead.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field-row fill&gt;...&lt;/ims-form-field-row&gt;
+     * &lt;ims-form-field-row [fill]="stretchFields"&gt;...&lt;/ims-form-field-row&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">fill</span> = <span style="color:#56a8f5;">input</span>&lt;<span style="color:#cf8e6d;">boolean</span>, <span style="color:#cf8e6d;">boolean</span> | <span style="color:#cf8e6d;">string</span> | <span style="color:#cf8e6d;">null</span> | <span style="color:#cf8e6d;">undefined</span>&gt;(<span style="color:#cf8e6d;">false</span>, {
+        <span style="color:#c77dbb;">transform</span>: booleanAttribute
+    });
+    <span style="color:#5f826b;">/**
+     * Font weight of the main label of every field in the row.
+     *
+     * Takes precedence over the `labelFontWeight` of a grid around the row,
+     * and a field's own takes precedence over it. Unset, the row's fields
+     * take the grid's weight, and are otherwise `bold`.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field-row labelFontWeight="regular"&gt;...&lt;/ims-form-field-row&gt;
+     * &lt;ims-form-field-row [labelFontWeight]="labelWeight"&gt;...&lt;/ims-form-field-row&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">labelFontWeight</span> = <span style="color:#56a8f5;">input</span>&lt;ImsFormFieldFontWeight | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>);
+    <span style="color:#5f826b;">/**
+     * Font weight of the value of every field in the row, which its controls
+     * and text inherit.
+     *
+     * Takes precedence over the `valueFontWeight` of a grid around the row,
+     * and a field's own takes precedence over it. Unset, the row's fields
+     * take the grid's weight, and are otherwise `regular`.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field-row valueFontWeight="bold"&gt;...&lt;/ims-form-field-row&gt;
+     * &lt;ims-form-field-row [valueFontWeight]="valueWeight"&gt;...&lt;/ims-form-field-row&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">valueFontWeight</span> = <span style="color:#56a8f5;">input</span>&lt;ImsFormFieldFontWeight | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>);
+    <span style="color:#5f826b;">/** CSS value of `labelFontWeight`, inherited by the row's fields. */</span>
+    <span style="color:#cf8e6d;">protected</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">labelFontWeightToken</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; <span style="color:#56a8f5;">fontWeightToken</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">labelFontWeight</span>()));
+    <span style="color:#5f826b;">/** CSS value of `valueFontWeight`, inherited by the row's fields. */</span>
+    <span style="color:#cf8e6d;">protected</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">valueFontWeightToken</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; <span style="color:#56a8f5;">fontWeightToken</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">valueFontWeight</span>()));
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">destroyRef</span> = <span style="color:#56a8f5;">inject</span>(DestroyRef);
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">injector</span> = <span style="color:#56a8f5;">inject</span>(Injector);
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">hostElement</span>: HTMLElement = <span style="color:#56a8f5;">inject</span>(ElementRef).<span style="color:#c77dbb;">nativeElement</span>;
+    <span style="color:#5f826b;">/** Grid that lays this row out, which measures for its fields. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">layoutGrid</span>: ImsFormFieldGrid | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">stopObservingInlineSize</span>: (() =&gt; <span style="color:#cf8e6d;">void</span>) | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#5f826b;">/** Watches fields being added to or removed from a standalone row. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">fieldObserver</span>: MutationObserver | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+
+    <span style="color:#5f826b;">/**
+     * Starts label-stacking measurement after rendering when the row stands
+     * on its own, measures again when the row's font weights change, and
+     * stops measuring when the row is destroyed.
+     */</span>
+    <span style="color:#cf8e6d;">constructor</span>() {
+        rowsByHost.<span style="color:#56a8f5;">set</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>, <span style="color:#cf8e6d;">this</span>);
+
+        <span style="color:#56a8f5;">afterNextRender</span>(() =&gt; {
+            <span style="color:#7a7e85;">// In a grid the row adopts the grid's tracks, and the grid decides</span>
+            <span style="color:#7a7e85;">// where labels go. The row marks itself, since an element with</span>
+            <span style="color:#7a7e85;">// display: contents may sit between the two, which the styles'</span>
+            <span style="color:#7a7e85;">// child combinator cannot cross. An ims-grid cell sizes its own</span>
+            <span style="color:#7a7e85;">// content.</span>
+            <span style="color:#cf8e6d;">if</span> (<span style="color:#56a8f5;">layoutParent</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>)?.<span style="color:#56a8f5;">matches</span>(<span style="color:#6aab73;">'ims-form-field-grid'</span>)) {
+                <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#56a8f5;">setAttribute</span>(SUBGRID_ATTRIBUTE, <span style="color:#6aab73;">''</span>);
+                <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutGrid</span> = <span style="color:#56a8f5;">findLayoutGrid</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>);
+                <span style="color:#cf8e6d;">return</span>;
+            }
+            <span style="color:#cf8e6d;">if</span> (<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#56a8f5;">closest</span>(<span style="color:#6aab73;">'ims-grid-cell'</span>)) {
+                <span style="color:#cf8e6d;">return</span>;
+            }
+
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">stopObservingInlineSize</span> = <span style="color:#56a8f5;">observeInlineSize</span>(
+                <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>,
+                () =&gt; <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncStacking</span>()
+            );
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">fieldObserver</span> = <span style="color:#cf8e6d;">new</span> MutationObserver(() =&gt; <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncStacking</span>());
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">fieldObserver</span>.<span style="color:#56a8f5;">observe</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>, {<span style="color:#c77dbb;">childList</span>: <span style="color:#cf8e6d;">true</span>});
+
+            <span style="color:#cf8e6d;">void</span> <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">ownerDocument</span>.<span style="color:#c77dbb;">fonts</span>?.<span style="color:#c77dbb;">ready</span>.<span style="color:#56a8f5;">then</span>(() =&gt; {
+                <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncStacking</span>();
+            });
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncStacking</span>();
+        });
+
+        <span style="color:#56a8f5;">effect</span>(() =&gt; {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">labelFontWeight</span>();
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">valueFontWeight</span>();
+            <span style="color:#56a8f5;">untracked</span>(() =&gt; <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">refit</span>());
+        });
+
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">destroyRef</span>.<span style="color:#56a8f5;">onDestroy</span>(() =&gt; {
+            rowsByHost.<span style="color:#56a8f5;">delete</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>);
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">stopObservingInlineSize</span>?.();
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">fieldObserver</span>?.<span style="color:#56a8f5;">disconnect</span>();
+        });
+    }
+
+    <span style="color:#5f826b;">/**
+     * Measures the row again after a change that alters its fields' natural
+     * widths without resizing the row, such as their font weights.
+     *
+     * In a grid, the grid measures. A row in an `ims-grid` cell never stacks,
+     * so it has nothing to measure.
+     */</span>
+    <span style="color:#56a8f5;">refit</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">if</span> (<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutGrid</span> !== <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutGrid</span>.<span style="color:#56a8f5;">requestLayout</span>();
+        } <span style="color:#cf8e6d;">else</span> <span style="color:#cf8e6d;">if</span> (<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">stopObservingInlineSize</span> !== <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#56a8f5;">afterNextRender</span>(() =&gt; <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncStacking</span>(), {<span style="color:#c77dbb;">injector</span>: <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">injector</span>});
+        }
+    }
+
+    <span style="color:#5f826b;">/**
+     * Stacks every field's label above its value when the fields cannot sit
+     * side by side at their natural widths.
+     *
+     * Without the attribute, the row holds its fields on one line at natural
+     * width, so an overflow is exactly the case that needs stacking. With it,
+     * fields that still do not fit wrap onto further lines.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">syncStacking</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">const</span> host = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>;
+        host.<span style="color:#56a8f5;">removeAttribute</span>(STACKED_ATTRIBUTE);
+        host.<span style="color:#56a8f5;">toggleAttribute</span>(STACKED_ATTRIBUTE, <span style="color:#56a8f5;">overflowsInline</span>(host));
+    }
+}
+</pre></td></tr></table><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:6px 0 0;">▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+▲▲▲ END OF FILE 3 / 9 · ims-form-field-row.ts ▲▲▲</div><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:28px 0 6px;">████████████████████████████████████████████████████████████████
+█ FILE 4 / 9 · src/app/components/ims-form-layout/ims-form-field-grid.ts
+████████████████████████████████████████████████████████████████</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#cf8e6d;">import</span> {
+    ChangeDetectionStrategy,
+    Component,
+    DestroyRef,
+    ElementRef,
+    afterNextRender,
+    computed,
+    effect,
+    inject,
+    input,
+    numberAttribute,
+    signal
+} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'@angular/core'</span>;
+<span style="color:#cf8e6d;">import</span> <span style="color:#cf8e6d;">type</span> {ImsFormField} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field'</span>;
+<span style="color:#cf8e6d;">import</span> {STACKED_ATTRIBUTE, layoutParent, observeInlineSize, overflowsInline} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-fit'</span>;
+<span style="color:#cf8e6d;">import</span> {<span style="color:#cf8e6d;">type</span> ImsFormFieldFontWeight, fontWeightToken} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-font-weight'</span>;
+
+<span style="color:#5f826b;">/**
+ * Grids by host element, so a field finds the grid that lays it out from the
+ * rendered layout, wherever the field is declared.
+ */</span>
+<span style="color:#cf8e6d;">const</span> gridsByHost = <span style="color:#cf8e6d;">new</span> WeakMap&lt;HTMLElement, ImsFormFieldGrid&gt;();
+
+<span style="color:#5f826b;">/**
+ * Returns the grid that lays out a field, directly or through a row, or that
+ * lays out a row.
+ *
+ * An element with `display: contents` on the way, such as the host of a
+ * component that only groups fields, is passed over, as the layout itself
+ * passes over it.
+ */</span>
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">findLayoutGrid</span>(field: HTMLElement): ImsFormFieldGrid | <span style="color:#cf8e6d;">null</span> {
+    <span style="color:#cf8e6d;">let</span> parent = <span style="color:#56a8f5;">layoutParent</span>(field);
+    <span style="color:#cf8e6d;">if</span> (parent?.<span style="color:#56a8f5;">matches</span>(<span style="color:#6aab73;">'ims-form-field-row'</span>)) {
+        parent = <span style="color:#56a8f5;">layoutParent</span>(parent);
+    }
+
+    <span style="color:#cf8e6d;">return</span> parent === <span style="color:#cf8e6d;">null</span> ? <span style="color:#cf8e6d;">null</span> : gridsByHost.<span style="color:#56a8f5;">get</span>(parent) ?? <span style="color:#cf8e6d;">null</span>;
+}
+
+<span style="color:#5f826b;">/** Converts a column-count input to a positive integer or automatic mode. */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">positiveIntegerOrNull</span>(value: <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">string</span> | <span style="color:#cf8e6d;">null</span>): <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span> {
+    <span style="color:#cf8e6d;">const</span> parsed = <span style="color:#56a8f5;">numberAttribute</span>(value, Number.<span style="color:#c77dbb;">NaN</span>);
+    <span style="color:#cf8e6d;">return</span> Number.<span style="color:#56a8f5;">isInteger</span>(parsed) &amp;&amp; parsed &gt; <span style="color:#2aacb8;">0</span> ? parsed : <span style="color:#cf8e6d;">null</span>;
+}
+
+<span style="color:#5f826b;">/** Converts a minimum-width input to a finite positive pixel value. */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">positiveNumber</span>(value: <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">string</span>): <span style="color:#cf8e6d;">number</span> {
+    <span style="color:#cf8e6d;">const</span> parsed = <span style="color:#56a8f5;">numberAttribute</span>(value, <span style="color:#2aacb8;">320</span>);
+    <span style="color:#cf8e6d;">return</span> Number.<span style="color:#56a8f5;">isFinite</span>(parsed) &amp;&amp; parsed &gt; <span style="color:#2aacb8;">0</span> ? parsed : <span style="color:#2aacb8;">320</span>;
+}
+
+<span style="color:#b3ae60;">@Component</span>({
+    <span style="color:#c77dbb;">selector</span>: <span style="color:#6aab73;">'ims-form-field-grid'</span>,
+    <span style="color:#c77dbb;">standalone</span>: <span style="color:#cf8e6d;">true</span>,
+    <span style="color:#c77dbb;">template</span>: <span style="color:#6aab73;">'&lt;ng-content/&gt;'</span>,
+    <span style="color:#c77dbb;">host</span>: {
+        <span style="color:#6aab73;">'[style.grid-template-columns]'</span>: <span style="color:#6aab73;">'columnTemplate()'</span>,
+        <span style="color:#6aab73;">'[style.--ims-form-column-gap]'</span>: <span style="color:#6aab73;">'columnGap()'</span>,
+        <span style="color:#6aab73;">'[style.--ims-form-row-gap]'</span>: <span style="color:#6aab73;">'rowGap()'</span>,
+        <span style="color:#6aab73;">'[style.--ims-form-label-font-weight]'</span>: <span style="color:#6aab73;">'labelFontWeightToken()'</span>,
+        <span style="color:#6aab73;">'[style.--ims-form-value-font-weight]'</span>: <span style="color:#6aab73;">'valueFontWeightToken()'</span>
+    },
+    <span style="color:#c77dbb;">changeDetection</span>: ChangeDetectionStrategy.<span style="color:#c77dbb;">OnPush</span>
+})
+<span style="color:#5f826b;">/**
+ * Responsive container that aligns multiple `ims-form-field` instances.
+ *
+ * Each logical form column contains one complete `ims-form-field`. By default
+ * value tracks share the available width evenly, never narrower than their
+ * widest value. Use `columnDistribution="max-content"` to keep intrinsic widths
+ * and put the spare width between fields instead.
+ *
+ * The number of logical columns can be fixed through `columns`. Without an
+ * explicit count, the occupancy of the grid's fields defines the maximum
+ * candidate count, which is reduced until every label and value fits at
+ * natural width.
+ *
+ * Stacking is the last resort. When one responsive column, or the fixed
+ * count, cannot hold every label beside its value at natural width, every
+ * field the grid lays out moves its label above its value.
+ *
+ * Direct fields may flow naturally. Wrap fields in `ims-form-field-row` when
+ * they must remain on the same visual row as fields are added or removed.
+ *
+ * The grid lays out the fields and rows the rendered layout gives it, not
+ * only the ones in its own template. A row or field inside an element with
+ * `display: contents`, such as the host of a component that groups fields, is
+ * laid out as if it were a direct child. Each field joins the grid itself.
+ *
+ * `labelFontWeight` and `valueFontWeight` set the font weights of every field
+ * inside the grid. A row's weights, and then a field's own, take precedence.
+ */</span>
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">class</span> ImsFormFieldGrid {
+    <span style="color:#5f826b;">/**
+     * Controls how logical form columns consume the available inline space.
+     *
+     * `even`, the default, shares the available space evenly between value
+     * tracks while preserving shared label alignment. A value track is never
+     * narrower than its widest value, so a column whose value needs more than
+     * an even share keeps its natural width and the others share the rest.
+     * `max-content` keeps intrinsic widths and distributes the spare space
+     * between complete fields.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field-grid columnDistribution="even"&gt;...&lt;/ims-form-field-grid&gt;
+     * &lt;ims-form-field-grid columnDistribution="max-content"&gt;...&lt;/ims-form-field-grid&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">columnDistribution</span> = <span style="color:#56a8f5;">input</span>&lt;<span style="color:#6aab73;">'even'</span> | <span style="color:#6aab73;">'max-content'</span>&gt;(<span style="color:#6aab73;">'even'</span>);
+    <span style="color:#5f826b;">/**
+     * Optional fixed number of logical form columns.
+     *
+     * Positive integers select fixed mode. `null`, invalid values, and
+     * non-positive values use automatic responsive mode.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field-grid columns="3"&gt;...&lt;/ims-form-field-grid&gt;
+     * &lt;ims-form-field-grid [columns]="null"&gt;...&lt;/ims-form-field-grid&gt;
+     * &lt;ims-form-field-grid [columns]="columnCount"&gt;...&lt;/ims-form-field-grid&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">columns</span> = <span style="color:#56a8f5;">input</span>&lt;<span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span>, <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">string</span> | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>, {
+        <span style="color:#c77dbb;">transform</span>: positiveIntegerOrNull
+    });
+    <span style="color:#5f826b;">/**
+     * Approximate width, in CSS pixels, used to estimate how many logical
+     * columns an open-ended `span="row"` field can consume.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field-grid minColumnWidth="320"&gt;...&lt;/ims-form-field-grid&gt;
+     * &lt;ims-form-field-grid [minColumnWidth]="360"&gt;...&lt;/ims-form-field-grid&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">minColumnWidth</span> = <span style="color:#56a8f5;">input</span>&lt;<span style="color:#cf8e6d;">number</span>, <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">string</span>&gt;(<span style="color:#2aacb8;">320</span>, {
+        <span style="color:#c77dbb;">transform</span>: positiveNumber
+    });
+    <span style="color:#5f826b;">/**
+     * Minimum gap between adjacent form-field columns.
+     *
+     * Accepts any valid CSS length.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field-grid columnGap="1rem"&gt;...&lt;/ims-form-field-grid&gt;
+     * &lt;ims-form-field-grid columnGap="24px"&gt;...&lt;/ims-form-field-grid&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">columnGap</span> = <span style="color:#56a8f5;">input</span>(<span style="color:#6aab73;">'1rem'</span>);
+    <span style="color:#5f826b;">/**
+     * Vertical gap between automatically placed fields or explicit rows.
+     *
+     * Accepts any valid CSS length.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field-grid rowGap="0.75rem"&gt;...&lt;/ims-form-field-grid&gt;
+     * &lt;ims-form-field-grid [rowGap]="configuredRowGap"&gt;...&lt;/ims-form-field-grid&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">rowGap</span> = <span style="color:#56a8f5;">input</span>(<span style="color:#6aab73;">'0.4rem'</span>);
+    <span style="color:#5f826b;">/**
+     * Font weight of the main label of every field inside the grid.
+     *
+     * A row's `labelFontWeight`, and then a field's own, take precedence.
+     * Unset, labels are `bold`. A field nested in another field's value, or a
+     * field in a nested grid, does not inherit it.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field-grid labelFontWeight="semibold"&gt;...&lt;/ims-form-field-grid&gt;
+     * &lt;ims-form-field-grid [labelFontWeight]="labelWeight"&gt;...&lt;/ims-form-field-grid&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">labelFontWeight</span> = <span style="color:#56a8f5;">input</span>&lt;ImsFormFieldFontWeight | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>);
+    <span style="color:#5f826b;">/**
+     * Font weight of the value of every field inside the grid, which its
+     * controls and text inherit.
+     *
+     * A row's `valueFontWeight`, and then a field's own, take precedence.
+     * Unset, values are `regular`. A field nested in another field's value, or
+     * a field in a nested grid, does not inherit it.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field-grid valueFontWeight="medium"&gt;...&lt;/ims-form-field-grid&gt;
+     * &lt;ims-form-field-grid [valueFontWeight]="valueWeight"&gt;...&lt;/ims-form-field-grid&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">valueFontWeight</span> = <span style="color:#56a8f5;">input</span>&lt;ImsFormFieldFontWeight | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>);
+    <span style="color:#5f826b;">/** CSS value of `labelFontWeight`, inherited by the fields inside the grid. */</span>
+    <span style="color:#cf8e6d;">protected</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">labelFontWeightToken</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; <span style="color:#56a8f5;">fontWeightToken</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">labelFontWeight</span>()));
+    <span style="color:#5f826b;">/** CSS value of `valueFontWeight`, inherited by the fields inside the grid. */</span>
+    <span style="color:#cf8e6d;">protected</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">valueFontWeightToken</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; <span style="color:#56a8f5;">fontWeightToken</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">valueFontWeight</span>()));
+    <span style="color:#5f826b;">/**
+     * CSS track list applied to the host.
+     *
+     * Both modes use shared label/value pairs so the grid's fields and compound
+     * field groups remain aligned through CSS subgrid.
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">columnTemplate</span> = <span style="color:#56a8f5;">computed</span>(() =&gt;
+        <span style="color:#56a8f5;">buildColumnTemplate</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">resolvedColumns</span>(), <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">columnDistribution</span>())
+    );
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">destroyRef</span> = <span style="color:#56a8f5;">inject</span>(DestroyRef);
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">hostElement</span>: HTMLElement = <span style="color:#56a8f5;">inject</span>(ElementRef).<span style="color:#c77dbb;">nativeElement</span>;
+    <span style="color:#5f826b;">/** Fields this grid lays out, directly or through a row, as they joined. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">fields</span> = <span style="color:#56a8f5;">signal</span>&lt;<span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">ImsFormField</span>[]&gt;([]);
+    <span style="color:#5f826b;">/** Last observed inline size of the group host, measured in CSS pixels. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">availableWidth</span> = <span style="color:#56a8f5;">signal</span>(<span style="color:#2aacb8;">0</span>);
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">automaticColumns</span> = <span style="color:#56a8f5;">signal</span>(<span style="color:#2aacb8;">1</span>);
+    <span style="color:#5f826b;">/** Effective logical column count after fixed or responsive resolution. */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">resolvedColumns</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; {
+        <span style="color:#cf8e6d;">const</span> explicitColumns = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">columns</span>();
+        <span style="color:#cf8e6d;">if</span> (explicitColumns !== <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#cf8e6d;">return</span> explicitColumns;
+        }
+
+        <span style="color:#cf8e6d;">return</span> <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">automaticColumns</span>();
+    });
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">stopObservingInlineSize</span>: (() =&gt; <span style="color:#cf8e6d;">void</span>) | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">layoutFrame</span>: <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">layoutReady</span> = <span style="color:#cf8e6d;">false</span>;
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">resetColumnsBeforeLayout</span> = <span style="color:#cf8e6d;">false</span>;
+    <span style="color:#5f826b;">/** Maximum responsive column count that the grid's fields can occupy. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">maximumAutomaticColumns</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; {
+        <span style="color:#cf8e6d;">const</span> rowColumnEstimate = Math.<span style="color:#56a8f5;">max</span>(
+            <span style="color:#2aacb8;">1</span>,
+            Math.<span style="color:#56a8f5;">floor</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">availableWidth</span>() / <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">minColumnWidth</span>())
+        );
+
+        <span style="color:#cf8e6d;">return</span> <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">maximumUsefulContentColumns</span>(rowColumnEstimate);
+    });
+
+    <span style="color:#5f826b;">/**
+     * Starts responsive width observation after rendering and keeps the
+     * measurement synchronized when sizing inputs change.
+     */</span>
+    <span style="color:#cf8e6d;">constructor</span>() {
+        gridsByHost.<span style="color:#56a8f5;">set</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>, <span style="color:#cf8e6d;">this</span>);
+
+        <span style="color:#56a8f5;">afterNextRender</span>(() =&gt; {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutReady</span> = <span style="color:#cf8e6d;">true</span>;
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">availableWidth</span>.<span style="color:#56a8f5;">set</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">clientWidth</span>);
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">stopObservingInlineSize</span> = <span style="color:#56a8f5;">observeInlineSize</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>, (inlineSize) =&gt; {
+                <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">availableWidth</span>.<span style="color:#56a8f5;">set</span>(inlineSize);
+                <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">scheduleLayout</span>(<span style="color:#cf8e6d;">true</span>);
+            });
+
+            <span style="color:#cf8e6d;">void</span> <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">ownerDocument</span>.<span style="color:#c77dbb;">fonts</span>?.<span style="color:#c77dbb;">ready</span>.<span style="color:#56a8f5;">then</span>(() =&gt; {
+                <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">scheduleLayout</span>(<span style="color:#cf8e6d;">true</span>);
+            });
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">scheduleLayout</span>(<span style="color:#cf8e6d;">true</span>);
+        });
+
+        <span style="color:#7a7e85;">// Font weights change the natural widths of labels and values, so they</span>
+        <span style="color:#7a7e85;">// restart fitting like placement does.</span>
+        <span style="color:#56a8f5;">effect</span>(() =&gt; {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">maximumAutomaticColumns</span>();
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">columns</span>();
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">columnDistribution</span>();
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">labelFontWeight</span>();
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">valueFontWeight</span>();
+            <span style="color:#cf8e6d;">for</span> (<span style="color:#cf8e6d;">const</span> field <span style="color:#cf8e6d;">of</span> <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">fields</span>()) {
+                field.<span style="color:#56a8f5;">column</span>();
+                field.<span style="color:#56a8f5;">span</span>();
+                field.<span style="color:#56a8f5;">labelSpan</span>();
+                field.<span style="color:#56a8f5;">valueSpan</span>();
+                field.<span style="color:#56a8f5;">labelFontWeight</span>();
+                field.<span style="color:#56a8f5;">valueFontWeight</span>();
+            }
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">scheduleLayout</span>(<span style="color:#cf8e6d;">true</span>);
+        }, {<span style="color:#c77dbb;">allowSignalWrites</span>: <span style="color:#cf8e6d;">true</span>});
+
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">destroyRef</span>.<span style="color:#56a8f5;">onDestroy</span>(() =&gt; {
+            gridsByHost.<span style="color:#56a8f5;">delete</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>);
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">stopObservingInlineSize</span>?.();
+
+            <span style="color:#cf8e6d;">const</span> view = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">ownerDocument</span>.<span style="color:#c77dbb;">defaultView</span>;
+            <span style="color:#cf8e6d;">if</span> (view &amp;&amp; <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutFrame</span> !== <span style="color:#cf8e6d;">null</span>) {
+                view.<span style="color:#56a8f5;">cancelAnimationFrame</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutFrame</span>);
+            }
+        });
+    }
+
+    <span style="color:#5f826b;">/** Adds a field the rendered layout gives this grid, directly or through a row. */</span>
+    <span style="color:#56a8f5;">addField</span>(field: ImsFormField): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">fields</span>.<span style="color:#56a8f5;">update</span>((fields) =&gt; fields.<span style="color:#56a8f5;">includes</span>(field) ? fields : [...fields, field]);
+    }
+
+    <span style="color:#5f826b;">/** Removes a field that no longer takes part in this grid's layout. */</span>
+    <span style="color:#56a8f5;">removeField</span>(field: ImsFormField): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">fields</span>.<span style="color:#56a8f5;">update</span>((fields) =&gt; fields.<span style="color:#56a8f5;">filter</span>((current) =&gt; current !== field));
+    }
+
+    <span style="color:#5f826b;">/**
+     * Fits the layout again after a change the grid does not track itself,
+     * such as the font weights of one of its rows.
+     */</span>
+    <span style="color:#56a8f5;">requestLayout</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">scheduleLayout</span>(<span style="color:#cf8e6d;">true</span>);
+    }
+
+    <span style="color:#5f826b;">/** Coalesces responsive fitting and field placement. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">scheduleLayout</span>(resetColumns = <span style="color:#cf8e6d;">false</span>): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">resetColumnsBeforeLayout</span> ||= resetColumns;
+
+        <span style="color:#cf8e6d;">if</span> (!<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutReady</span> || <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutFrame</span> !== <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#cf8e6d;">return</span>;
+        }
+
+        <span style="color:#cf8e6d;">const</span> view = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">ownerDocument</span>.<span style="color:#c77dbb;">defaultView</span>;
+        <span style="color:#cf8e6d;">if</span> (!view) {
+            <span style="color:#cf8e6d;">return</span>;
+        }
+
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutFrame</span> = view.<span style="color:#56a8f5;">requestAnimationFrame</span>(() =&gt; {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutFrame</span> = <span style="color:#cf8e6d;">null</span>;
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncLayout</span>();
+        });
+    }
+
+    <span style="color:#5f826b;">/**
+     * Resolves and applies field placement and label stacking.
+     *
+     * A column count is accepted only when every label and value fits beside
+     * each other at natural width, so fitting never squeezes one control to
+     * make room for another column. Candidates are measured synchronously in
+     * one animation frame, and only the final count is committed to the
+     * signal, so intermediate templates are never painted during resize.
+     * When the final count still does not fit, which is one column in
+     * responsive mode or the fixed count, labels stack above their values.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">syncLayout</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">const</span> flows = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">fieldFlows</span>();
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">markStacked</span>(flows, <span style="color:#cf8e6d;">false</span>);
+
+        <span style="color:#cf8e6d;">const</span> explicitColumns = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">columns</span>();
+        <span style="color:#cf8e6d;">if</span> (explicitColumns !== <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">resetColumnsBeforeLayout</span> = <span style="color:#cf8e6d;">false</span>;
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">commitLayout</span>(
+                explicitColumns,
+                !<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">fitsAtNaturalWidth</span>(explicitColumns, flows),
+                flows
+            );
+            <span style="color:#cf8e6d;">return</span>;
+        }
+
+        <span style="color:#cf8e6d;">let</span> columnCount = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">resetColumnsBeforeLayout</span>
+            ? <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">maximumAutomaticColumns</span>()
+            : <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">automaticColumns</span>();
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">resetColumnsBeforeLayout</span> = <span style="color:#cf8e6d;">false</span>;
+        <span style="color:#cf8e6d;">while</span> (columnCount &gt; <span style="color:#2aacb8;">1</span> &amp;&amp; !<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">fitsAtNaturalWidth</span>(columnCount, flows)) {
+            columnCount--;
+        }
+
+        <span style="color:#7a7e85;">// Dropping a column comes before stacking, so only a single column</span>
+        <span style="color:#7a7e85;">// that still does not fit stacks its labels.</span>
+        <span style="color:#cf8e6d;">const</span> stacked = columnCount === <span style="color:#2aacb8;">1</span> &amp;&amp; !<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">fitsAtNaturalWidth</span>(<span style="color:#2aacb8;">1</span>, flows);
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticColumns</span>.<span style="color:#56a8f5;">set</span>(columnCount);
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">commitLayout</span>(columnCount, stacked, flows);
+    }
+
+    <span style="color:#5f826b;">/**
+     * Places fields for a candidate count and reports whether every label and
+     * value fits beside each other at natural width.
+     *
+     * The measured template holds every label and value track at
+     * `max-content`, including the final pair that the real template lets
+     * shrink.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">fitsAtNaturalWidth</span>(columnCount: <span style="color:#cf8e6d;">number</span>, flows: <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">ImsFormField</span>[][]): <span style="color:#cf8e6d;">boolean</span> {
+        <span style="color:#cf8e6d;">for</span> (<span style="color:#cf8e6d;">const</span> flow <span style="color:#cf8e6d;">of</span> flows) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">assignAutomaticColumns</span>(flow, columnCount);
+        }
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">style</span>.<span style="color:#c77dbb;">gridTemplateColumns</span> = <span style="color:#56a8f5;">buildNaturalColumnTemplate</span>(columnCount);
+        <span style="color:#cf8e6d;">return</span> !<span style="color:#56a8f5;">overflowsInline</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>);
+    }
+
+    <span style="color:#5f826b;">/**
+     * Applies the real template for the final count, which the last
+     * measurement left placed, together with the stacking decision.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">commitLayout</span>(
+        columnCount: <span style="color:#cf8e6d;">number</span>,
+        stacked: <span style="color:#cf8e6d;">boolean</span>,
+        flows: <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">ImsFormField</span>[][]
+    ): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">style</span>.<span style="color:#c77dbb;">gridTemplateColumns</span> = <span style="color:#56a8f5;">buildColumnTemplate</span>(
+            columnCount,
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">columnDistribution</span>()
+        );
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">markStacked</span>(flows, stacked);
+    }
+
+    <span style="color:#5f826b;">/**
+     * Moves every label this grid lays out above its value, or back beside it.
+     *
+     * The attribute goes on each field as well as on the host, since a field
+     * inside an element with `display: contents` is out of reach of a child
+     * combinator from the host.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">markStacked</span>(flows: <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">ImsFormField</span>[][], stacked: <span style="color:#cf8e6d;">boolean</span>): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#56a8f5;">toggleAttribute</span>(STACKED_ATTRIBUTE, stacked);
+        <span style="color:#cf8e6d;">for</span> (<span style="color:#cf8e6d;">const</span> flow <span style="color:#cf8e6d;">of</span> flows) {
+            <span style="color:#cf8e6d;">for</span> (<span style="color:#cf8e6d;">const</span> field <span style="color:#cf8e6d;">of</span> flow) {
+                field.<span style="color:#56a8f5;">getHostElement</span>().<span style="color:#56a8f5;">toggleAttribute</span>(STACKED_ATTRIBUTE, stacked);
+            }
+        }
+    }
+
+    <span style="color:#5f826b;">/**
+     * Groups the fields this grid lays out into flows, in document order.
+     *
+     * Direct fields share one flow, and each row is a flow of its own. A field
+     * belongs to the element whose layout it takes part in, so an element with
+     * `display: contents` in between leaves it in the same flow.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">fieldFlows</span>(): ImsFormField[][] {
+        <span style="color:#cf8e6d;">const</span> directFields: ImsFormField[] = [];
+        <span style="color:#cf8e6d;">const</span> rowFields = <span style="color:#cf8e6d;">new</span> Map&lt;HTMLElement, ImsFormField[]&gt;();
+        <span style="color:#cf8e6d;">const</span> fields = [...<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">fields</span>()].<span style="color:#56a8f5;">sort</span>((first, second) =&gt;
+            <span style="color:#56a8f5;">documentOrder</span>(first.<span style="color:#56a8f5;">getHostElement</span>(), second.<span style="color:#56a8f5;">getHostElement</span>())
+        );
+
+        <span style="color:#cf8e6d;">for</span> (<span style="color:#cf8e6d;">const</span> field <span style="color:#cf8e6d;">of</span> fields) {
+            <span style="color:#cf8e6d;">const</span> parent = <span style="color:#56a8f5;">layoutParent</span>(field.<span style="color:#56a8f5;">getHostElement</span>());
+            <span style="color:#cf8e6d;">if</span> (parent === <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>) {
+                directFields.<span style="color:#56a8f5;">push</span>(field);
+            } <span style="color:#cf8e6d;">else</span> <span style="color:#cf8e6d;">if</span> (parent !== <span style="color:#cf8e6d;">null</span>) {
+                <span style="color:#cf8e6d;">const</span> flow = rowFields.<span style="color:#56a8f5;">get</span>(parent);
+                <span style="color:#cf8e6d;">if</span> (flow) {
+                    flow.<span style="color:#56a8f5;">push</span>(field);
+                } <span style="color:#cf8e6d;">else</span> {
+                    rowFields.<span style="color:#56a8f5;">set</span>(parent, [field]);
+                }
+            }
+        }
+
+        <span style="color:#cf8e6d;">return</span> [directFields, ...rowFields.<span style="color:#56a8f5;">values</span>()];
+    }
+
+    <span style="color:#5f826b;">/**
+     * Caps automatic columns at the widest flow.
+     *
+     * Direct fields share one flow context. Each explicit row is independent,
+     * so rows contribute their widest useful count rather than being summed.
+     * A `span="row"` field can occupy every estimated width-supported column.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">maximumUsefulContentColumns</span>(rowColumnEstimate: <span style="color:#cf8e6d;">number</span>): <span style="color:#cf8e6d;">number</span> {
+        <span style="color:#cf8e6d;">return</span> Math.<span style="color:#56a8f5;">max</span>(
+            <span style="color:#2aacb8;">1</span>,
+            ...<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">fieldFlows</span>().<span style="color:#56a8f5;">map</span>((fields) =&gt;
+                <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">usefulColumnCount</span>(fields, rowColumnEstimate)
+            )
+        );
+    }
+
+    <span style="color:#5f826b;">/** Returns the logical columns that one field flow can meaningfully occupy. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">usefulColumnCount</span>(
+        fields: <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">ImsFormField</span>[],
+        rowColumnEstimate: <span style="color:#cf8e6d;">number</span>
+    ): <span style="color:#cf8e6d;">number</span> {
+        <span style="color:#cf8e6d;">let</span> totalSpan = <span style="color:#2aacb8;">0</span>;
+        <span style="color:#cf8e6d;">let</span> furthestExplicitColumn = <span style="color:#2aacb8;">0</span>;
+
+        <span style="color:#cf8e6d;">for</span> (<span style="color:#cf8e6d;">const</span> field <span style="color:#cf8e6d;">of</span> fields) {
+            <span style="color:#cf8e6d;">const</span> span = field.<span style="color:#56a8f5;">span</span>();
+            <span style="color:#cf8e6d;">if</span> (span === <span style="color:#6aab73;">'row'</span>) {
+                <span style="color:#cf8e6d;">return</span> rowColumnEstimate;
+            }
+
+            totalSpan += span;
+            <span style="color:#cf8e6d;">const</span> explicitColumn = field.<span style="color:#56a8f5;">column</span>();
+            <span style="color:#cf8e6d;">if</span> (explicitColumn !== <span style="color:#cf8e6d;">null</span>) {
+                furthestExplicitColumn = Math.<span style="color:#56a8f5;">max</span>(
+                    furthestExplicitColumn,
+                    explicitColumn + span - <span style="color:#2aacb8;">1</span>
+                );
+            }
+        }
+
+        <span style="color:#cf8e6d;">return</span> Math.<span style="color:#56a8f5;">max</span>(<span style="color:#2aacb8;">1</span>, totalSpan, furthestExplicitColumn);
+    }
+
+    <span style="color:#5f826b;">/** Places automatic fields sequentially while respecting their logical spans. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">assignAutomaticColumns</span>(fields: <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">ImsFormField</span>[], columnCount: <span style="color:#cf8e6d;">number</span>): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">let</span> nextColumn = <span style="color:#2aacb8;">1</span>;
+
+        <span style="color:#cf8e6d;">for</span> (<span style="color:#cf8e6d;">const</span> field <span style="color:#cf8e6d;">of</span> fields) {
+            <span style="color:#cf8e6d;">const</span> explicitColumn = field.<span style="color:#56a8f5;">column</span>();
+            <span style="color:#cf8e6d;">const</span> span = field.<span style="color:#56a8f5;">span</span>();
+            <span style="color:#cf8e6d;">let</span> automaticColumn: <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+            <span style="color:#cf8e6d;">let</span> requestedSpan: <span style="color:#cf8e6d;">number</span>;
+
+            <span style="color:#cf8e6d;">if</span> (explicitColumn === <span style="color:#cf8e6d;">null</span>) {
+                <span style="color:#cf8e6d;">if</span> (span === <span style="color:#6aab73;">'row'</span>) {
+                    automaticColumn = nextColumn;
+                    requestedSpan = columnCount - nextColumn + <span style="color:#2aacb8;">1</span>;
+                } <span style="color:#cf8e6d;">else</span> {
+                    requestedSpan = Math.<span style="color:#56a8f5;">min</span>(span, columnCount);
+                    <span style="color:#cf8e6d;">if</span> (nextColumn + requestedSpan - <span style="color:#2aacb8;">1</span> &gt; columnCount) {
+                        nextColumn = <span style="color:#2aacb8;">1</span>;
+                    }
+
+                    automaticColumn = nextColumn;
+                }
+                nextColumn += requestedSpan;
+            } <span style="color:#cf8e6d;">else</span> {
+                requestedSpan = span === <span style="color:#6aab73;">'row'</span>
+                    ? Math.<span style="color:#56a8f5;">max</span>(<span style="color:#2aacb8;">1</span>, columnCount - explicitColumn + <span style="color:#2aacb8;">1</span>)
+                    : Math.<span style="color:#56a8f5;">min</span>(span, columnCount);
+                nextColumn = explicitColumn + requestedSpan;
+            }
+
+            <span style="color:#cf8e6d;">if</span> (nextColumn &gt; columnCount) {
+                nextColumn = <span style="color:#2aacb8;">1</span>;
+            }
+
+            field.<span style="color:#56a8f5;">setGridContext</span>(automaticColumn, columnCount);
+        }
+    }
+}
+
+<span style="color:#5f826b;">/** Orders two nodes as they appear in the document. */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">documentOrder</span>(first: Node, second: Node): <span style="color:#cf8e6d;">number</span> {
+    <span style="color:#cf8e6d;">return</span> first.<span style="color:#56a8f5;">compareDocumentPosition</span>(second) &amp; Node.<span style="color:#c77dbb;">DOCUMENT_POSITION_FOLLOWING</span> ? -<span style="color:#2aacb8;">1</span> : <span style="color:#2aacb8;">1</span>;
+}
+
+<span style="color:#5f826b;">/**
+ * Builds either evenly shared value tracks or intrinsic label/value pairs.
+ *
+ * Even value tracks never shrink below their widest value while there are
+ * several columns: the count was chosen so that every value fits at natural
+ * width, and an even share smaller than that would squeeze it, or let a value
+ * with a width of its own run into the next column. A single column may still
+ * shrink, as the last resort for a host narrower than its content.
+ */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">buildColumnTemplate</span>(
+    columnCount: <span style="color:#cf8e6d;">number</span>,
+    columnDistribution: <span style="color:#6aab73;">'even'</span> | <span style="color:#6aab73;">'max-content'</span>
+): <span style="color:#cf8e6d;">string</span> {
+    <span style="color:#cf8e6d;">if</span> (columnDistribution === <span style="color:#6aab73;">'even'</span>) {
+        <span style="color:#cf8e6d;">const</span> valueTrack = columnCount &gt; <span style="color:#2aacb8;">1</span> ? <span style="color:#6aab73;">'minmax(max-content, 1fr)'</span> : <span style="color:#6aab73;">'minmax(0, 1fr)'</span>;
+        <span style="color:#cf8e6d;">return</span> Array.<span style="color:#56a8f5;">from</span>(
+            {<span style="color:#c77dbb;">length</span>: columnCount},
+            (_, index) =&gt; index &lt; columnCount - <span style="color:#2aacb8;">1</span>
+                ? <span style="color:#6aab73;">`max-content </span><span style="color:#cf8e6d;">${</span>valueTrack<span style="color:#cf8e6d;">}</span><span style="color:#6aab73;"> var(--ims-form-column-gap, 0)`</span>
+                : <span style="color:#6aab73;">`max-content </span><span style="color:#cf8e6d;">${</span>valueTrack<span style="color:#cf8e6d;">}</span><span style="color:#6aab73;">`</span>
+        ).<span style="color:#56a8f5;">join</span>(<span style="color:#6aab73;">' '</span>);
+    }
+
+    <span style="color:#cf8e6d;">return</span> Array.<span style="color:#56a8f5;">from</span>(
+        {<span style="color:#c77dbb;">length</span>: columnCount},
+        (_, index) =&gt; index &lt; columnCount - <span style="color:#2aacb8;">1</span>
+            ? <span style="color:#6aab73;">'max-content max-content minmax(var(--ims-form-column-gap, 0), 1fr)'</span>
+            : <span style="color:#6aab73;">'auto auto'</span>
+    ).<span style="color:#56a8f5;">join</span>(<span style="color:#6aab73;">' '</span>);
+}
+
+<span style="color:#5f826b;">/**
+ * Builds a measurement-only template that holds every label and value at its
+ * natural width, spacers at their minimum.
+ */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">buildNaturalColumnTemplate</span>(columnCount: <span style="color:#cf8e6d;">number</span>): <span style="color:#cf8e6d;">string</span> {
+    <span style="color:#cf8e6d;">return</span> Array.<span style="color:#56a8f5;">from</span>(
+        {<span style="color:#c77dbb;">length</span>: columnCount},
+        (_, index) =&gt; index &lt; columnCount - <span style="color:#2aacb8;">1</span>
+            ? <span style="color:#6aab73;">'max-content max-content minmax(var(--ims-form-column-gap, 0), 1fr)'</span>
+            : <span style="color:#6aab73;">'max-content max-content'</span>
+    ).<span style="color:#56a8f5;">join</span>(<span style="color:#6aab73;">' '</span>);
+}
+</pre></td></tr></table><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:6px 0 0;">▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+▲▲▲ END OF FILE 4 / 9 · ims-form-field-grid.ts ▲▲▲</div><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:28px 0 6px;">████████████████████████████████████████████████████████████████
+█ FILE 5 / 9 · src/app/components/ims-form-layout/index.ts
+████████████████████████████████████████████████████████████████</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#cf8e6d;">export</span> {ImsFormField} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field'</span>;
+<span style="color:#cf8e6d;">export</span> {ImsFormFieldHint, ImsFormFieldInline, ImsFormFieldLabel} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field.directives'</span>;
+<span style="color:#cf8e6d;">export</span> {ImsFormFieldGrid} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-grid'</span>;
+<span style="color:#cf8e6d;">export</span> {ImsFormFieldGroup} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-group'</span>;
+<span style="color:#cf8e6d;">export</span> {ImsFormFieldRow} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-row'</span>;
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">type</span> {ImsFormFieldSpan} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field'</span>;
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">type</span> {ImsFormFieldFontWeight} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-font-weight'</span>;
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">type</span> {ImsFormControlGroupLayout} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-group'</span>;
+</pre></td></tr></table><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:6px 0 0;">▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+▲▲▲ END OF FILE 5 / 9 · index.ts ▲▲▲</div>
+<p style="margin:28px 0 0;font-weight:bold;">END OF EMAIL 2 OF 4</p>
+</div>
+</body></html>

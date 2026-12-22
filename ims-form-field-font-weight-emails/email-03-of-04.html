@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>IMS form layout: label and value font weights (3/4)</title></head>
+<body style="margin:0;padding:16px;background-color:#ffffff;">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1f2328;">
+<p style="margin:0 0 10px;font-weight:bold;">SUBJECT: IMS form layout: label and value font weights (3/4)</p>
+<p style="margin:0 0 10px;">Email 3 of 4. Files 6 to 8 of 9.</p>
+<p style="margin:0 0 10px;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;">6. src/styles/ims-form-layout/ims-form-field.scss<br>
+7. src/styles/ims-form-layout/ims-form-field-grid.scss<br>
+8. src/styles/ims-form-layout/ims-form-field-group.scss</p>
+<div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:28px 0 6px;">████████████████████████████████████████████████████████████████
+█ FILE 6 / 9 · src/styles/ims-form-layout/ims-form-field.scss
+████████████████████████████████████████████████████████████████</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#d5b778;">ims-form-field</span> {
+    <span style="color:#c77dbb;">--ims-form-field-gap</span>: <span style="color:#2aacb8;">0.3rem</span>;
+    <span style="color:#c77dbb;">--ims-form-field-stacked-gap</span>: <span style="color:#2aacb8;">0.25rem</span>;
+    <span style="color:#7a7e85;">// A grid, row, or field passes its labelFontWeight and valueFontWeight</span>
+    <span style="color:#7a7e85;">// down to the fields inside it, so the nearest one wins: the field's own,</span>
+    <span style="color:#7a7e85;">// then its row's, then its grid's. The label weight is resolved here, on</span>
+    <span style="color:#7a7e85;">// the field, so the texts of a wide stacked group in its value can still</span>
+    <span style="color:#7a7e85;">// read it after the value stops the inherited weights (see below).</span>
+    <span style="color:#c77dbb;">--ims-form-field-label-font-weight</span>: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-label-font-weight</span>, <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-font-weight-bold</span>));
+
+    display: <span style="color:#6aab73;">grid</span>;
+    grid-template-columns: <span style="color:#6aab73;">max-content</span> <span style="color:#56a8f5;">minmax</span>(<span style="color:#2aacb8;">0</span>, <span style="color:#2aacb8;">1fr</span>);
+    column-gap: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-gap</span>);
+    align-items: <span style="color:#6aab73;">start</span>;
+    min-width: <span style="color:#2aacb8;">0</span>;
+    <span style="color:#7a7e85;">// The value's weight, which its controls and text inherit. The label sets</span>
+    <span style="color:#7a7e85;">// its own. At the specificity of the element name, so a class on the</span>
+    <span style="color:#7a7e85;">// field, or on a value, sets its own.</span>
+    font-weight: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-value-font-weight</span>, <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-font-weight-regular</span>));
+
+    <span style="color:#7a7e85;">// Only a grid, and a row inside one, share their tracks with the field. A</span>
+    <span style="color:#7a7e85;">// standalone row gives each field an automatic column of its own. A field</span>
+    <span style="color:#7a7e85;">// the grid lays out marks itself too, since it can reach the grid through</span>
+    <span style="color:#7a7e85;">// an element with display: contents that a child combinator cannot cross.</span>
+    <span style="color:#d5b778;">ims-form-field-grid</span> &gt; <span style="color:#d5b778;">&amp;</span>,
+    <span style="color:#d5b778;">ims-form-field-grid</span> &gt; <span style="color:#d5b778;">ims-form-field-row</span> &gt; <span style="color:#d5b778;">&amp;</span>,
+    <span style="color:#d5b778;">&amp;[data-ims-subgrid]</span> {
+        grid-template-columns: <span style="color:#6aab73;">subgrid</span>;
+        grid-column: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-grid-column-start</span>, <span style="color:#6aab73;">auto</span>)
+            / <span style="color:#6aab73;">span</span> <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-grid-column-track-span</span>, <span style="color:#2aacb8;">2</span>);
+    }
+
+    <span style="color:#7a7e85;">// The label track is empty when the field has no label, when a direct</span>
+    <span style="color:#7a7e85;">// ims-checkbox keeps its label beside it in the value track, or when a</span>
+    <span style="color:#7a7e85;">// wide group spans it with the main label on a line of its own. The gap</span>
+    <span style="color:#7a7e85;">// after the track would then only push the value in from the field's</span>
+    <span style="color:#7a7e85;">// start. A grid keeps it: there the track is shared with the other fields</span>
+    <span style="color:#7a7e85;">// in the column, and the gap lines the value up with theirs.</span>
+    <span style="color:#d5b778;">&amp;:not(:has(</span>&gt; <span style="color:#d5b778;">:is(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel])))</span>,
+    <span style="color:#d5b778;">&amp;:has(</span>&gt; <span style="color:#d5b778;">ims-checkbox)</span>,
+    <span style="color:#d5b778;">&amp;:has(</span>&gt; <span style="color:#d5b778;">ims-form-field-group[data-wide])</span> {
+        column-gap: <span style="color:#2aacb8;">0</span>;
+
+        <span style="color:#d5b778;">ims-form-field-grid</span> &gt; <span style="color:#d5b778;">&amp;</span>,
+        <span style="color:#d5b778;">ims-form-field-grid</span> &gt; <span style="color:#d5b778;">ims-form-field-row</span> &gt; <span style="color:#d5b778;">&amp;</span>,
+        <span style="color:#d5b778;">&amp;[data-ims-subgrid]</span> {
+            column-gap: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-gap</span>);
+        }
+    }
+
+    <span style="color:#7a7e85;">// A wide stacked group puts its pairs' texts in the label track, so the</span>
+    <span style="color:#7a7e85;">// gap is back between them and their controls.</span>
+    <span style="color:#d5b778;">&amp;:has(</span>&gt; <span style="color:#d5b778;">ims-form-field-group[data-wide][data-layout=</span><span style="color:#6aab73;">"stacked"</span><span style="color:#d5b778;">]</span> &gt; <span style="color:#d5b778;">label</span> &gt; <span style="color:#d5b778;">span)</span> {
+        column-gap: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-gap</span>);
+    }
+
+    &gt; <span style="color:#d5b778;">:is(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel])</span> {
+        grid-column: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-label-grid-column</span>, <span style="color:#2aacb8;">1</span>);
+        align-self: <span style="color:#6aab73;">start</span>;
+    }
+
+    &gt; <span style="color:#d5b778;">:not(label):not([imsFormFieldLabel])</span> {
+        grid-column: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-value-grid-column</span>, <span style="color:#2aacb8;">2</span>);
+        <span style="color:#7a7e85;">// A field nested in the value is not one of the fields the weights</span>
+        <span style="color:#7a7e85;">// were set for, so it starts over from the defaults. Its own inputs</span>
+        <span style="color:#7a7e85;">// set the weights inline on its host, which wins.</span>
+        <span style="color:#c77dbb;">--ims-form-label-font-weight</span>: <span style="color:#6aab73;">initial</span>;
+        <span style="color:#c77dbb;">--ims-form-value-font-weight</span>: <span style="color:#6aab73;">initial</span>;
+    }
+
+    <span style="color:#7a7e85;">// A wide group takes the whole field. This follows the rule above, at the</span>
+    <span style="color:#7a7e85;">// same specificity, so it wins. The main label moves to a line of its own</span>
+    <span style="color:#7a7e85;">// above the group, spanning the field too, so it leaves the label track to</span>
+    <span style="color:#7a7e85;">// the pairs' texts.</span>
+    &gt; <span style="color:#d5b778;">ims-form-field-group[data-wide]</span> {
+        grid-column: <span style="color:#2aacb8;">1</span> / <span style="color:#2aacb8;">-1</span>;
+    }
+
+    <span style="color:#d5b778;">&amp;:has(</span>&gt; <span style="color:#d5b778;">ims-form-field-group[data-wide])</span> {
+        row-gap: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-stacked-gap</span>);
+
+        &gt; <span style="color:#d5b778;">:is(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel])</span> {
+            grid-column: <span style="color:#2aacb8;">1</span> / <span style="color:#2aacb8;">-1</span>;
+        }
+    }
+
+    <span style="color:#7a7e85;">// Size and text defaults stay at the specificity of the element name, so a</span>
+    <span style="color:#7a7e85;">// class on the label or value, including a component's own, sets them</span>
+    <span style="color:#7a7e85;">// instead.</span>
+    <span style="color:#7a7e85;">//</span>
+    <span style="color:#7a7e85;">// A label is only as wide as its text, and wraps when there is less room</span>
+    <span style="color:#7a7e85;">// than that. Stretched, the empty rest of its track, or of the whole field</span>
+    <span style="color:#7a7e85;">// once stacked, would still be the label, and a click there would reach</span>
+    <span style="color:#7a7e85;">// the control.</span>
+    &gt; <span style="color:#d5b778;">:where(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel])</span> {
+        justify-self: <span style="color:#6aab73;">start</span>;
+        letter-spacing: <span style="color:#2aacb8;">-0.2px</span>;
+        font-weight: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-label-font-weight</span>);
+    }
+
+    &gt; <span style="color:#d5b778;">:where(:not(label):not([imsFormFieldLabel]))</span> {
+        min-width: <span style="color:#2aacb8;">0</span>;
+        box-sizing: <span style="color:#6aab73;">border-box</span>;
+    }
+
+    <span style="color:#7a7e85;">// A hint after the control wraps within the value track instead of</span>
+    <span style="color:#7a7e85;">// widening it, so a long one never costs a grid a column or stacks the</span>
+    <span style="color:#7a7e85;">// labels.</span>
+    &gt; <span style="color:#d5b778;">:where([imsFormFieldHint])</span> {
+        contain: <span style="color:#6aab73;">inline-size</span>;
+    }
+
+    <span style="color:#7a7e85;">// Centres the first line of text on a single-line field height. This covers</span>
+    <span style="color:#7a7e85;">// the label and a read-only value that holds only text, so the two stay on</span>
+    <span style="color:#7a7e85;">// one line. Beside a taller value, such as a textarea or a radio group, the</span>
+    <span style="color:#7a7e85;">// label stays level with the value's first row instead of its middle. A</span>
+    <span style="color:#7a7e85;">// hint after the control is on the row under it, so it is not centred.</span>
+    &gt; <span style="color:#d5b778;">:is(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel])</span>,
+    &gt; <span style="color:#d5b778;">:not(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel]</span>, <span style="color:#d5b778;">[imsFormFieldHint]</span>, <span style="color:#d5b778;">input</span>, <span style="color:#d5b778;">textarea</span>, <span style="color:#d5b778;">button):not(:has(*))</span> {
+        margin-block-start: <span style="color:#56a8f5;">max</span>(<span style="color:#2aacb8;">0px</span>, (<span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--field-height</span>) - <span style="color:#2aacb8;">1lh</span>) / <span style="color:#2aacb8;">2</span>);
+    }
+
+    <span style="color:#7a7e85;">// The row under the control holds its hint, as close to it as a stacked</span>
+    <span style="color:#7a7e85;">// label is to its value.</span>
+    <span style="color:#d5b778;">&amp;:has(</span>&gt; <span style="color:#d5b778;">[imsFormFieldHint])</span> {
+        row-gap: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-stacked-gap</span>);
+    }
+
+    <span style="color:#7a7e85;">// The control and what goes beside it, such as a hint or a unit, on one</span>
+    <span style="color:#7a7e85;">// line. An item that no longer fits moves to the next line, under the</span>
+    <span style="color:#7a7e85;">// control, rather than squeezing it.</span>
+    &gt; <span style="color:#d5b778;">[imsFormFieldInline]</span> {
+        display: <span style="color:#6aab73;">flex</span>;
+        flex-wrap: <span style="color:#6aab73;">wrap</span>;
+        align-items: <span style="color:#6aab73;">start</span>;
+        gap: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-stacked-gap</span>) <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-gap</span>);
+
+        <span style="color:#7a7e85;">// Text beside the control keeps its first line on the control's line,</span>
+        <span style="color:#7a7e85;">// like the label.</span>
+        &gt; <span style="color:#d5b778;">:is([imsFormFieldHint]</span>, <span style="color:#d5b778;">:not(input</span>, <span style="color:#d5b778;">textarea</span>, <span style="color:#d5b778;">button):not(:has(*)))</span> {
+            margin-block-start: <span style="color:#56a8f5;">max</span>(<span style="color:#2aacb8;">0px</span>, (<span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--field-height</span>) - <span style="color:#2aacb8;">1lh</span>) / <span style="color:#2aacb8;">2</span>);
+        }
+    }
+
+    <span style="color:#d5b778;">&amp;:has(</span>&gt; <span style="color:#d5b778;">ims-checkbox)</span> {
+        &gt; <span style="color:#d5b778;">ims-checkbox</span> {
+            justify-self: <span style="color:#6aab73;">start</span>;
+            align-self: <span style="color:#6aab73;">center</span>;
+            grid-column: <span style="color:#2aacb8;">2</span>;
+            grid-row: <span style="color:#2aacb8;">1</span>;
+        }
+
+        <span style="color:#7a7e85;">// Low, like the value's size defaults, so a class on the label can let</span>
+        <span style="color:#7a7e85;">// it wrap.</span>
+        &gt; <span style="color:#d5b778;">:where(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel])</span> {
+            width: <span style="color:#6aab73;">max-content</span>;
+        }
+
+        &gt; <span style="color:#d5b778;">:is(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel])</span> {
+            align-self: <span style="color:#6aab73;">center</span>;
+            margin-block-start: <span style="color:#2aacb8;">0</span>;
+            grid-column: <span style="color:#2aacb8;">2</span>;
+            grid-row: <span style="color:#2aacb8;">1</span>;
+            margin-inline-start: <span style="color:#56a8f5;">calc</span>(<span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-checkbox-size</span>, <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-checkbox-size</span>)) + <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-gap</span>));
+
+            <span style="color:#7a7e85;">// Matches ims-checkbox.scss, which rounds the track to whole pixels.</span>
+            <span style="color:#cf8e6d;">@supports</span> (<span style="color:#6aab73;">width</span>: <span style="color:#56a8f5;">round</span>(<span style="color:#2aacb8;">1.5px</span>, <span style="color:#2aacb8;">1px</span>)) {
+                margin-inline-start: <span style="color:#56a8f5;">calc</span>(<span style="color:#56a8f5;">round</span>(<span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-checkbox-size</span>, <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-checkbox-size</span>)), <span style="color:#2aacb8;">1px</span>) + <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-gap</span>));
+            }
+        }
+    }
+
+    <span style="color:#d5b778;">&amp;:has(</span>&gt; <span style="color:#d5b778;">ims-checkbox</span> <span style="color:#d5b778;">.ims-checkbox__native:not(:disabled))</span> &gt; <span style="color:#d5b778;">label</span> {
+        cursor: <span style="color:#6aab73;">pointer</span>;
+    }
+
+    <span style="color:#7a7e85;">// Label above the value, for a field too narrow to hold both side by side.</span>
+    <span style="color:#7a7e85;">// A field on its own sets the attribute on itself. A standalone row sets</span>
+    <span style="color:#7a7e85;">// it on its own host, so all of its fields stack together. A grid sets it</span>
+    <span style="color:#7a7e85;">// on each field it lays out, wherever the field sits in the DOM. Both</span>
+    <span style="color:#7a7e85;">// parts span every track of the field, which keeps a checkbox and its</span>
+    <span style="color:#7a7e85;">// label together on the first row, now at the field's start.</span>
+    <span style="color:#d5b778;">&amp;[data-ims-stacked]</span>,
+    <span style="color:#d5b778;">ims-form-field-row[data-ims-stacked]</span> &gt; <span style="color:#d5b778;">&amp;</span> {
+        row-gap: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-stacked-gap</span>);
+
+        &gt; <span style="color:#d5b778;">:is(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel])</span>,
+        &gt; <span style="color:#d5b778;">:not(label):not([imsFormFieldLabel])</span> {
+            grid-column: <span style="color:#2aacb8;">1</span> / <span style="color:#2aacb8;">-1</span>;
+        }
+
+        <span style="color:#7a7e85;">// No control sits beside the label any more, so there is no field</span>
+        <span style="color:#7a7e85;">// height to centre on.</span>
+        &gt; <span style="color:#d5b778;">:is(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel])</span>,
+        &gt; <span style="color:#d5b778;">:not(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel]</span>, <span style="color:#d5b778;">[imsFormFieldHint]</span>, <span style="color:#d5b778;">input</span>, <span style="color:#d5b778;">textarea</span>, <span style="color:#d5b778;">button):not(:has(*))</span> {
+            margin-block-start: <span style="color:#2aacb8;">0</span>;
+        }
+    }
+
+    <span style="color:#7a7e85;">// A grouped control has no `for` to hover it from the label, so the label</span>
+    <span style="color:#7a7e85;">// answers its own hover while the group has an enabled option.</span>
+    <span style="color:#d5b778;">&amp;:has(:is(input</span>, <span style="color:#d5b778;">select</span>, <span style="color:#d5b778;">textarea</span>, <span style="color:#d5b778;">button):not(:disabled):hover)</span> &gt; <span style="color:#d5b778;">:is(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel])</span>,
+    <span style="color:#d5b778;">&amp;:has(:is(input</span>, <span style="color:#d5b778;">select</span>, <span style="color:#d5b778;">textarea</span>, <span style="color:#d5b778;">button):not(:disabled):focus)</span> &gt; <span style="color:#d5b778;">:is(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel])</span>,
+    <span style="color:#d5b778;">&amp;:has([data-ims-labelled-group]</span> <span style="color:#d5b778;">input:not(:disabled))</span> &gt; <span style="color:#d5b778;">:is(label</span>, <span style="color:#d5b778;">[imsFormFieldLabel]):hover</span> {
+        color: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-color-primary-400</span>);
+    }
+}
+</pre></td></tr></table><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:6px 0 0;">▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+▲▲▲ END OF FILE 6 / 9 · ims-form-field.scss ▲▲▲</div><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:28px 0 6px;">████████████████████████████████████████████████████████████████
+█ FILE 7 / 9 · src/styles/ims-form-layout/ims-form-field-grid.scss
+████████████████████████████████████████████████████████████████</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#d5b778;">ims-form-field-grid</span> {
+    display: <span style="color:#6aab73;">grid</span>;
+    grid-auto-flow: <span style="color:#6aab73;">row</span>;
+    row-gap: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-row-gap</span>, <span style="color:#2aacb8;">0.4rem</span>);
+    column-gap: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-column-gap</span>, <span style="color:#2aacb8;">0</span>);
+    align-items: <span style="color:#6aab73;">start</span>;
+    justify-content: <span style="color:#6aab73;">stretch</span>;
+    min-width: <span style="color:#2aacb8;">0</span>;
+    <span style="color:#7a7e85;">// A nested grid is independent, so the font weights of a grid or row</span>
+    <span style="color:#7a7e85;">// around it stop here. The grid's own inputs set them inline, which wins.</span>
+    <span style="color:#c77dbb;">--ims-form-label-font-weight</span>: <span style="color:#6aab73;">initial</span>;
+    <span style="color:#c77dbb;">--ims-form-value-font-weight</span>: <span style="color:#6aab73;">initial</span>;
+
+    &gt; <span style="color:#d5b778;">hr</span> {
+        grid-column: <span style="color:#2aacb8;">1</span> / <span style="color:#2aacb8;">-1</span>;
+        inline-size: <span style="color:#2aacb8;">100%</span>;
+    }
+}
+</pre></td></tr></table><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:6px 0 0;">▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+▲▲▲ END OF FILE 7 / 9 · ims-form-field-grid.scss ▲▲▲</div><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:28px 0 6px;">████████████████████████████████████████████████████████████████
+█ FILE 8 / 9 · src/styles/ims-form-layout/ims-form-field-group.scss
+████████████████████████████████████████████████████████████████</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#d5b778;">ims-form-field-group</span> {
+    display: <span style="color:#6aab73;">grid</span>;
+    grid-template-columns: <span style="color:#6aab73;">max-content</span> <span style="color:#56a8f5;">minmax</span>(<span style="color:#2aacb8;">0</span>, <span style="color:#2aacb8;">1fr</span>);
+    column-gap: <span style="color:#2aacb8;">0.5rem</span>;
+    row-gap: <span style="color:#2aacb8;">0.65rem</span>;
+    min-width: <span style="color:#2aacb8;">0</span>;
+
+    <span style="color:#7a7e85;">// Stacked pairs share one text track, and a control without text still</span>
+    <span style="color:#7a7e85;">// lines up with the others after it. When no pair has text the track is</span>
+    <span style="color:#7a7e85;">// empty, and the gap after it would only push every control in from the</span>
+    <span style="color:#7a7e85;">// group's start.</span>
+    <span style="color:#d5b778;">&amp;[data-layout=</span><span style="color:#6aab73;">"stacked"</span><span style="color:#d5b778;">]:not(:has(</span>&gt; <span style="color:#d5b778;">label</span> &gt; <span style="color:#d5b778;">span))</span> {
+        column-gap: <span style="color:#2aacb8;">0</span>;
+    }
+
+    <span style="color:#d5b778;">&amp;[data-layout=</span><span style="color:#6aab73;">"inline"</span><span style="color:#d5b778;">]</span> {
+        column-gap: <span style="color:#2aacb8;">1rem</span>;
+
+        &gt; <span style="color:#d5b778;">label</span> {
+            grid-column: <span style="color:#6aab73;">auto</span> / <span style="color:#6aab73;">span</span> <span style="color:#2aacb8;">1</span>;
+            grid-template-columns: <span style="color:#6aab73;">max-content</span> <span style="color:#56a8f5;">minmax</span>(<span style="color:#2aacb8;">0</span>, <span style="color:#2aacb8;">1fr</span>);
+            column-gap: <span style="color:#2aacb8;">0.5rem</span>;
+
+            <span style="color:#7a7e85;">// An inline pair has tracks of its own, so without text it starts</span>
+            <span style="color:#7a7e85;">// with its control.</span>
+            <span style="color:#d5b778;">&amp;:not(:has(</span>&gt; <span style="color:#d5b778;">span))</span> {
+                column-gap: <span style="color:#2aacb8;">0</span>;
+            }
+        }
+    }
+
+    <span style="color:#7a7e85;">// Two pairs to a row, each at its natural width and packed at the start,</span>
+    <span style="color:#7a7e85;">// in a group only as wide as they are. Sizes stay at the specificity of the</span>
+    <span style="color:#7a7e85;">// element name, here and with `fill` below, so a class on the group, or on</span>
+    <span style="color:#7a7e85;">// one of its pairs, sets its own.</span>
+    <span style="color:#d5b778;">&amp;:where([data-layout=</span><span style="color:#6aab73;">"inline"</span><span style="color:#d5b778;">])</span> {
+        grid-template-columns: <span style="color:#56a8f5;">repeat</span>(<span style="color:#2aacb8;">2</span>, <span style="color:#6aab73;">max-content</span>);
+        justify-self: <span style="color:#6aab73;">start</span>;
+
+        &gt; <span style="color:#d5b778;">label</span> {
+            min-inline-size: <span style="color:#2aacb8;">0</span>;
+        }
+    }
+
+    <span style="color:#7a7e85;">// `fill` spreads the pairs across the value, an even share each. A pair</span>
+    <span style="color:#7a7e85;">// whose share is too small keeps its natural width, so pairs that do not</span>
+    <span style="color:#7a7e85;">// fit the value side by side overflow it, as they do packed, instead of</span>
+    <span style="color:#7a7e85;">// running into each other.</span>
+    <span style="color:#d5b778;">&amp;:where([data-layout=</span><span style="color:#6aab73;">"inline"</span><span style="color:#d5b778;">][data-fill])</span> {
+        grid-template-columns: <span style="color:#56a8f5;">repeat</span>(<span style="color:#2aacb8;">2</span>, <span style="color:#56a8f5;">minmax</span>(<span style="color:#6aab73;">max-content</span>, <span style="color:#2aacb8;">1fr</span>));
+        justify-self: <span style="color:#6aab73;">stretch</span>;
+    }
+
+    &gt; <span style="color:#d5b778;">label</span> {
+        display: <span style="color:#6aab73;">grid</span>;
+        grid-template-columns: <span style="color:#6aab73;">subgrid</span>;
+        grid-column: <span style="color:#2aacb8;">1</span> / <span style="color:#2aacb8;">-1</span>;
+        align-items: <span style="color:#6aab73;">center</span>;
+        min-width: <span style="color:#2aacb8;">0</span>;
+        <span style="color:#7a7e85;">// A pair spans its whole row, which is wider than its text and control</span>
+        <span style="color:#7a7e85;">// whenever another pair's are wider or the control has a width of its</span>
+        <span style="color:#7a7e85;">// own. Only those two answer the pointer, so a click on the rest of the</span>
+        <span style="color:#7a7e85;">// row does not reach the control.</span>
+        pointer-events: <span style="color:#6aab73;">none</span>;
+
+        &gt; <span style="color:#d5b778;">*</span> {
+            pointer-events: <span style="color:#6aab73;">auto</span>;
+        }
+
+        &gt; <span style="color:#d5b778;">span</span> {
+            grid-column: <span style="color:#2aacb8;">1</span>;
+        }
+
+        <span style="color:#7a7e85;">// Only as wide as its text, like a field's main label. Low, so a class</span>
+        <span style="color:#7a7e85;">// can stretch it.</span>
+        &gt; <span style="color:#d5b778;">:where(span)</span> {
+            justify-self: <span style="color:#6aab73;">start</span>;
+        }
+
+        &gt; <span style="color:#d5b778;">:not(span)</span> {
+            grid-column: <span style="color:#2aacb8;">2</span>;
+            inline-size: <span style="color:#2aacb8;">100%</span>;
+            min-inline-size: <span style="color:#2aacb8;">0</span>;
+            max-inline-size: <span style="color:#2aacb8;">100%</span>;
+        }
+
+        <span style="color:#7a7e85;">// A checkbox is only as wide as its box. Stretched across the control</span>
+        <span style="color:#7a7e85;">// track, the rest of the track would toggle it too, through the pair's</span>
+        <span style="color:#7a7e85;">// label. At the specificity of the rule above and after it, so a class</span>
+        <span style="color:#7a7e85;">// still sizes it.</span>
+        &gt; <span style="color:#d5b778;">:is(ims-checkbox</span>, <span style="color:#d5b778;">input:where([type=</span><span style="color:#6aab73;">"checkbox"</span><span style="color:#d5b778;">]</span>, <span style="color:#d5b778;">[type=</span><span style="color:#6aab73;">"radio"</span><span style="color:#d5b778;">]))</span> {
+            justify-self: <span style="color:#6aab73;">start</span>;
+            inline-size: <span style="color:#6aab73;">auto</span>;
+        }
+
+        <span style="color:#d5b778;">&amp;:has(</span>&gt; <span style="color:#d5b778;">:is(input</span>, <span style="color:#d5b778;">select</span>, <span style="color:#d5b778;">textarea</span>, <span style="color:#d5b778;">button):not(:disabled):hover)</span> &gt; <span style="color:#d5b778;">span</span>,
+        <span style="color:#d5b778;">&amp;:has(</span>&gt; <span style="color:#d5b778;">:is(input</span>, <span style="color:#d5b778;">select</span>, <span style="color:#d5b778;">textarea</span>, <span style="color:#d5b778;">button):not(:disabled):focus)</span> &gt; <span style="color:#d5b778;">span</span> {
+            color: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-accent</span>);
+        }
+    }
+
+    <span style="color:#7a7e85;">// A child that is not a pair, such as a checkbox that holds its own label,</span>
+    <span style="color:#7a7e85;">// is a control without text. A stacked group puts each one on a line of</span>
+    <span style="color:#7a7e85;">// its own in the control track, lined up with the pairs' controls, unless</span>
+    <span style="color:#7a7e85;">// the group is wide (see below). An inline group gives it a column, as it</span>
+    <span style="color:#7a7e85;">// does a pair.</span>
+    <span style="color:#d5b778;">&amp;[data-layout=</span><span style="color:#6aab73;">"stacked"</span><span style="color:#d5b778;">]</span> &gt; <span style="color:#d5b778;">:not(label)</span> {
+        grid-column: <span style="color:#2aacb8;">2</span> / <span style="color:#2aacb8;">-1</span>;
+    }
+
+    <span style="color:#7a7e85;">// As wide as it is, not the whole track. Low, so a class can stretch it.</span>
+    &gt; <span style="color:#d5b778;">:where(:not(label))</span> {
+        justify-self: <span style="color:#6aab73;">start</span>;
+    }
+
+    <span style="color:#7a7e85;">// A wide stacked group adopts the tracks of its field, which spans the</span>
+    <span style="color:#7a7e85;">// whole field: each pair's text sits in the label track, next to the</span>
+    <span style="color:#7a7e85;">// labels of the fields around it, and its control in the value track,</span>
+    <span style="color:#7a7e85;">// through to the end of the field. The gap is the field's own.</span>
+    <span style="color:#d5b778;">ims-form-field</span> &gt; <span style="color:#d5b778;">&amp;[data-wide][data-layout=</span><span style="color:#6aab73;">"stacked"</span><span style="color:#d5b778;">]</span> {
+        grid-template-columns: <span style="color:#6aab73;">subgrid</span>;
+        column-gap: <span style="color:#6aab73;">normal</span>;
+
+        &gt; <span style="color:#d5b778;">label</span> &gt; <span style="color:#d5b778;">:not(span)</span> {
+            grid-column: <span style="color:#2aacb8;">2</span> / <span style="color:#2aacb8;">-1</span>;
+        }
+
+        <span style="color:#7a7e85;">// A control that holds its own label has no text for the label</span>
+        <span style="color:#7a7e85;">// track, so it takes the whole field, from where the labels start.</span>
+        &gt; <span style="color:#d5b778;">:not(label)</span> {
+            grid-column: <span style="color:#2aacb8;">1</span> / <span style="color:#2aacb8;">-1</span>;
+        }
+    }
+
+    <span style="color:#7a7e85;">// The texts of a wide stacked group sit in the label track, next to the</span>
+    <span style="color:#7a7e85;">// labels of the fields around it, so they take the field's label weight</span>
+    <span style="color:#7a7e85;">// rather than the value's. Low, like the main label's weight, so a class</span>
+    <span style="color:#7a7e85;">// on a text sets its own.</span>
+    <span style="color:#d5b778;">:where(ims-form-field</span> &gt; <span style="color:#d5b778;">&amp;[data-wide][data-layout=</span><span style="color:#6aab73;">"stacked"</span><span style="color:#d5b778;">]</span> &gt; <span style="color:#d5b778;">label)</span> &gt; <span style="color:#d5b778;">span</span> {
+        font-weight: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-label-font-weight</span>);
+    }
+
+    <span style="color:#7a7e85;">// When the field stacks its label, the pairs stack their texts above their</span>
+    <span style="color:#7a7e85;">// controls, as the fields around them do.</span>
+    <span style="color:#d5b778;">:is(ims-form-field[data-ims-stacked]</span>, <span style="color:#d5b778;">ims-form-field-row[data-ims-stacked]</span> &gt; <span style="color:#d5b778;">ims-form-field)</span> &gt; <span style="color:#d5b778;">&amp;[data-wide][data-layout=</span><span style="color:#6aab73;">"stacked"</span><span style="color:#d5b778;">]</span> &gt; <span style="color:#d5b778;">label</span> {
+        row-gap: <span style="color:#56a8f5;">var</span>(<span style="color:#c77dbb;">--ims-form-field-stacked-gap</span>);
+
+        &gt; <span style="color:#d5b778;">*</span> {
+            grid-column: <span style="color:#2aacb8;">1</span> / <span style="color:#2aacb8;">-1</span>;
+        }
+    }
+}
+</pre></td></tr></table><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:6px 0 0;">▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+▲▲▲ END OF FILE 8 / 9 · ims-form-field-group.scss ▲▲▲</div>
+<p style="margin:28px 0 0;font-weight:bold;">END OF EMAIL 3 OF 4</p>
+</div>
+</body></html>

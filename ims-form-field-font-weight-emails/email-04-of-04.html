@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>IMS form layout: label and value font weights (4/4)</title></head>
+<body style="margin:0;padding:16px;background-color:#ffffff;">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1f2328;">
+<p style="margin:0 0 10px;font-weight:bold;">SUBJECT: IMS form layout: label and value font weights (4/4)</p>
+<p style="margin:0 0 10px;">Email 4 of 4. Files 9 to 9 of 9.</p>
+<p style="margin:0 0 10px;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;">9. src/app/components/ims-form-layout/README.md</p>
+<div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:28px 0 6px;">████████████████████████████████████████████████████████████████
+█ FILE 9 / 9 · src/app/components/ims-form-layout/README.md
+████████████████████████████████████████████████████████████████</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#cf8e6d;font-weight:bold;"># IMS Form Layout Implementation Guide</span>
+
+This document describes the current <span style="color:#6aab73;">`ims-form-layout`</span> components for future
+maintenance and AI-assisted changes. Treat the documented templates, inputs,
+projection rules, and accessibility behavior as part of the public contract
+unless a requested change explicitly replaces them.
+
+Internal layout code may change, but existing consumer templates should not need
+to be rewritten.
+
+<span style="color:#cf8e6d;font-weight:bold;">## File Map</span>
+
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`ims-form-field.ts`</span>: label/value projection, label association, hint
+  descriptions, logical-column placement, and label stacking for a field on its
+  own.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`ims-form-field-grid.ts`</span>: fixed and responsive column counts, intrinsic-width
+  fitting, automatic field placement, and label stacking as a last resort.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`ims-form-field-row.ts`</span>: stable row inside a grid, or a row of fields side by
+  side on its own, with label stacking.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`ims-form-field-fit.ts`</span>: internal inline-size observation, overflow check,
+  layout-parent lookup, and the stacked-label and subgrid attributes shared by
+  the field, row, and grid.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`ims-form-field-group.ts`</span>: stacked or inline compound-control layout, in the
+  value column or across the whole field.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`ims-form-field-font-weight.ts`</span>: the <span style="color:#6aab73;">`ImsFormFieldFontWeight`</span> type taken by the
+  label and value font-weight inputs, and its mapping to the font-weight tokens.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`ims-form-field.directives.ts`</span>: the behavior-free <span style="color:#6aab73;">`imsFormFieldLabel`</span>,
+  <span style="color:#6aab73;">`imsFormFieldHint`</span>, and <span style="color:#6aab73;">`imsFormFieldInline`</span> markers.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`ims-form-field.spec.ts`</span>: focused field projection, label-association, and
+  font-weight tests. The font-weight tests load the real form-layout styles and
+  resolve the cascade themselves, since jsdom substitutes no <span style="color:#6aab73;">`var()`</span>.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`index.ts`</span>: public exports.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`src/styles/ims-form-layout/ims-form-field.scss`</span>: field layout, stacked labels,
+  hints and inline values, label and value font weights, label interaction
+  color, and checkbox-placement styles.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`src/styles/ims-form-layout/ims-form-field-grid.scss`</span>: grid host styles.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`src/styles/ims-form-layout/ims-form-field-row.scss`</span>: standalone row and
+  in-grid subgrid row styles.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`src/styles/ims-form-layout/ims-form-field-group.scss`</span>: compound-control styles.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`src/app/pages/form-layout-demo`</span>: working examples.
+
+All components are standalone and use <span style="color:#6aab73;">`ChangeDetectionStrategy.OnPush`</span>.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Setup</span>
+
+Import the components used by the consumer:
+
+<span style="color:#7a7e85;">```ts
+</span><span style="color:#cf8e6d;">import</span> {
+    ImsFormField,
+    ImsFormFieldGrid,
+    ImsFormFieldGroup,
+    ImsFormFieldHint,
+    ImsFormFieldInline,
+    ImsFormFieldLabel,
+    ImsFormFieldRow
+} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./components/ims-form-layout'</span>;
+<span style="color:#cf8e6d;">import</span> <span style="color:#cf8e6d;">type</span> {ImsFormFieldFontWeight} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./components/ims-form-layout'</span>;
+<span style="color:#7a7e85;">```
+</span>
+The global stylesheet must load all form-layout style modules:
+
+<span style="color:#7a7e85;">```scss
+</span><span style="color:#cf8e6d;">@use</span> <span style="color:#6aab73;">'./styles/ims-form-layout/ims-form-field'</span>;
+<span style="color:#cf8e6d;">@use</span> <span style="color:#6aab73;">'./styles/ims-form-layout/ims-form-field-grid'</span>;
+<span style="color:#cf8e6d;">@use</span> <span style="color:#6aab73;">'./styles/ims-form-layout/ims-form-field-group'</span>;
+<span style="color:#cf8e6d;">@use</span> <span style="color:#6aab73;">'./styles/ims-form-layout/ims-form-field-row'</span>;
+<span style="color:#7a7e85;">```
+</span>
+The styles are intentionally global because the components and their projected
+children participate in shared CSS Grid and <span style="color:#6aab73;">`subgrid`</span> tracks.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Basic Usage</span>
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+    <span style="color:#d5b778;">&lt;label&gt;</span>Customer name<span style="color:#d5b778;">&lt;/label&gt;</span>
+    <span style="color:#d5b778;">&lt;input&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+The direct label is placed in the label track. Other direct content is placed in
+the value track. When the field is too narrow to hold both side by side, the
+label moves above the value. See Stacked Labels.
+
+The field deliberately sets no <span style="color:#6aab73;">`inline-size: 100%`</span>. In block flow, and as a
+stretched grid or column flex item, it still fills the available width. As an
+item in a flex row it is only as wide as its label and value, so fields placed
+side by side in a flex row do not each take the full width. Set a width on the
+field or its container when it should grow. Inside an <span style="color:#6aab73;">`ims-grid`</span> cell the grid
+adapter sets <span style="color:#6aab73;">`inline-size: 100%`</span> itself.
+
+For a read-only value, mark a non-label element explicitly:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+    <span style="color:#d5b778;">&lt;span</span> <span style="color:#bababa;">imsFormFieldLabel</span><span style="color:#d5b778;">&gt;</span>Status<span style="color:#d5b778;">&lt;/span&gt;</span>
+    <span style="color:#d5b778;">&lt;span&gt;</span>Active<span style="color:#d5b778;">&lt;/span&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+<span style="color:#6aab73;">`imsFormFieldLabel`</span> only marks layout content. It does not add native label
+semantics.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Public API</span>
+
+<span style="color:#cf8e6d;font-weight:bold;">### `ims-form-field`</span>
+
+| Input | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| <span style="color:#6aab73;">`column`</span> | <span style="color:#6aab73;">`number \| string \| null`</span> | <span style="color:#6aab73;">`null`</span> | One-based logical column inside a grid or row. Invalid and non-positive values use automatic placement. |
+| <span style="color:#6aab73;">`span`</span> | <span style="color:#6aab73;">`number \| 'row'`</span> | <span style="color:#6aab73;">`1`</span> | Number of logical grid columns occupied by the field, or every column remaining after its start. |
+| <span style="color:#6aab73;">`labelSpan`</span> | <span style="color:#6aab73;">`number \| string \| null`</span> | <span style="color:#6aab73;">`null`</span> | Optional logical-column allocation for the main label in a multi-column field. |
+| <span style="color:#6aab73;">`valueSpan`</span> | <span style="color:#6aab73;">`number \| string \| null`</span> | <span style="color:#6aab73;">`null`</span> | Optional logical-column allocation for the main value in a multi-column field. |
+| <span style="color:#6aab73;">`labelFontWeight`</span> | <span style="color:#6aab73;">`ImsFormFieldFontWeight \| null`</span> | <span style="color:#6aab73;">`null`</span> | Font weight of the main label. Over the row's and the grid's. See Font Weights. |
+| <span style="color:#6aab73;">`valueFontWeight`</span> | <span style="color:#6aab73;">`ImsFormFieldFontWeight \| null`</span> | <span style="color:#6aab73;">`null`</span> | Font weight of the main value. Over the row's and the grid's. See Font Weights. |
+
+<span style="color:#cf8e6d;font-weight:bold;">### `ims-form-field-grid`</span>
+
+| Input | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| <span style="color:#6aab73;">`columns`</span> | <span style="color:#6aab73;">`number \| string \| null`</span> | <span style="color:#6aab73;">`null`</span> | Positive integer for fixed mode. Omit it for responsive mode. |
+| <span style="color:#6aab73;">`columnDistribution`</span> | <span style="color:#6aab73;">`'even' \| 'max-content'`</span> | <span style="color:#6aab73;">`'even'`</span> | Shares spare width evenly between value tracks, never below their natural width, or keeps intrinsic widths and puts the spare width between fields. |
+| <span style="color:#6aab73;">`minColumnWidth`</span> | <span style="color:#6aab73;">`number \| string`</span> | <span style="color:#6aab73;">`320`</span> | Column-width estimate used to resolve open-ended <span style="color:#6aab73;">`row`</span> capacity. |
+| <span style="color:#6aab73;">`columnGap`</span> | <span style="color:#6aab73;">`string`</span> | <span style="color:#6aab73;">`'1rem'`</span> | Minimum space between complete field pairs. Remaining width is also distributed through these spacer tracks. |
+| <span style="color:#6aab73;">`rowGap`</span> | <span style="color:#6aab73;">`string`</span> | <span style="color:#6aab73;">`'0.4rem'`</span> | Vertical space between generated rows and explicit row wrappers. |
+| <span style="color:#6aab73;">`labelFontWeight`</span> | <span style="color:#6aab73;">`ImsFormFieldFontWeight \| null`</span> | <span style="color:#6aab73;">`null`</span> | Font weight of the main label of every field inside the grid. See Font Weights. |
+| <span style="color:#6aab73;">`valueFontWeight`</span> | <span style="color:#6aab73;">`ImsFormFieldFontWeight \| null`</span> | <span style="color:#6aab73;">`null`</span> | Font weight of the value of every field inside the grid. See Font Weights. |
+
+<span style="color:#cf8e6d;font-weight:bold;">### `ims-form-field-group`</span>
+
+| Input | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| <span style="color:#6aab73;">`layout`</span> | <span style="color:#6aab73;">`'stacked' \| 'inline'`</span> | <span style="color:#6aab73;">`'inline'`</span> | Arranges the group's direct label/control pairs vertically or side by side. |
+| <span style="color:#6aab73;">`fill`</span> | <span style="color:#6aab73;">`boolean`</span> | <span style="color:#6aab73;">`false`</span> | Spreads the pairs of an inline group across the value, an even share each. No effect on a stacked group. |
+| <span style="color:#6aab73;">`wide`</span> | <span style="color:#6aab73;">`boolean`</span> | <span style="color:#6aab73;">`false`</span> | Places the group across the whole field, its label column as well as its value column. See Wide Groups. |
+
+<span style="color:#cf8e6d;font-weight:bold;">### `ims-form-field-row`</span>
+
+| Input | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| <span style="color:#6aab73;">`visible`</span> | <span style="color:#6aab73;">`boolean`</span> | <span style="color:#6aab73;">`true`</span> | Hides the row while keeping the space it takes. |
+| <span style="color:#6aab73;">`fill`</span> | <span style="color:#6aab73;">`boolean`</span> | <span style="color:#6aab73;">`false`</span> | Stretches the fields of a standalone row across its full width. No effect inside a grid. |
+| <span style="color:#6aab73;">`labelFontWeight`</span> | <span style="color:#6aab73;">`ImsFormFieldFontWeight \| null`</span> | <span style="color:#6aab73;">`null`</span> | Font weight of the main label of every field in the row. Over the grid's. See Font Weights. |
+| <span style="color:#6aab73;">`valueFontWeight`</span> | <span style="color:#6aab73;">`ImsFormFieldFontWeight \| null`</span> | <span style="color:#6aab73;">`null`</span> | Font weight of the value of every field in the row. Over the grid's. See Font Weights. |
+
+<span style="color:#6aab73;">`imsFormFieldLabel`</span>, <span style="color:#6aab73;">`imsFormFieldHint`</span>, and <span style="color:#6aab73;">`imsFormFieldInline`</span> have no
+inputs.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Label Projection And Association</span>
+
+The field template has two projection slots:
+
+<span style="color:#cf8e6d;">1. </span>Direct native <span style="color:#6aab73;">`label`</span> elements and direct <span style="color:#6aab73;">`[imsFormFieldLabel]`</span> elements.
+<span style="color:#cf8e6d;">2. </span>All remaining content.
+
+Use one main label-like element and one main value element per field.
+
+A field may also have no label. Its label track is then empty, so the field
+drops the gap after it and the value starts at the field's start. A direct
+<span style="color:#6aab73;">`ims-checkbox`</span> leaves the label track empty too, since its label sits beside it
+in the value track, and so does a wide group, which moves the main label onto a
+line of its own, unless it is stacked and its pairs' texts fill the track. See
+Wide Groups. Inside an <span style="color:#6aab73;">`ims-form-field-grid`</span> the gap stays: there the label
+track is shared with the other fields in the column, and the gap lines the value
+up with theirs.
+
+When more than one direct label-like element exists, an element marked with
+<span style="color:#6aab73;">`imsFormFieldLabel`</span> is selected as the main label before an unmarked native
+label.
+
+A native main label is automatically associated with a labelable control:
+
+<span style="color:#cf8e6d;">- </span>An explicit consumer-provided <span style="color:#6aab73;">`for`</span> is preserved.
+<span style="color:#cf8e6d;">- </span>Without <span style="color:#6aab73;">`for`</span>, the first owned labelable descendant receives a generated ID.
+<span style="color:#cf8e6d;">- </span>Supported targets are <span style="color:#6aab73;">`button`</span>, non-hidden <span style="color:#6aab73;">`input`</span>, <span style="color:#6aab73;">`select`</span>, and <span style="color:#6aab73;">`textarea`</span>.
+<span style="color:#cf8e6d;">- </span>Controls inside a nested <span style="color:#6aab73;">`ims-form-field`</span> are ignored.
+
+The field watches projected child additions and removals. It does not observe
+attribute-only changes. Changing <span style="color:#6aab73;">`for`</span>, <span style="color:#6aab73;">`id`</span>, or <span style="color:#6aab73;">`type`</span> dynamically after
+rendering may therefore require recreating the affected projected node.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Grid Layout</span>
+
+Each logical form column consists of a label track, a value track, and, except
+after the final column, a track that separates it from the next column. Fields
+use CSS <span style="color:#6aab73;">`subgrid`</span> to consume the label/value pair. This produces two important
+behaviors:
+
+<span style="color:#cf8e6d;">- </span>Labels in the same logical column use the width of that column's longest
+  label.
+<span style="color:#cf8e6d;">- </span>Values in the same logical column share one value track, never narrower than
+  that column's widest value content or control.
+
+<span style="color:#6aab73;">`columnDistribution`</span> decides where the width left over goes:
+
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`even`</span>, the default: value tracks share it equally, and columns are
+  <span style="color:#6aab73;">`--ims-form-column-gap`</span> apart. A column whose widest value needs more than an
+  equal share keeps its natural width while the others share the rest, so no
+  control is squeezed, and a control with a width of its own never runs into
+  the next column.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`max-content`</span>: value tracks keep their natural width, and flexible spacer
+  tracks distribute the rest between complete field pairs. The spacers do not
+  increase the internal gap between a field's label and value.
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field-grid</span> <span style="color:#bababa;">columns</span>=<span style="color:#6aab73;">"3"</span> <span style="color:#bababa;">columnDistribution</span>=<span style="color:#6aab73;">"max-content"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+        <span style="color:#d5b778;">&lt;label&gt;</span>Code<span style="color:#d5b778;">&lt;/label&gt;</span>
+        <span style="color:#d5b778;">&lt;input</span> <span style="color:#bababa;">style</span>=<span style="color:#6aab73;">"inline-size: 8rem"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+
+    <span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+        <span style="color:#d5b778;">&lt;label&gt;</span>Preferred service area<span style="color:#d5b778;">&lt;/label&gt;</span>
+        <span style="color:#d5b778;">&lt;input</span> <span style="color:#bababa;">style</span>=<span style="color:#6aab73;">"inline-size: 13rem"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+
+    <span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+        <span style="color:#d5b778;">&lt;label&gt;</span>Emergency contact name<span style="color:#d5b778;">&lt;/label&gt;</span>
+        <span style="color:#d5b778;">&lt;input</span> <span style="color:#bababa;">style</span>=<span style="color:#6aab73;">"inline-size: 18rem"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field-grid&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+The first field stays at the logical start, the last field stays at the logical
+end, and free space is distributed between field pairs.
+
+<span style="color:#cf8e6d;font-weight:bold;">### Spanning Fields</span>
+
+Numeric <span style="color:#6aab73;">`span`</span> values count complete logical form columns. Automatic placement
+accounts for the requested span and wraps the field when it no longer fits on
+the current row.
+
+<span style="color:#6aab73;">`span="row"`</span> consumes every logical column remaining after the field's
+resolved start. The label stays in its normal label track and the value extends
+through the rest of the field.
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field-grid</span> <span style="color:#bababa;">columns</span>=<span style="color:#6aab73;">"3"</span> <span style="color:#bababa;">columnDistribution</span>=<span style="color:#6aab73;">"even"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-form-field</span>
+        <span style="color:#bababa;">span</span>=<span style="color:#6aab73;">"row"</span>
+    <span style="color:#d5b778;">&gt;</span>
+        <span style="color:#d5b778;">&lt;label&gt;</span>Full address<span style="color:#d5b778;">&lt;/label&gt;</span>
+        <span style="color:#d5b778;">&lt;input</span> <span style="color:#bababa;">style</span>=<span style="color:#6aab73;">"inline-size: 100%"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field-grid&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+Providing <span style="color:#6aab73;">`labelSpan`</span> or <span style="color:#6aab73;">`valueSpan`</span> takes precedence over the default
+label/value placement supplied by <span style="color:#6aab73;">`row`</span> and partitions the field into
+explicit logical regions. If only one part span is provided, the other receives
+the remaining columns. Values that exceed the available field span are
+clamped.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Responsive Mode</span>
+
+Omit <span style="color:#6aab73;">`columns`</span> to enable responsive mode:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field-grid</span> <span style="color:#bababa;">minColumnWidth</span>=<span style="color:#6aab73;">"320"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+        <span style="color:#d5b778;">&lt;label&gt;</span>First name<span style="color:#d5b778;">&lt;/label&gt;</span>
+        <span style="color:#d5b778;">&lt;input&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+
+    <span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+        <span style="color:#d5b778;">&lt;label&gt;</span>Customer number<span style="color:#d5b778;">&lt;/label&gt;</span>
+        <span style="color:#d5b778;">&lt;input</span> <span style="color:#bababa;">style</span>=<span style="color:#6aab73;">"inline-size: 20rem"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field-grid&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+Responsive fitting works in three stages:
+
+<span style="color:#cf8e6d;">1. </span>The occupancy of the grid's fields determines the maximum candidate column
+   count.
+   The grid tries every useful content column instead of treating
+   <span style="color:#6aab73;">`minColumnWidth`</span> as a hard width cap.
+<span style="color:#cf8e6d;">2. </span>The count is reduced until every label and value fits at its natural width,
+   the last column included. The last column can still grow into spare room,
+   but no control is squeezed to make room for another column. This holds for
+   <span style="color:#6aab73;">`even`</span> distribution too, which shares out only the room left over.
+<span style="color:#cf8e6d;">3. </span>If one column still cannot hold every label beside its value at natural
+   width, the labels stack. See Stacked Labels.
+
+Explicit <span style="color:#6aab73;">`column`</span> positions are included in the occupancy limit.
+For open-ended <span style="color:#6aab73;">`span="row"`</span>, the available width and <span style="color:#6aab73;">`minColumnWidth`</span>
+estimate how many logical columns it can consume.
+
+Candidate templates are measured synchronously within one animation frame.
+Only the final fitting count is committed, so intermediate candidates are not
+painted during resize.
+
+The implementation uses <span style="color:#6aab73;">`ResizeObserver`</span> because CSS auto-repeat cannot derive
+the repeat count from varying <span style="color:#6aab73;">`max-content`</span> field widths while preserving the
+current flat consumer markup and shared label tracks.
+
+Resize callbacks are debounced by <span style="color:#6aab73;">`RESIZE_DEBOUNCE_MS`</span>.
+<span style="color:#6aab73;">`RESIZE_INLINE_SIZE_TOLERANCE`</span> filters insignificant or self-induced size
+changes. Both live in <span style="color:#6aab73;">`ims-form-field-fit.ts`</span>, which standalone fields and rows
+share. Only meaningful inline-size changes should restart responsive fitting;
+height changes caused by wrapping must not do so.
+
+<span style="color:#cf8e6d;font-weight:bold;">### Responsive Caveats</span>
+
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`minColumnWidth`</span> estimates open-ended <span style="color:#6aab73;">`row`</span> capacity. Ordinary field
+  columns are fitted from their actual intrinsic widths.
+<span style="color:#cf8e6d;">- </span>Responsive changes are intentionally delayed by the resize debounce.
+<span style="color:#cf8e6d;">- </span>Fixed <span style="color:#6aab73;">`columns`</span> mode does not reduce the requested count when content is too
+  wide. It stacks labels above values instead. Content still too wide after
+  that overflows, so the consumer should choose a count that fits.
+<span style="color:#cf8e6d;">- </span>Intrinsic width changes caused only by changing text or a control's internal
+  content may not restart fitting unless the grid width, its list of fields,
+  or loaded fonts also trigger a layout update.
+<span style="color:#cf8e6d;">- </span>Before the first post-render measurement completes, responsive mode may
+  briefly use its initial one-column state.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Rows</span>
+
+<span style="color:#cf8e6d;font-weight:bold;">### Stable Rows In A Grid</span>
+
+Inside an <span style="color:#6aab73;">`ims-form-field-grid`</span>, use <span style="color:#6aab73;">`ims-form-field-row`</span> when a set of fields
+must remain on one visual row or when missing fields must leave stable
+logical-column positions:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field-grid</span> <span style="color:#bababa;">columns</span>=<span style="color:#6aab73;">"3"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-form-field-row&gt;</span>
+        <span style="color:#d5b778;">&lt;ims-form-field</span> <span style="color:#bababa;">column</span>=<span style="color:#6aab73;">"1"</span><span style="color:#d5b778;">&gt;</span>
+            <span style="color:#d5b778;">&lt;label&gt;</span>Identity number<span style="color:#d5b778;">&lt;/label&gt;</span>
+            <span style="color:#d5b778;">&lt;input&gt;</span>
+        <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+
+        <span style="color:#d5b778;">&lt;ims-form-field</span> <span style="color:#bababa;">column</span>=<span style="color:#6aab73;">"3"</span><span style="color:#d5b778;">&gt;</span>
+            <span style="color:#d5b778;">&lt;span</span> <span style="color:#bababa;">imsFormFieldLabel</span><span style="color:#d5b778;">&gt;</span>Status<span style="color:#d5b778;">&lt;/span&gt;</span>
+            <span style="color:#d5b778;">&lt;span&gt;</span>Active<span style="color:#d5b778;">&lt;/span&gt;</span>
+        <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field-row&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field-grid&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+The row spans the complete parent grid and adopts its tracks through <span style="color:#6aab73;">`subgrid`</span>.
+The <span style="color:#6aab73;">`column`</span> input remains one-based even though the implementation uses
+additional internal spacer tracks.
+
+Fields should be direct children of the row, and rows direct children of the
+grid, or reach them only through elements with <span style="color:#6aab73;">`display: contents`</span>. See Rows And
+Fields Inside Components.
+
+<span style="color:#cf8e6d;font-weight:bold;">### Rows And Fields Inside Components</span>
+
+A grid lays out the rows and fields the rendered layout gives it, not only the
+ones in its own template. A component can therefore hold a row, or fields
+directly, and still take part in the grid, as long as its host has
+<span style="color:#6aab73;">`display: contents`</span>:
+
+<span style="color:#7a7e85;">```ts
+</span><span style="color:#b3ae60;">@Component</span>({
+    <span style="color:#c77dbb;">selector</span>: <span style="color:#6aab73;">'app-contact-row'</span>,
+    <span style="color:#c77dbb;">imports</span>: [ImsFormField, ImsFormFieldRow],
+    <span style="color:#c77dbb;">template</span>: <span style="color:#6aab73;">`
+        &lt;ims-form-field-row&gt;
+            &lt;ims-form-field column="1"&gt;...&lt;/ims-form-field&gt;
+            &lt;ims-form-field column="2"&gt;...&lt;/ims-form-field&gt;
+        &lt;/ims-form-field-row&gt;
+    `</span>,
+    <span style="color:#c77dbb;">styles</span>: <span style="color:#6aab73;">`:host { display: contents; }`</span>
+})
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">class</span> ContactRow {
+}
+<span style="color:#7a7e85;">```
+</span>
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field-grid</span> <span style="color:#bababa;">columns</span>=<span style="color:#6aab73;">"2"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-form-field-row&gt;</span>...<span style="color:#d5b778;">&lt;/ims-form-field-row&gt;</span>
+    <span style="color:#d5b778;">&lt;app-contact-row/&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field-grid&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+<span style="color:#cf8e6d;">- </span>The component's row adopts the grid's tracks like any other row, so its labels
+  and values line up with the other rows', and its labels stack with the rest.
+<span style="color:#cf8e6d;">- </span>Fields held directly by such a component join the grid's automatic flow, as
+  direct children of the grid would. Any element with <span style="color:#6aab73;">`display: contents`</span> is
+  passed over the same way.
+<span style="color:#cf8e6d;">- </span>A host that generates a box of its own, as a component host does by default,
+  is a single item of the grid instead, and a row inside it lays out on its own,
+  as a standalone row.
+<span style="color:#cf8e6d;">- </span>Each field joins its grid when it first renders. Moving a rendered field or
+  row to another parent afterwards is not tracked.
+<span style="color:#cf8e6d;">- </span>Inside a standalone row, fields must still be direct children.
+<span style="color:#cf8e6d;">- </span>A row or field a grid lays out marks itself with the internal
+  <span style="color:#6aab73;">`data-ims-subgrid`</span> attribute. Consumers should not set or style it.
+
+<span style="color:#cf8e6d;font-weight:bold;">### Standalone Rows</span>
+
+Outside a grid, a row puts its fields side by side on one line, one automatic
+column per field:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field-row&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+        <span style="color:#d5b778;">&lt;label&gt;</span>City<span style="color:#d5b778;">&lt;/label&gt;</span>
+        <span style="color:#d5b778;">&lt;input&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+
+    <span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+        <span style="color:#d5b778;">&lt;label&gt;</span>Postal code<span style="color:#d5b778;">&lt;/label&gt;</span>
+        <span style="color:#d5b778;">&lt;input&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field-row&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+<span style="color:#cf8e6d;">- </span>Each field is as wide as its label and value. The fields are packed at the
+  inline start and separated by <span style="color:#6aab73;">`--ims-form-column-gap`</span>, <span style="color:#6aab73;">`1rem`</span> by default.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`fill`</span> stretches the fields across the row instead. Their value tracks, and
+  any control without a width of its own, grow with them.
+<span style="color:#cf8e6d;">- </span>In a flex container, the row takes the space its siblings leave, as it does
+  in a block, so <span style="color:#6aab73;">`fill`</span> has that room to spread into. In a column flex
+  container with height to spare, it takes a share of that height too. A class
+  with <span style="color:#6aab73;">`flex: none`</span> keeps it at the size of its content.
+<span style="color:#cf8e6d;">- </span>When the fields cannot sit side by side at their natural widths, all of their
+  labels stack. See Stacked Labels. Stacked fields that still do not fit move
+  onto further lines, <span style="color:#6aab73;">`--ims-form-row-gap`</span> apart, rather than being squeezed.
+  Only a field wider than the whole row by itself shrinks, to the row's width.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`column`</span>, <span style="color:#6aab73;">`span`</span>, <span style="color:#6aab73;">`labelSpan`</span>, and <span style="color:#6aab73;">`valueSpan`</span> have no effect.
+<span style="color:#cf8e6d;">- </span>Separate standalone rows do not share column widths. Put the rows in an
+  <span style="color:#6aab73;">`ims-form-field-grid`</span> when their fields must line up.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Stacked Labels</span>
+
+When a label and its value cannot sit side by side at their natural widths, the
+label moves above the value. Both then start at the field's inline start: the
+label on the first row, and the value below it, <span style="color:#6aab73;">`--ims-form-field-stacked-gap`</span>
+away.
+
+Natural width is what the content asks for when nothing squeezes it: a width set
+on the control, such as <span style="color:#6aab73;">`inline-size`</span> or a <span style="color:#6aab73;">`.field-*`</span> class, the width a
+component gives itself, such as the datepicker's, or the browser's default width
+for an input or textarea. A read-only text value's natural width is its text on
+one line.
+
+| Context | Measured by | Stacks when |
+| --- | --- | --- |
+| Field on its own | the field | its label, gap, and value overflow the field |
+| Standalone row | the row, for all of its fields | its fields and gaps overflow the row; then fields that still do not fit wrap |
+| Grid, including its rows | the grid, for all of its fields | responsive: one column still overflows; fixed: the fixed count overflows |
+| Inside an <span style="color:#6aab73;">`ims-grid`</span> cell | nobody | never. The table sizes its own columns |
+
+A grid or row stacks all of its fields at once, so labels and controls stay
+aligned with each other. A grid only stacks as a last resort: a responsive grid
+first drops columns, and stacks only when one column still does not fit.
+
+<span style="color:#cf8e6d;">- </span>Measurement uses the same resize observation as responsive grids. It runs
+  after render, when fonts finish loading, and once a meaningful inline-size
+  change settles (<span style="color:#6aab73;">`RESIZE_DEBOUNCE_MS`</span>). A standalone row also measures again
+  when fields are added or removed.
+<span style="color:#cf8e6d;">- </span>Height changes never restart measurement, so stacking cannot set it off again.
+<span style="color:#cf8e6d;">- </span>As in responsive grids, a change in natural width alone, such as a select
+  showing a longer value, does not restart measurement.
+<span style="color:#cf8e6d;">- </span>A direct <span style="color:#6aab73;">`ims-checkbox`</span> keeps its label beside it. In a stacked field the
+  checkbox moves to the field's start, level with the other labels.
+<span style="color:#cf8e6d;">- </span>Stacking is marked by the internal <span style="color:#6aab73;">`data-ims-stacked`</span> attribute on the host
+  that decided it. A grid also puts it on each field it lays out, since a field
+  can reach the grid through an element with <span style="color:#6aab73;">`display: contents`</span>. Consumers
+  should not set or style it.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Compound Values</span>
+
+Use <span style="color:#6aab73;">`ims-form-field-group`</span> for a value made of multiple related controls:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+    <span style="color:#d5b778;">&lt;label</span> <span style="color:#bababa;">id</span>=<span style="color:#6aab73;">"validity-label"</span> <span style="color:#bababa;">imsFormFieldLabel</span><span style="color:#d5b778;">&gt;</span>Validity<span style="color:#d5b778;">&lt;/label&gt;</span>
+
+    <span style="color:#d5b778;">&lt;ims-form-field-group</span>
+        <span style="color:#bababa;">role</span>=<span style="color:#6aab73;">"group"</span>
+        <span style="color:#bababa;">aria-labelledby</span>=<span style="color:#6aab73;">"validity-label"</span>
+    <span style="color:#d5b778;">&gt;</span>
+        <span style="color:#d5b778;">&lt;label&gt;</span>
+            <span style="color:#d5b778;">&lt;span&gt;</span>From<span style="color:#d5b778;">&lt;/span&gt;</span>
+            <span style="color:#d5b778;">&lt;input</span> <span style="color:#bababa;">type</span>=<span style="color:#6aab73;">"date"</span><span style="color:#d5b778;">&gt;</span>
+        <span style="color:#d5b778;">&lt;/label&gt;</span>
+
+        <span style="color:#d5b778;">&lt;label&gt;</span>
+            <span style="color:#d5b778;">&lt;span&gt;</span>To<span style="color:#d5b778;">&lt;/span&gt;</span>
+            <span style="color:#d5b778;">&lt;input</span> <span style="color:#bababa;">type</span>=<span style="color:#6aab73;">"date"</span><span style="color:#d5b778;">&gt;</span>
+        <span style="color:#d5b778;">&lt;/label&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field-group&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+In <span style="color:#6aab73;">`inline`</span> mode, the default, the pairs sit side by side, two to a row, each at
+its natural width and packed at the start, and the group is only as wide as they
+are. In <span style="color:#6aab73;">`stacked`</span> mode, each direct label spans the group and uses shared local
+label and control tracks. A class on the group can set other columns and a
+width. See Overriding Sizes.
+
+<span style="color:#6aab73;">`fill`</span> spreads the pairs of an inline group across the value, an even share
+each:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field-group</span> <span style="color:#bababa;">fill</span> <span style="color:#bababa;">role</span>=<span style="color:#6aab73;">"group"</span> <span style="color:#bababa;">aria-labelledby</span>=<span style="color:#6aab73;">"validity-label"</span><span style="color:#d5b778;">&gt;</span>
+    ...
+<span style="color:#d5b778;">&lt;/ims-form-field-group&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+A pair whose share is too small keeps its natural width, and the other pair
+takes the rest. A control with a width of its own, such as a datepicker or a
+control with a <span style="color:#6aab73;">`field-*`</span> class, keeps it, so it can end before its share does.
+To stretch the control too, give it <span style="color:#6aab73;">`field-stretch`</span>. It then has no width of its
+own, and its natural width comes from its content: for a datepicker, the
+default width of its input, about 20 characters. Grids and fields measure
+natural widths to decide how many columns fit and when labels move above their
+values, so a stretched control can make both happen sooner.
+
+A pair may hold only its control, with no text. An inline pair then drops the
+gap after its empty text track and starts with the control. Stacked pairs share
+one text track, so a control without text stays lined up with the others after
+it, and the gap goes only when no pair in the group has text.
+
+An inline group neither shrinks nor wraps its pairs, with or without <span style="color:#6aab73;">`fill`</span>. In
+a value narrower than the pairs side by side, such as a stacked field on a
+phone, the group overflows it instead of squeezing their controls.
+
+The group does not create accessible group semantics. Consumers should provide
+<span style="color:#6aab73;">`role="group"`</span> and <span style="color:#6aab73;">`aria-labelledby`</span> or an equivalent accessible name.
+
+The group only arranges its projected pairs. Native controls and custom
+components retain their own presentation styles.
+
+A pair spans its whole row, which is wider than its text and control whenever
+another pair's are wider or the control has a width of its own. Only the text
+and the control answer the pointer, and the text is only as wide as itself, so
+a click on the rest of the row does not reach the control.
+
+A checkbox with its own label goes in the group directly, with no pair:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field-group</span> <span style="color:#bababa;">layout</span>=<span style="color:#6aab73;">"stacked"</span> <span style="color:#bababa;">role</span>=<span style="color:#6aab73;">"group"</span> <span style="color:#bababa;">aria-labelledby</span>=<span style="color:#6aab73;">"channels-label"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-checkbox</span> <span style="color:#bababa;">formControlName</span>=<span style="color:#6aab73;">"sms"</span><span style="color:#d5b778;">&gt;</span>SMS<span style="color:#d5b778;">&lt;/ims-checkbox&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-checkbox</span> <span style="color:#bababa;">formControlName</span>=<span style="color:#6aab73;">"email"</span><span style="color:#d5b778;">&gt;</span>Email<span style="color:#d5b778;">&lt;/ims-checkbox&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field-group&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+<span style="color:#cf8e6d;">- </span>A child of the group that is not a pair is a control without text. A stacked
+  group puts each one on a line of its own in the control track, lined up with
+  the pairs' controls, or across the whole field in a wide group. An inline
+  group gives it a column, as it does a pair.
+<span style="color:#cf8e6d;">- </span>It keeps its own width rather than stretching across its track.
+
+A checkbox can also sit in a pair, after the pair's text. It is then only as
+wide as its box, like a native checkbox or radio in a pair, so the rest of the
+control track does not toggle it through the pair's label. <span style="color:#6aab73;">`ims-checkbox`</span>
+renders a <span style="color:#6aab73;">`label`</span> of its own, though, and the pair's <span style="color:#6aab73;">`label`</span> wraps it. HTML
+does not allow a label inside a label. Browsers handle it, and the text and the
+box each toggle the checkbox once, but prefer the checkbox's own label.
+
+<span style="color:#cf8e6d;font-weight:bold;">### Wide Groups</span>
+
+<span style="color:#6aab73;">`wide`</span> places the group across the whole field, its label column as well as its
+value column:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field-grid</span> <span style="color:#bababa;">columns</span>=<span style="color:#6aab73;">"2"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+        <span style="color:#d5b778;">&lt;label&gt;</span>Customer<span style="color:#d5b778;">&lt;/label&gt;</span>
+        <span style="color:#d5b778;">&lt;input&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+
+    <span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+        <span style="color:#d5b778;">&lt;ims-form-field-group</span> <span style="color:#bababa;">wide</span> <span style="color:#bababa;">layout</span>=<span style="color:#6aab73;">"stacked"</span> <span style="color:#bababa;">role</span>=<span style="color:#6aab73;">"group"</span> <span style="color:#bababa;">aria-label</span>=<span style="color:#6aab73;">"Coverage"</span><span style="color:#d5b778;">&gt;</span>
+            <span style="color:#d5b778;">&lt;label&gt;</span>
+                <span style="color:#d5b778;">&lt;span&gt;</span>From<span style="color:#d5b778;">&lt;/span&gt;</span>
+                <span style="color:#d5b778;">&lt;input</span> <span style="color:#bababa;">type</span>=<span style="color:#6aab73;">"date"</span><span style="color:#d5b778;">&gt;</span>
+            <span style="color:#d5b778;">&lt;/label&gt;</span>
+
+            <span style="color:#d5b778;">&lt;label&gt;</span>
+                <span style="color:#d5b778;">&lt;span&gt;</span>To<span style="color:#d5b778;">&lt;/span&gt;</span>
+                <span style="color:#d5b778;">&lt;input</span> <span style="color:#bababa;">type</span>=<span style="color:#6aab73;">"date"</span><span style="color:#d5b778;">&gt;</span>
+            <span style="color:#d5b778;">&lt;/label&gt;</span>
+        <span style="color:#d5b778;">&lt;/ims-form-field-group&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field-grid&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+<span style="color:#cf8e6d;">- </span>A stacked group puts each pair's text in the field's label track and its
+  control in the value track, through to the end of the field. The pairs line
+  up with the fields around them as if they were fields of their own: in a
+  grid, their texts share the label column with the other labels, and their
+  controls start where the other values start. When the field's label stacks,
+  the texts move above their controls too.
+<span style="color:#cf8e6d;">- </span>A control with its own label, such as an <span style="color:#6aab73;">`ims-checkbox`</span> with projected text,
+  has no text for the label track. In a stacked group it spans the whole field
+  instead, from where the labels start, one per line.
+<span style="color:#cf8e6d;">- </span>An inline group starts where the field's labels start and runs to the end
+  of the field, pairs and controls with their own labels alike. <span style="color:#6aab73;">`fill`</span> spreads
+  them across that whole width.
+<span style="color:#cf8e6d;">- </span>A main label moves to a line of its own above the group.
+<span style="color:#cf8e6d;">- </span>The texts of a stacked group take the field's label font weight, like the
+  labels around them, rather than its value font weight. See Font Weights.
+<span style="color:#cf8e6d;">- </span>The field's <span style="color:#6aab73;">`labelSpan`</span> and <span style="color:#6aab73;">`valueSpan`</span> do not divide a wide group.
+<span style="color:#cf8e6d;">- </span>It applies to a group that is a direct child of <span style="color:#6aab73;">`ims-form-field`</span>.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Hints</span>
+
+Mark a short text that describes the control with <span style="color:#6aab73;">`imsFormFieldHint`</span>:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+    <span style="color:#d5b778;">&lt;label&gt;</span>Billing date<span style="color:#d5b778;">&lt;/label&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-datepicker</span> <span style="color:#bababa;">valueType</span>=<span style="color:#6aab73;">"date"</span> <span style="color:#bababa;">[(ngModel)]</span>=<span style="color:#6aab73;">"billingDate"</span><span style="color:#d5b778;">/&gt;</span>
+    <span style="color:#d5b778;">&lt;span</span> <span style="color:#bababa;">imsFormFieldHint</span><span style="color:#d5b778;">&gt;</span>First day of the month<span style="color:#d5b778;">&lt;/span&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+As a direct child after the control, the hint sits under the control,
+<span style="color:#6aab73;">`--ims-form-field-stacked-gap`</span> below it. It wraps within the value track instead
+of widening it, so a long hint never costs a grid a column or stacks the labels.
+
+To put the hint beside the control, wrap both in <span style="color:#6aab73;">`imsFormFieldInline`</span>:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+    <span style="color:#d5b778;">&lt;label&gt;</span>Billing date<span style="color:#d5b778;">&lt;/label&gt;</span>
+    <span style="color:#d5b778;">&lt;span</span> <span style="color:#bababa;">imsFormFieldInline</span><span style="color:#d5b778;">&gt;</span>
+        <span style="color:#d5b778;">&lt;ims-datepicker</span> <span style="color:#bababa;">valueType</span>=<span style="color:#6aab73;">"date"</span> <span style="color:#bababa;">[(ngModel)]</span>=<span style="color:#6aab73;">"billingDate"</span><span style="color:#d5b778;">/&gt;</span>
+        <span style="color:#d5b778;">&lt;span</span> <span style="color:#bababa;">imsFormFieldHint</span><span style="color:#d5b778;">&gt;</span>First day of the month<span style="color:#d5b778;">&lt;/span&gt;</span>
+    <span style="color:#d5b778;">&lt;/span&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+<span style="color:#cf8e6d;">- </span>Items in the wrapper sit <span style="color:#6aab73;">`--ims-form-field-gap`</span> apart. The hint's first line is
+  level with the control's text, like the label, beside a textarea too.
+<span style="color:#cf8e6d;">- </span>Any text-only item gets the same alignment, so a unit such as <span style="color:#6aab73;">`₪`</span> needs no
+  directive.
+<span style="color:#cf8e6d;">- </span>The whole line counts toward the field's natural width, so the label moves
+  above the value before the line breaks. An item that still does not fit then
+  moves under the control rather than squeezing it, and keeps its alignment
+  offset, so it sits a little further below than a hint placed there directly.
+<span style="color:#cf8e6d;">- </span>A direct <span style="color:#6aab73;">`ims-checkbox`</span> must stay a direct child of the field for its layout,
+  so it cannot go in the wrapper.
+
+The field gives each hint it owns an id when it has none, and adds the id to the
+<span style="color:#6aab73;">`aria-describedby`</span> of the control its main label names, so a screen reader reads
+the hint with the control. The id goes next to any the control already has, such
+as an error popover's message, and only ids the field added are removed again.
+Do not bind <span style="color:#6aab73;">`aria-describedby`</span> on the control: a binding owns the whole
+attribute and would drop the hint. In a field with no labelable control, such as
+a read-only value, the hint is shown but describes nothing.
+
+The form layout does not style the hint's text, which keeps the color and size
+around it.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Accessibility Responsibilities</span>
+
+The layout components assist with label association but do not define a complete
+form accessibility policy.
+
+<span style="color:#cf8e6d;">- </span>Prefer a direct native <span style="color:#6aab73;">`label`</span> for editable fields.
+<span style="color:#cf8e6d;">- </span>Use <span style="color:#6aab73;">`imsFormFieldLabel`</span> on non-label content only for read-only or otherwise
+  explicitly named values.
+<span style="color:#cf8e6d;">- </span>When using a non-label main heading, connect it to custom or grouped content
+  with <span style="color:#6aab73;">`aria-labelledby`</span> where appropriate.
+<span style="color:#cf8e6d;">- </span>Give <span style="color:#6aab73;">`ims-form-field-group`</span> an accessible group name, normally with
+  <span style="color:#6aab73;">`role="group"`</span> and <span style="color:#6aab73;">`aria-labelledby`</span>.
+<span style="color:#cf8e6d;">- </span>Consumers remain responsible for required-state communication, descriptions
+  other than <span style="color:#6aab73;">`imsFormFieldHint`</span>, error-message IDs, any other
+  <span style="color:#6aab73;">`aria-describedby`</span> reference, and <span style="color:#6aab73;">`aria-invalid`</span>.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Direct `ims-checkbox` Exception</span>
+
+A direct <span style="color:#6aab73;">`ims-checkbox`</span> uses a special field layout:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+    <span style="color:#d5b778;">&lt;label&gt;</span>Send email updates<span style="color:#d5b778;">&lt;/label&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-checkbox</span> <span style="color:#bababa;">checked</span><span style="color:#d5b778;">/&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+For this structure:
+
+<span style="color:#cf8e6d;">- </span>The checkbox and main label share the value track and first row, centered
+  vertically on each other.
+<span style="color:#cf8e6d;">- </span>The checkbox aligns to the start of the value track instead of stretching
+  across it, so it does not cover the label and clicks on the label reach it.
+<span style="color:#cf8e6d;">- </span>While the checkbox is enabled, the label shows a pointer cursor. A disabled
+  or readonly checkbox keeps the default cursor.
+<span style="color:#cf8e6d;">- </span>The label is offset from the checkbox by the checkbox size plus the normal
+  field gap.
+<span style="color:#cf8e6d;">- </span>The label track holds nothing, so outside an <span style="color:#6aab73;">`ims-form-field-grid`</span> the field
+  drops the gap after it and the checkbox starts at the field's start. In a grid
+  it stays in the shared value track, level with the other values.
+<span style="color:#cf8e6d;">- </span>The label keeps its <span style="color:#6aab73;">`max-content`</span> width, like a label in the label track, so
+  it never wraps. A grid widens the value track to fit it; a field outside a
+  grid, or a single grid column narrower than the label, lets a longer label
+  overflow instead. A class on the label that sets another width lets it wrap.
+<span style="color:#cf8e6d;">- </span>The field associates the native main label with the checkbox's internal
+  native input when that input is available.
+<span style="color:#cf8e6d;">- </span>Checkbox rendering, form integration, disabled state, and animation remain
+  owned by <span style="color:#6aab73;">`ims-checkbox`</span>.
+
+This exception requires <span style="color:#6aab73;">`ims-checkbox`</span> to be a direct child of
+<span style="color:#6aab73;">`ims-form-field`</span>. A wrapped checkbox uses the normal value-content layout.
+
+The placement offset uses <span style="color:#6aab73;">`--ims-form-checkbox-size`</span>, defaulting to
+<span style="color:#6aab73;">`--ims-checkbox-size`</span>, the <span style="color:#6aab73;">`:root`</span> variable from <span style="color:#6aab73;">`ims-checkbox.scss`</span> that also
+sizes the checkbox box. Override it only for a checkbox that does not use that
+variable. Where <span style="color:#6aab73;">`round()`</span> is supported, the offset rounds that size to whole
+pixels, matching the checkbox track.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Grouped Control Exception</span>
+
+A grouped control, such as <span style="color:#6aab73;">`ims-radio-group`</span> or <span style="color:#6aab73;">`ims-toggle-switch`</span>, marks its
+host with <span style="color:#6aab73;">`data-ims-labelled-group`</span>:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+    <span style="color:#d5b778;">&lt;label&gt;</span>Coverage plan<span style="color:#d5b778;">&lt;/label&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-radio-group</span> <span style="color:#bababa;">[formControl]</span>=<span style="color:#6aab73;">"plan"</span><span style="color:#d5b778;">&gt;</span>...<span style="color:#d5b778;">&lt;/ims-radio-group&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+A group is not labelable. An automatic <span style="color:#6aab73;">`for`</span> would point at its first option, so
+clicking the field label would select that option and a screen reader would
+read the field label as that option's name. For this structure:
+
+<span style="color:#cf8e6d;">- </span>The marked group counts as the field's control. It comes before its own
+  options in document order, so it is found instead of them.
+<span style="color:#cf8e6d;">- </span>The label gets a generated id when it has none, and that id is added to the
+  group's <span style="color:#6aab73;">`aria-labelledby`</span>, next to any ids the consumer already put there.
+<span style="color:#cf8e6d;">- </span>The label gets no <span style="color:#6aab73;">`for`</span>, so clicking it selects nothing, and the label keeps
+  the default cursor.
+<span style="color:#cf8e6d;">- </span>Hovering the label still colors it while the group has an enabled option, as
+  hovering a checkbox's label does. The group's own stylesheet highlights its
+  options for the same hover.
+<span style="color:#cf8e6d;">- </span>Cleanup removes only the id the field added. A consumer-provided <span style="color:#6aab73;">`for`</span> on the
+  label still wins and bypasses this path.
+<span style="color:#cf8e6d;">- </span>Layout is unchanged: the group sits in the value track like any other value
+  content.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Font Weights</span>
+
+A main label is <span style="color:#6aab73;">`bold`</span> and a value <span style="color:#6aab73;">`regular`</span>. <span style="color:#6aab73;">`labelFontWeight`</span> and
+<span style="color:#6aab73;">`valueFontWeight`</span> change them on a grid, a row, or one field:
+
+<span style="color:#7a7e85;">```html
+</span><span style="color:#d5b778;">&lt;ims-form-field-grid</span> <span style="color:#bababa;">columns</span>=<span style="color:#6aab73;">"2"</span> <span style="color:#bababa;">labelFontWeight</span>=<span style="color:#6aab73;">"semibold"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-form-field-row</span> <span style="color:#bababa;">valueFontWeight</span>=<span style="color:#6aab73;">"medium"</span><span style="color:#d5b778;">&gt;</span>
+        <span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+            <span style="color:#d5b778;">&lt;label&gt;</span>Policy number<span style="color:#d5b778;">&lt;/label&gt;</span>
+            <span style="color:#d5b778;">&lt;input&gt;</span>
+        <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+
+        <span style="color:#d5b778;">&lt;ims-form-field</span> <span style="color:#bababa;">labelFontWeight</span>=<span style="color:#6aab73;">"regular"</span> <span style="color:#bababa;">valueFontWeight</span>=<span style="color:#6aab73;">"bold"</span><span style="color:#d5b778;">&gt;</span>
+            <span style="color:#d5b778;">&lt;span</span> <span style="color:#bababa;">imsFormFieldLabel</span><span style="color:#d5b778;">&gt;</span>Status<span style="color:#d5b778;">&lt;/span&gt;</span>
+            <span style="color:#d5b778;">&lt;span&gt;</span>Active<span style="color:#d5b778;">&lt;/span&gt;</span>
+        <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field-row&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field-grid&gt;</span>
+<span style="color:#7a7e85;">```
+</span>
+Both inputs take an <span style="color:#6aab73;">`ImsFormFieldFontWeight`</span>, the name of one of the
+<span style="color:#6aab73;">`--ims-font-weight-*`</span> tokens: <span style="color:#6aab73;">`'regular'`</span>, <span style="color:#6aab73;">`'medium'`</span>, <span style="color:#6aab73;">`'semibold'`</span>, <span style="color:#6aab73;">`'bold'`</span>,
+or <span style="color:#6aab73;">`'extrabold'`</span>. <span style="color:#6aab73;">`null`</span>, the default, leaves the weight to the level above.
+
+<span style="color:#cf8e6d;">- </span>The nearest setting wins: the field's own, then its row's, then its grid's,
+  then the default. Above, the policy number's label is <span style="color:#6aab73;">`semibold`</span>, from the
+  grid, and its value <span style="color:#6aab73;">`medium`</span>, from the row. The status label is <span style="color:#6aab73;">`regular`</span>
+  and its value <span style="color:#6aab73;">`bold`</span>, both from the field.
+<span style="color:#cf8e6d;">- </span>A grid's and a row's settings reach every field inside them, including a
+  field inside a component whose host has <span style="color:#6aab73;">`display: contents`</span>.
+<span style="color:#cf8e6d;">- </span>They stop at a nested <span style="color:#6aab73;">`ims-form-field-grid`</span>, and at a field's value. A field
+  nested in another field's value, or a grid nested in a grid, starts over
+  from the defaults.
+<span style="color:#cf8e6d;">- </span>The value weight is set on the field and inherited by everything in its
+  value: read-only text, hints, <span style="color:#6aab73;">`ims-form-field-group`</span> pair texts, and controls
+  whose styles inherit the font, such as <span style="color:#6aab73;">`.ims-input`</span>, <span style="color:#6aab73;">`ims-select`</span>, and
+  <span style="color:#6aab73;">`ims-datepicker`</span>. A control with a font weight of its own keeps it.
+<span style="color:#cf8e6d;">- </span>The texts of a wide stacked <span style="color:#6aab73;">`ims-form-field-group`</span> sit in the label track, so
+  they take the label weight instead. See Wide Groups.
+<span style="color:#cf8e6d;">- </span>The label of a direct <span style="color:#6aab73;">`ims-checkbox`</span> is the main label, so it takes the label
+  weight, even though it sits in the value track. A checkbox with projected
+  text is value content and takes the value weight.
+<span style="color:#cf8e6d;">- </span>The weights are defaults at the specificity of the element name, written as
+  for sizes (see Overriding Sizes), so a class on the label, on a value, or on
+  a group pair's text sets its own, such as <span style="color:#6aab73;">`font-weight-medium`</span> from the
+  font-weight tokens.
+<span style="color:#cf8e6d;">- </span>A different weight changes the natural width of labels and values, so
+  changing an input at run time measures the layout again, as changing a
+  field's <span style="color:#6aab73;">`column`</span> or <span style="color:#6aab73;">`span`</span> does: a grid fits its columns again, and a
+  standalone row or field decides again whether its labels stack.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Native And Custom Value Content</span>
+
+Apart from the font weight of the value (see Font Weights), the form-layout
+styles do not set control height, padding, typography, background, border,
+outline, or other presentation. Native controls, read-only values, custom
+components, and compound groups retain their own styles.
+
+Set control sizing directly on the control, with a class such as <span style="color:#6aab73;">`field-m`</span>, or
+through the control component's own API.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Overriding Sizes</span>
+
+The few sizes the layout sets on elements you place in it are defaults. They are
+written with <span style="color:#6aab73;">`:where()`</span>, or with element names only, so they carry no more
+specificity than an element name, and a single class on the element overrides
+them: a sizing class such as <span style="color:#6aab73;">`field-l`</span>, a class of your own, or a component's
+own styles.
+
+| Element | Default | A class can |
+| --- | --- | --- |
+| Main label | <span style="color:#6aab73;">`justify-self: start`</span>, so it is as wide as its text | stretch it across its track |
+| Field value | <span style="color:#6aab73;">`min-width: 0`</span>, <span style="color:#6aab73;">`box-sizing: border-box`</span> | set a minimum width or another box model |
+| Inline <span style="color:#6aab73;">`ims-form-field-group`</span> | <span style="color:#6aab73;">`grid-template-columns: repeat(2, max-content)`</span>, <span style="color:#6aab73;">`justify-self: start`</span>, so the pairs sit together and the group is as wide as they are | set other columns or a width |
+| Inline group with <span style="color:#6aab73;">`fill`</span> | <span style="color:#6aab73;">`grid-template-columns: repeat(2, minmax(max-content, 1fr))`</span>, <span style="color:#6aab73;">`justify-self: stretch`</span>, so the pairs share the value evenly | share it differently, such as <span style="color:#6aab73;">`minmax(max-content, 2fr) minmax(max-content, 1fr)`</span> |
+| Pair in an inline group | <span style="color:#6aab73;">`min-inline-size: 0`</span> | set a minimum width for one pair |
+| Text of a group pair | <span style="color:#6aab73;">`justify-self: start`</span>, so it is as wide as its text | stretch it across its track |
+| Control in a group pair | <span style="color:#6aab73;">`inline-size: 100%`</span>, <span style="color:#6aab73;">`min-inline-size: 0`</span>, <span style="color:#6aab73;">`max-inline-size: 100%`</span> | size one control |
+| Checkbox or radio in a group pair | <span style="color:#6aab73;">`inline-size: auto`</span>, <span style="color:#6aab73;">`justify-self: start`</span>, so it is as wide as its box | size it |
+| Group child that is not a pair | <span style="color:#6aab73;">`justify-self: start`</span>, so it is as wide as itself | stretch it across its track |
+| Label of a direct <span style="color:#6aab73;">`ims-checkbox`</span> | <span style="color:#6aab73;">`width: max-content`</span> | let a long label wrap |
+| <span style="color:#6aab73;">`ims-form-field-row`</span> in a flex container | <span style="color:#6aab73;">`flex: 1`</span>, so it takes the space its siblings leave | keep it at the size of its content, such as <span style="color:#6aab73;">`flex: none`</span> |
+| Field in a <span style="color:#6aab73;">`fill`</span> standalone row | <span style="color:#6aab73;">`flex-grow: 1`</span> | keep one field at its natural width |
+| Field in a stacked standalone row | <span style="color:#6aab73;">`flex-shrink: 1`</span> | stop one field from shrinking |
+
+Components win the same way, so a control's own minimum holds inside a field:
+an <span style="color:#6aab73;">`.ims-input`</span>, <span style="color:#6aab73;">`ims-select`</span>, or <span style="color:#6aab73;">`ims-autocomplete`</span> stays at least
+<span style="color:#6aab73;">`--field-width-xxs`</span> wide, and an <span style="color:#6aab73;">`ims-datepicker`</span> at least 10 characters.
+
+Placement is not a default and keeps its specificity: the columns, rows, and
+spans that put labels and values in their tracks, and the stacked-label layout.
+
+Inside an <span style="color:#6aab73;">`ims-grid`</span> cell, <span style="color:#6aab73;">`ims-grid-adapters.scss`</span> stretches the value to the
+cell with a stronger selector, so a class on a control there does not set its
+width.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Vertical Alignment</span>
+
+The main label is offset from the top of the field by half the difference
+between <span style="color:#6aab73;">`--field-height`</span> and its own line height, so its first line is centered
+on a single-line control. A taller value, such as a textarea, a radio group, or
+a wrapped read-only value, does not move the label to its middle. The label stays
+level with the value's first row.
+
+A value with only text and no child elements gets the same offset, so a
+read-only value stays on the label's line. Native <span style="color:#6aab73;">`input`</span>, <span style="color:#6aab73;">`textarea`</span>, and
+<span style="color:#6aab73;">`button`</span> values are excluded. The direct <span style="color:#6aab73;">`ims-checkbox`</span> exception keeps its own
+vertical centering.
+
+A stacked field has no control beside its label, so neither the label nor a
+text-only value gets the offset.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Label Interaction Styling</span>
+
+The main label reacts to the owned control:
+
+<span style="color:#cf8e6d;">- </span>Hover applies <span style="color:#6aab73;">`--ims-form-accent`</span> as the label color.
+<span style="color:#cf8e6d;">- </span>Focus applies <span style="color:#6aab73;">`--ims-form-accent`</span> as the label color.
+<span style="color:#cf8e6d;">- </span>Disabled controls do not trigger these color states.
+
+Control state is detected from owned native <span style="color:#6aab73;">`button`</span>, non-hidden <span style="color:#6aab73;">`input`</span>,
+<span style="color:#6aab73;">`select`</span>, and <span style="color:#6aab73;">`textarea`</span> descendants. Validation styling remains entirely
+consumer-owned.
+
+The label's box is only as wide as its text, and wraps when it has less room.
+It does not stretch across its label track, or across the whole field once
+stacked, so a click on the empty space beside a short label does not reach the
+control, and hovering there does not color the label.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Styling Hooks</span>
+
+The main field custom properties are:
+
+| Property | Default | Purpose |
+| --- | --- | --- |
+| <span style="color:#6aab73;">`--ims-form-field-gap`</span> | <span style="color:#6aab73;">`0.3rem`</span> | Gap between a field's label and value when they sit side by side, and between the items of an <span style="color:#6aab73;">`imsFormFieldInline`</span> value. Outside a grid, a field with an empty label track has none. |
+| <span style="color:#6aab73;">`--ims-form-field-stacked-gap`</span> | <span style="color:#6aab73;">`0.25rem`</span> | Gap between a stacked label and the value below it, between a control and a hint under it, and between the lines of an <span style="color:#6aab73;">`imsFormFieldInline`</span> value. |
+| <span style="color:#6aab73;">`--ims-form-accent`</span> | <span style="color:#6aab73;">`#1769aa`</span> | Focus and hover accent. |
+| <span style="color:#6aab73;">`--ims-form-checkbox-size`</span> | <span style="color:#6aab73;">`--ims-checkbox-size`</span> fallback | Direct-checkbox placement offset. |
+| <span style="color:#6aab73;">`--ims-form-column-gap`</span> | set by <span style="color:#6aab73;">`columnGap`</span>; <span style="color:#6aab73;">`1rem`</span> in a standalone row | Minimum flexible space between field pairs, or the gap between fields in a standalone row. |
+| <span style="color:#6aab73;">`--ims-form-row-gap`</span> | set by <span style="color:#6aab73;">`rowGap`</span>; <span style="color:#6aab73;">`0.4rem`</span> in a standalone row | Grid row gap, or the gap between the lines of a wrapped standalone row. |
+
+<span style="color:#6aab73;">`--ims-form-grid-column-start`</span>, <span style="color:#6aab73;">`--ims-form-grid-column-track-span`</span>,
+<span style="color:#6aab73;">`--ims-form-label-grid-column`</span>, and <span style="color:#6aab73;">`--ims-form-value-grid-column`</span> are internal
+placement properties and should not be set by consumers.
+
+<span style="color:#6aab73;">`--ims-form-label-font-weight`</span> and <span style="color:#6aab73;">`--ims-form-value-font-weight`</span>, set by the
+font-weight inputs, and <span style="color:#6aab73;">`--ims-form-field-label-font-weight`</span>, a field's resolved
+label weight, are internal too. Use the inputs, or a class on the label or
+value.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Caveats And Constraints</span>
+
+<span style="color:#cf8e6d;">- </span>The supported field structure is one direct main label-like element followed
+  by one direct main value element.
+<span style="color:#cf8e6d;">- </span>Main label/value children must remain direct children for projection and CSS
+  placement to work as documented.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`imsFormFieldLabel`</span> controls selection and layout only; it does not create
+  native form-label semantics.
+<span style="color:#cf8e6d;">- </span>An explicit <span style="color:#6aab73;">`for`</span> should reference a control owned by the same field.
+<span style="color:#cf8e6d;">- </span><span style="color:#6aab73;">`column`</span> values are positive and one-based. Values beyond the configured grid
+  count can create implicit CSS Grid tracks and should be avoided.
+<span style="color:#cf8e6d;">- </span>The layout depends on browser support for CSS Grid <span style="color:#6aab73;">`subgrid`</span> and <span style="color:#6aab73;">`:has()`</span>.
+<span style="color:#cf8e6d;">- </span>Nested <span style="color:#6aab73;">`ims-form-field-grid`</span> instances are independent. Field discovery and
+  label association avoid claiming content owned by a nested grid or field.
+<span style="color:#cf8e6d;">- </span>The components do not add <span style="color:#6aab73;">`fieldset`</span>, <span style="color:#6aab73;">`legend`</span>, group roles, required
+  indicators, descriptions, or error-message associations automatically.
+
+<span style="color:#cf8e6d;font-weight:bold;">## Verification</span>
+
+Focused field tests:
+
+<span style="color:#7a7e85;">```powershell
+</span>npm test -- --watch=false --include="src/app/components/ims-form-layout/ims-form-field.spec.ts"
+<span style="color:#7a7e85;">```
+</span>
+Production build:
+
+<span style="color:#7a7e85;">```powershell
+</span>npm run build:no-source
+<span style="color:#7a7e85;">```
+</span></pre></td></tr></table><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:6px 0 0;">▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+▲▲▲ END OF FILE 9 / 9 · README.md ▲▲▲</div>
+<p style="margin:28px 0 0;font-weight:bold;">END OF EMAIL 4 OF 4</p>
+</div>
+</body></html>

@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>IMS form layout: label and value font weights (1/4)</title></head>
+<body style="margin:0;padding:16px;background-color:#ffffff;">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1f2328;">
+<p style="margin:0 0 10px;font-weight:bold;">SUBJECT: IMS form layout: label and value font weights (1/4)</p>
+<p style="margin:0 0 10px;">Email 1 of 4. Files 1 to 2 of 9.</p>
+<p style="margin:0 0 10px;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;">1. src/app/components/ims-form-layout/ims-form-field-font-weight.ts<br>
+2. src/app/components/ims-form-layout/ims-form-field.ts</p>
+<p style="margin:22px 0 8px;font-size:16px;font-weight:bold;">SETUP</p><p style="margin:0 0 10px;">This adds label and value font weights to the IMS form layout, from the features-testing repo (commit 40b58c6):</p><ul style="margin:0 0 10px;padding-left:22px;"><li style="margin:0 0 6px;">A main label is now bold and a value regular by default.</li><li style="margin:0 0 6px;"><code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">labelFontWeight</code> and <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">valueFontWeight</code> on <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">ims-form-field-grid</code>, <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">ims-form-field-row</code> and <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">ims-form-field</code> change them. The nearest setting wins: the field's own, then its row's, then its grid's.</li><li style="margin:0 0 6px;">Both take an <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">ImsFormFieldFontWeight</code>, the name of a <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">--ims-font-weight-*</code> token: <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">'regular'</code>, <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">'medium'</code>, <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">'semibold'</code>, <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">'bold'</code> or <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">'extrabold'</code>. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">null</code>, the default, leaves the weight to the level above.</li><li style="margin:0 0 6px;">A field nested in another field's value, and the fields of a nested grid, start over from the defaults.</li><li style="margin:0 0 6px;">Changing a weight at run time measures the layout again, as changing <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">column</code> or <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">span</code> does, so a grid fits its columns again and labels stack or unstack as needed.</li></ul><p style="margin:0 0 10px;">For example:</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0 0 10px;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#d5b778;">&lt;ims-form-field-grid</span> <span style="color:#bababa;">columns</span>=<span style="color:#6aab73;">"2"</span> <span style="color:#bababa;">labelFontWeight</span>=<span style="color:#6aab73;">"semibold"</span><span style="color:#d5b778;">&gt;</span>
+    <span style="color:#d5b778;">&lt;ims-form-field-row</span> <span style="color:#bababa;">valueFontWeight</span>=<span style="color:#6aab73;">"medium"</span><span style="color:#d5b778;">&gt;</span>
+        <span style="color:#d5b778;">&lt;ims-form-field&gt;</span>
+            <span style="color:#d5b778;">&lt;label&gt;</span>Policy number<span style="color:#d5b778;">&lt;/label&gt;</span>
+            <span style="color:#d5b778;">&lt;input</span> <span style="color:#bababa;">imsInput</span><span style="color:#d5b778;">&gt;</span>
+        <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+
+        <span style="color:#d5b778;">&lt;ims-form-field</span> <span style="color:#bababa;">labelFontWeight</span>=<span style="color:#6aab73;">"regular"</span> <span style="color:#bababa;">valueFontWeight</span>=<span style="color:#6aab73;">"bold"</span><span style="color:#d5b778;">&gt;</span>
+            <span style="color:#d5b778;">&lt;span</span> <span style="color:#bababa;">imsFormFieldLabel</span><span style="color:#d5b778;">&gt;</span>Status<span style="color:#d5b778;">&lt;/span&gt;</span>
+            <span style="color:#d5b778;">&lt;span&gt;</span>Active<span style="color:#d5b778;">&lt;/span&gt;</span>
+        <span style="color:#d5b778;">&lt;/ims-form-field&gt;</span>
+    <span style="color:#d5b778;">&lt;/ims-form-field-row&gt;</span>
+<span style="color:#d5b778;">&lt;/ims-form-field-grid&gt;</span>
+</pre></td></tr></table><p style="margin:0 0 10px;"><b>Where the files go.</b> File 1 is new; every other file replaces the file at the same path in your app:</p><p style="margin:0 0 10px;">1. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">src/app/components/ims-form-layout/ims-form-field-font-weight.ts</code> (new file)<br>
+2. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">src/app/components/ims-form-layout/ims-form-field.ts</code><br>
+3. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">src/app/components/ims-form-layout/ims-form-field-row.ts</code><br>
+4. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">src/app/components/ims-form-layout/ims-form-field-grid.ts</code><br>
+5. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">src/app/components/ims-form-layout/index.ts</code><br>
+6. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">src/styles/ims-form-layout/ims-form-field.scss</code><br>
+7. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">src/styles/ims-form-layout/ims-form-field-grid.scss</code><br>
+8. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">src/styles/ims-form-layout/ims-form-field-group.scss</code><br>
+9. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">src/app/components/ims-form-layout/README.md</code></p><p style="margin:0 0 10px;"><b>Shared files.</b> Nothing is needed in <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">app.ts</code>, <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">app.config.ts</code> or the routes. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">src/styles.scss</code> must load the form-layout styles and the font-weight tokens; check that it has these lines:</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0 0 10px;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#cf8e6d;">@use</span> <span style="color:#6aab73;">'./styles/ims-form-layout/ims-form-field'</span>;
+<span style="color:#cf8e6d;">@use</span> <span style="color:#6aab73;">'./styles/ims-form-layout/ims-form-field-grid'</span>;
+<span style="color:#cf8e6d;">@use</span> <span style="color:#6aab73;">'./styles/ims-form-layout/ims-form-field-group'</span>;
+<span style="color:#cf8e6d;">@use</span> <span style="color:#6aab73;">'./styles/ims-form-layout/ims-form-field-row'</span>;
+<span style="color:#cf8e6d;">@use</span> <span style="color:#6aab73;">'./styles/tokens/font-weight-tokens'</span>;
+</pre></td></tr></table><p style="margin:0 0 10px;">If your app has no <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">font-weight-tokens.scss</code>, add the tokens to a global stylesheet. The weights read them, and without them a label or value would fall back to the weight of its parent:</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0 0 10px;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#d5b778;">:root</span> {
+    <span style="color:#c77dbb;">--ims-font-weight-regular</span>: <span style="color:#2aacb8;">400</span>;
+    <span style="color:#c77dbb;">--ims-font-weight-medium</span>: <span style="color:#2aacb8;">500</span>;
+    <span style="color:#c77dbb;">--ims-font-weight-semibold</span>: <span style="color:#2aacb8;">600</span>;
+    <span style="color:#c77dbb;">--ims-font-weight-bold</span>: <span style="color:#2aacb8;">700</span>;
+    <span style="color:#c77dbb;">--ims-font-weight-extrabold</span>: <span style="color:#2aacb8;">800</span>;
+}
+</pre></td></tr></table><p style="margin:22px 0 8px;font-size:16px;font-weight:bold;">PORTING NOTES</p><ul style="margin:0 0 10px;padding-left:22px;"><li style="margin:0 0 6px;">Replacing the files whole is the simple path. If your copies of the form-layout files have local edits, compare first: besides the new inputs, the row now registers itself so a field can find it (<code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">findLayoutRow</code>), <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">ims-form-field.ts</code> imports from <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">ims-form-field-row.ts</code>, and the grid gets a public <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">requestLayout()</code>. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">ims-form-field-fit.ts</code> and <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">ims-form-field-row.scss</code> are unchanged and not included.</li><li style="margin:0 0 6px;">Every form-field label becomes bold. Bold labels are wider, so a responsive grid can drop a column, or stack its labels, sooner than before. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">labelFontWeight="regular"</code> on a grid keeps the old look for its fields.</li><li style="margin:0 0 6px;">A class on a label or value still wins, such as <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">font-weight-medium</code>. The field now sets the value weight itself, so a page rule that set <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">font-weight</code> on an element around fields no longer reaches their values.</li><li style="margin:0 0 6px;">A control takes the value weight only when its styles inherit the font. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">.ims-input</code>, <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">ims-select</code> and <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">ims-datepicker</code> do; a native <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">input</code> without <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">font: inherit</code> keeps the browser's weight.</li><li style="margin:0 0 6px;">Use only weights whose font faces your app loads. <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">font-weight-tokens.scss</code> notes that they must match the Roboto and Heebo weights requested in <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">src/index.html</code>.</li><li style="margin:0 0 6px;">No new Angular APIs beyond <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">untracked</code> and <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">afterNextRender</code> with an <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">injector</code>, next to the signal inputs and <code style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:13px;background:#eff1f3;padding:1px 4px;border-radius:3px;">effect</code> the form layout already uses. Built and tested on Angular 22.</li><li style="margin:0 0 6px;">The demo page section and the 7 font-weight specs are left out. Ask if you want them.</li></ul><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:28px 0 6px;">████████████████████████████████████████████████████████████████
+█ FILE 1 / 9 · src/app/components/ims-form-layout/ims-form-field-font-weight.ts
+████████████████████████████████████████████████████████████████</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#5f826b;">/**
+ * Font weights a form field's label or value can take. Each names one of the
+ * `--ims-font-weight-*` design tokens.
+ */</span>
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">type</span> ImsFormFieldFontWeight = <span style="color:#6aab73;">'regular'</span> | <span style="color:#6aab73;">'medium'</span> | <span style="color:#6aab73;">'semibold'</span> | <span style="color:#6aab73;">'bold'</span> | <span style="color:#6aab73;">'extrabold'</span>;
+
+<span style="color:#5f826b;">/**
+ * Returns the CSS value for a `labelFontWeight` or `valueFontWeight` input, or
+ * `null` when the input is unset, so the host passes on the weight it
+ * inherits.
+ */</span>
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">fontWeightToken</span>(weight: ImsFormFieldFontWeight | <span style="color:#cf8e6d;">null</span>): <span style="color:#cf8e6d;">string</span> | <span style="color:#cf8e6d;">null</span> {
+    <span style="color:#cf8e6d;">return</span> weight === <span style="color:#cf8e6d;">null</span> ? <span style="color:#cf8e6d;">null</span> : <span style="color:#6aab73;">`var(--ims-font-weight-</span><span style="color:#cf8e6d;">${</span>weight<span style="color:#cf8e6d;">}</span><span style="color:#6aab73;">)`</span>;
+}
+</pre></td></tr></table><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:6px 0 0;">▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+▲▲▲ END OF FILE 1 / 9 · ims-form-field-font-weight.ts ▲▲▲</div><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:28px 0 6px;">████████████████████████████████████████████████████████████████
+█ FILE 2 / 9 · src/app/components/ims-form-layout/ims-form-field.ts
+████████████████████████████████████████████████████████████████</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1F22" style="background-color:#1E1F22;border-collapse:collapse;margin:0;"><tr><td bgcolor="#1E1F22" style="background-color:#1E1F22;padding:12px 14px;"><pre style="margin:0;background-color:#1E1F22;color:#bcbec4;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:9.8pt;line-height:1.45;white-space:pre;"><span style="color:#cf8e6d;">import</span> {
+    ChangeDetectionStrategy,
+    Component,
+    DestroyRef,
+    ElementRef,
+    Injector,
+    afterNextRender,
+    computed,
+    effect,
+    inject,
+    input,
+    numberAttribute,
+    signal,
+    untracked
+} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'@angular/core'</span>;
+<span style="color:#cf8e6d;">import</span> {
+    STACKED_ATTRIBUTE,
+    SUBGRID_ATTRIBUTE,
+    observeInlineSize,
+    overflowsInline
+} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-fit'</span>;
+<span style="color:#cf8e6d;">import</span> {<span style="color:#cf8e6d;">type</span> ImsFormFieldFontWeight, fontWeightToken} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-font-weight'</span>;
+<span style="color:#cf8e6d;">import</span> {<span style="color:#cf8e6d;">type</span> ImsFormFieldGrid, findLayoutGrid} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-grid'</span>;
+<span style="color:#cf8e6d;">import</span> {<span style="color:#cf8e6d;">type</span> ImsFormFieldRow, findLayoutRow} <span style="color:#cf8e6d;">from</span> <span style="color:#6aab73;">'./ims-form-field-row'</span>;
+
+<span style="color:#5f826b;">/** Monotonic id source for controls that need automatic label association. */</span>
+<span style="color:#cf8e6d;">let</span> nextFormControlId = <span style="color:#2aacb8;">0</span>;
+
+<span style="color:#5f826b;">/** Supported complete-field span modes. */</span>
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">type</span> ImsFormFieldSpan = <span style="color:#cf8e6d;">number</span> | <span style="color:#6aab73;">'row'</span>;
+
+<span style="color:#5f826b;">/** Converts a span-like input to a positive integer or its fallback value. */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">positiveInteger</span>(value: <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">string</span> | <span style="color:#cf8e6d;">null</span>, fallback: <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span>): <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span> {
+    <span style="color:#cf8e6d;">const</span> parsed = <span style="color:#56a8f5;">numberAttribute</span>(value, Number.<span style="color:#c77dbb;">NaN</span>);
+    <span style="color:#cf8e6d;">return</span> Number.<span style="color:#56a8f5;">isInteger</span>(parsed) &amp;&amp; parsed &gt; <span style="color:#2aacb8;">0</span> ? parsed : fallback;
+}
+
+<span style="color:#5f826b;">/** Converts the public span input to a logical count or row mode. */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">formFieldSpanAttribute</span>(value: <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">string</span>): ImsFormFieldSpan {
+    <span style="color:#cf8e6d;">if</span> (<span style="color:#cf8e6d;">typeof</span> value === <span style="color:#6aab73;">'string'</span> &amp;&amp; value.<span style="color:#56a8f5;">trim</span>().<span style="color:#56a8f5;">toLowerCase</span>() === <span style="color:#6aab73;">'row'</span>) {
+        <span style="color:#cf8e6d;">return</span> <span style="color:#6aab73;">'row'</span>;
+    }
+
+    <span style="color:#cf8e6d;">return</span> <span style="color:#56a8f5;">positiveInteger</span>(value, <span style="color:#2aacb8;">1</span>) ?? <span style="color:#2aacb8;">1</span>;
+}
+
+<span style="color:#b3ae60;">@Component</span>({
+    <span style="color:#c77dbb;">selector</span>: <span style="color:#6aab73;">'ims-form-field'</span>,
+    <span style="color:#c77dbb;">standalone</span>: <span style="color:#cf8e6d;">true</span>,
+    <span style="color:#c77dbb;">template</span>: <span style="color:#6aab73;">`
+        &lt;ng-content select="label, [imsFormFieldLabel]"/&gt;
+        &lt;ng-content/&gt;
+    `</span>,
+    <span style="color:#c77dbb;">host</span>: {
+        <span style="color:#6aab73;">'[style.--ims-form-grid-column-start]'</span>: <span style="color:#6aab73;">'gridColumn()'</span>,
+        <span style="color:#6aab73;">'[style.--ims-form-grid-column-track-span]'</span>: <span style="color:#6aab73;">'gridColumnTrackSpan()'</span>,
+        <span style="color:#6aab73;">'[style.--ims-form-label-grid-column]'</span>: <span style="color:#6aab73;">'labelGridColumn()'</span>,
+        <span style="color:#6aab73;">'[style.--ims-form-value-grid-column]'</span>: <span style="color:#6aab73;">'valueGridColumn()'</span>,
+        <span style="color:#6aab73;">'[style.--ims-form-label-font-weight]'</span>: <span style="color:#6aab73;">'labelFontWeightToken()'</span>,
+        <span style="color:#6aab73;">'[style.--ims-form-value-font-weight]'</span>: <span style="color:#6aab73;">'valueFontWeightToken()'</span>
+    },
+    <span style="color:#c77dbb;">changeDetection</span>: ChangeDetectionStrategy.<span style="color:#c77dbb;">OnPush</span>
+})
+<span style="color:#5f826b;">/**
+ * Two-column form-field layout containing one main label and value content.
+ *
+ * Projection is split into two slots:
+ * - A direct native `label` or `[imsFormFieldLabel]` is projected into the
+ *   label column.
+ * - Every other direct child is projected into the value column.
+ *
+ * A native main label is automatically associated with the first labelable
+ * control owned by this field. Existing explicit `for`/`id` associations are
+ * preserved. Nested `ims-form-field` controls are ignored, which prevents an
+ * outer field from taking ownership of a nested field's control. A grouped
+ * control marked `data-ims-labelled-group`, such as `ims-radio-group`, is named
+ * through its `aria-labelledby` instead of a `for` on its first option.
+ *
+ * The component always owns its intrinsic label/value tracks. Inside an
+ * `ims-form-field-grid` or `ims-form-field-row`, the complete field is placed
+ * as one unit so parent distribution never changes the label/value gap. The
+ * field finds its grid through the rendered layout, so an element with
+ * `display: contents` in between, such as the host of a component that groups
+ * fields, still leaves it in the grid.
+ *
+ * When the label and value cannot sit side by side at their natural widths,
+ * the label moves above the value. A field on its own measures this itself.
+ * A grid or row measures for every field it lays out, so they stack together,
+ * and a field inside an `ims-grid` cell never stacks.
+ *
+ * With a direct `ims-checkbox`, the checkbox component and main field label
+ * share value column 2 and row 1. The form layout only handles placement;
+ * checkbox visuals remain owned by the checkbox component.
+ *
+ * A direct `ims-form-field-group` with `wide` spans the whole field, and the
+ * main label moves to a line of its own above it.
+ *
+ * Every `[imsFormFieldHint]` owned by this field describes the control the
+ * main label names: its id is added to that control's `aria-describedby`.
+ *
+ * The main label is `bold` and the value `regular`, unless the field's
+ * `labelFontWeight` and `valueFontWeight`, or those of its row or grid, say
+ * otherwise. The field's own take precedence, then the row's, then the grid's.
+ */</span>
+<span style="color:#cf8e6d;">export</span> <span style="color:#cf8e6d;">class</span> ImsFormField {
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">destroyRef</span> = <span style="color:#56a8f5;">inject</span>(DestroyRef);
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">injector</span> = <span style="color:#56a8f5;">inject</span>(Injector);
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">hostElement</span>: HTMLElement = <span style="color:#56a8f5;">inject</span>(ElementRef).<span style="color:#c77dbb;">nativeElement</span>;
+    <span style="color:#5f826b;">/** Watches dynamically added or removed projected labels and controls. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">contentObserver</span>: MutationObserver | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#5f826b;">/** Stops label-stacking measurement; set only for a field on its own. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">stopObservingInlineSize</span>: (() =&gt; <span style="color:#cf8e6d;">void</span>) | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#5f826b;">/** Grid that lays this field out, directly or through a row. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">layoutGrid</span>: ImsFormFieldGrid | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#5f826b;">/** Row outside any grid that lays this field out. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">layoutRow</span>: ImsFormFieldRow | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#5f826b;">/** Current direct child selected for the main label slot. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">mainLabel</span>: HTMLElement | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#5f826b;">/** `for` value created by this component, used to distinguish it from consumer input. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">automaticLabelFor</span>: <span style="color:#cf8e6d;">string</span> | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#5f826b;">/** Group whose `aria-labelledby` this component extended with the main label id. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">labelledGroup</span>: HTMLElement | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#5f826b;">/** Label id this component added to `labelledGroup`, removed again on cleanup. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">labelledGroupReference</span>: <span style="color:#cf8e6d;">string</span> | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#5f826b;">/** Control whose `aria-describedby` holds `describedHintIds`. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">describedControl</span>: HTMLElement | <span style="color:#cf8e6d;">null</span> = <span style="color:#cf8e6d;">null</span>;
+    <span style="color:#5f826b;">/** Hint ids this component added to `describedControl`, removed again on cleanup. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#c77dbb;">describedHintIds</span>: <span style="color:#cf8e6d;">string</span>[] = [];
+    <span style="color:#5f826b;">/** Automatic logical column assigned by the nearest form-field grid. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">automaticColumn</span> = <span style="color:#56a8f5;">signal</span>&lt;<span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>);
+    <span style="color:#5f826b;">/** Logical column count supplied by the nearest form-field grid. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">gridColumnCount</span> = <span style="color:#56a8f5;">signal</span>&lt;<span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>);
+
+    <span style="color:#5f826b;">/**
+     * Optional one-based logical column used inside a field group or row.
+     *
+     * When omitted, normal CSS grid auto-placement is used. Invalid and
+     * non-positive values are treated as omitted.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field column="2"&gt;...&lt;/ims-form-field&gt;
+     * &lt;ims-form-field [column]="selectedColumn"&gt;...&lt;/ims-form-field&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">column</span> = <span style="color:#56a8f5;">input</span>&lt;<span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span>, <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">string</span> | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>, {
+        <span style="color:#c77dbb;">transform</span>: (value) =&gt; <span style="color:#56a8f5;">positiveInteger</span>(value, <span style="color:#cf8e6d;">null</span>)
+    });
+    <span style="color:#5f826b;">/**
+     * Logical form-grid columns occupied by this field.
+     *
+     * A positive number requests that many columns. `row` consumes every
+     * column remaining after the field's resolved starting position. Numeric
+     * spans are clamped to the available columns. Invalid values use one.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field span="2"&gt;...&lt;/ims-form-field&gt;
+     * &lt;ims-form-field span="row"&gt;...&lt;/ims-form-field&gt;
+     * &lt;ims-form-field [span]="fieldSpan"&gt;...&lt;/ims-form-field&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">span</span> = <span style="color:#56a8f5;">input</span>&lt;ImsFormFieldSpan, <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">string</span>&gt;(<span style="color:#2aacb8;">1</span>, {
+        <span style="color:#c77dbb;">transform</span>: formFieldSpanAttribute
+    });
+    <span style="color:#5f826b;">/**
+     * Optional logical-column span allocated to the main label area.
+     *
+     * This takes effect for fields spanning at least two logical columns.
+     * When `valueSpan` is omitted, the value receives the remaining columns.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field span="3" labelSpan="1"&gt;...&lt;/ims-form-field&gt;
+     * &lt;ims-form-field span="row" [labelSpan]="labelColumns"&gt;...&lt;/ims-form-field&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">labelSpan</span> = <span style="color:#56a8f5;">input</span>&lt;<span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span>, <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">string</span> | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>, {
+        <span style="color:#c77dbb;">transform</span>: (value) =&gt; <span style="color:#56a8f5;">positiveInteger</span>(value, <span style="color:#cf8e6d;">null</span>)
+    });
+    <span style="color:#5f826b;">/**
+     * Optional logical-column span allocated to the main value area.
+     *
+     * This takes effect for fields spanning at least two logical columns.
+     * When `labelSpan` is omitted, the label receives the remaining columns.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field span="3" valueSpan="2"&gt;...&lt;/ims-form-field&gt;
+     * &lt;ims-form-field span="row" [valueSpan]="valueColumns"&gt;...&lt;/ims-form-field&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">valueSpan</span> = <span style="color:#56a8f5;">input</span>&lt;<span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span>, <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">string</span> | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>, {
+        <span style="color:#c77dbb;">transform</span>: (value) =&gt; <span style="color:#56a8f5;">positiveInteger</span>(value, <span style="color:#cf8e6d;">null</span>)
+    });
+    <span style="color:#5f826b;">/**
+     * Font weight of the main label.
+     *
+     * Takes precedence over the `labelFontWeight` of the field's row and grid.
+     * Unset, the field takes the row's weight, then the grid's, and is
+     * otherwise `bold`. It also sets the texts of a direct wide stacked
+     * `ims-form-field-group`, which sit in the label track.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field labelFontWeight="regular"&gt;...&lt;/ims-form-field&gt;
+     * &lt;ims-form-field [labelFontWeight]="labelWeight"&gt;...&lt;/ims-form-field&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">labelFontWeight</span> = <span style="color:#56a8f5;">input</span>&lt;ImsFormFieldFontWeight | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>);
+    <span style="color:#5f826b;">/**
+     * Font weight of the main value, which its controls and text inherit.
+     *
+     * Takes precedence over the `valueFontWeight` of the field's row and grid.
+     * Unset, the field takes the row's weight, then the grid's, and is
+     * otherwise `regular`.
+     *
+     * </span><span style="color:#67a37c;">@example</span><span style="color:#5f826b;">
+     * ```html
+     * &lt;ims-form-field valueFontWeight="bold"&gt;...&lt;/ims-form-field&gt;
+     * &lt;ims-form-field [valueFontWeight]="valueWeight"&gt;...&lt;/ims-form-field&gt;
+     * ```
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">valueFontWeight</span> = <span style="color:#56a8f5;">input</span>&lt;ImsFormFieldFontWeight | <span style="color:#cf8e6d;">null</span>&gt;(<span style="color:#cf8e6d;">null</span>);
+    <span style="color:#5f826b;">/** CSS value of `labelFontWeight`, read by the field's styles. */</span>
+    <span style="color:#cf8e6d;">protected</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">labelFontWeightToken</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; <span style="color:#56a8f5;">fontWeightToken</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">labelFontWeight</span>()));
+    <span style="color:#5f826b;">/** CSS value of `valueFontWeight`, read by the field's styles. */</span>
+    <span style="color:#cf8e6d;">protected</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">valueFontWeightToken</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; <span style="color:#56a8f5;">fontWeightToken</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">valueFontWeight</span>()));
+    <span style="color:#5f826b;">/**
+     * CSS grid placement for this field.
+     *
+     * Explicit columns take precedence over automatic placement supplied by
+     * the nearest grid.
+     */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">gridColumn</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; {
+        <span style="color:#cf8e6d;">const</span> column = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">column</span>() ?? <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">automaticColumn</span>();
+        <span style="color:#cf8e6d;">return</span> column === <span style="color:#cf8e6d;">null</span> ? <span style="color:#cf8e6d;">null</span> : <span style="color:#6aab73;">`</span><span style="color:#cf8e6d;">${</span><span style="color:#56a8f5;">physicalColumnStart</span>(column)<span style="color:#cf8e6d;">}</span><span style="color:#6aab73;">`</span>;
+    });
+    <span style="color:#5f826b;">/** Physical subgrid-track count occupied by the effective logical span. */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">gridColumnTrackSpan</span> = <span style="color:#56a8f5;">computed</span>(() =&gt;
+        <span style="color:#6aab73;">`</span><span style="color:#cf8e6d;">${</span><span style="color:#56a8f5;">physicalTrackSpan</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">effectiveSpan</span>())<span style="color:#cf8e6d;">}</span><span style="color:#6aab73;">`</span>
+    );
+    <span style="color:#5f826b;">/** CSS placement for an explicitly partitioned logical label region. */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">labelGridColumn</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; {
+        <span style="color:#cf8e6d;">const</span> spans = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">resolvedPartSpans</span>();
+        <span style="color:#cf8e6d;">return</span> spans === <span style="color:#cf8e6d;">null</span> ? <span style="color:#cf8e6d;">null</span> : <span style="color:#6aab73;">`1 / span </span><span style="color:#cf8e6d;">${</span><span style="color:#56a8f5;">physicalTrackSpan</span>(spans.<span style="color:#c77dbb;">label</span>)<span style="color:#cf8e6d;">}</span><span style="color:#6aab73;">`</span>;
+    });
+    <span style="color:#5f826b;">/** CSS placement for the main value region within a spanning field. */</span>
+    <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">valueGridColumn</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; {
+        <span style="color:#cf8e6d;">const</span> spans = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">resolvedPartSpans</span>();
+        <span style="color:#cf8e6d;">if</span> (spans !== <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#cf8e6d;">return</span> <span style="color:#6aab73;">`</span><span style="color:#cf8e6d;">${</span><span style="color:#56a8f5;">physicalColumnStart</span>(spans.<span style="color:#c77dbb;">label</span> + <span style="color:#2aacb8;">1</span>)<span style="color:#cf8e6d;">}</span><span style="color:#6aab73;"> / span </span><span style="color:#cf8e6d;">${</span><span style="color:#56a8f5;">physicalTrackSpan</span>(spans.<span style="color:#c77dbb;">value</span>)<span style="color:#cf8e6d;">}</span><span style="color:#6aab73;">`</span>;
+        }
+
+        <span style="color:#cf8e6d;">return</span> <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">gridColumnCount</span>() !== <span style="color:#cf8e6d;">null</span> &amp;&amp; <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">effectiveSpan</span>() &gt; <span style="color:#2aacb8;">1</span>
+            ? <span style="color:#6aab73;">'2 / -1'</span>
+            : <span style="color:#cf8e6d;">null</span>;
+    });
+    <span style="color:#5f826b;">/** Effective span after accounting for the field's start and grid width. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">effectiveSpan</span> = <span style="color:#56a8f5;">computed</span>&lt;<span style="color:#cf8e6d;">number</span>&gt;(() =&gt; {
+        <span style="color:#cf8e6d;">const</span> span = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">span</span>();
+        <span style="color:#cf8e6d;">const</span> columnCount = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">gridColumnCount</span>();
+        <span style="color:#cf8e6d;">const</span> startColumn = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">column</span>() ?? <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">automaticColumn</span>();
+        <span style="color:#cf8e6d;">if</span> (columnCount === <span style="color:#cf8e6d;">null</span> || startColumn === <span style="color:#cf8e6d;">null</span> || startColumn &gt; columnCount) {
+            <span style="color:#cf8e6d;">return</span> span === <span style="color:#6aab73;">'row'</span> ? <span style="color:#2aacb8;">1</span> : span;
+        }
+
+        <span style="color:#cf8e6d;">const</span> availableColumns = columnCount - startColumn + <span style="color:#2aacb8;">1</span>;
+        <span style="color:#cf8e6d;">return</span> span === <span style="color:#6aab73;">'row'</span>
+            ? availableColumns
+            : Math.<span style="color:#56a8f5;">min</span>(span, availableColumns);
+    });
+    <span style="color:#5f826b;">/** Normalized logical label/value regions for an explicitly split field. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#cf8e6d;">readonly</span> <span style="color:#c77dbb;">resolvedPartSpans</span> = <span style="color:#56a8f5;">computed</span>(() =&gt; {
+        <span style="color:#cf8e6d;">const</span> fieldSpan = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">effectiveSpan</span>();
+        <span style="color:#cf8e6d;">const</span> requestedLabelSpan = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">labelSpan</span>();
+        <span style="color:#cf8e6d;">const</span> requestedValueSpan = <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">valueSpan</span>();
+        <span style="color:#cf8e6d;">if</span> (
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">gridColumnCount</span>() === <span style="color:#cf8e6d;">null</span> ||
+            fieldSpan &lt; <span style="color:#2aacb8;">2</span> ||
+            (requestedLabelSpan === <span style="color:#cf8e6d;">null</span> &amp;&amp; requestedValueSpan === <span style="color:#cf8e6d;">null</span>)
+        ) {
+            <span style="color:#cf8e6d;">return</span> <span style="color:#cf8e6d;">null</span>;
+        }
+
+        <span style="color:#cf8e6d;">if</span> (requestedLabelSpan === <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#cf8e6d;">const</span> value = Math.<span style="color:#56a8f5;">min</span>(requestedValueSpan ?? <span style="color:#2aacb8;">1</span>, fieldSpan - <span style="color:#2aacb8;">1</span>);
+            <span style="color:#cf8e6d;">return</span> {<span style="color:#c77dbb;">label</span>: fieldSpan - value, value};
+        }
+
+        <span style="color:#cf8e6d;">const</span> label = Math.<span style="color:#56a8f5;">min</span>(requestedLabelSpan, fieldSpan - <span style="color:#2aacb8;">1</span>);
+        <span style="color:#cf8e6d;">const</span> value = Math.<span style="color:#56a8f5;">min</span>(requestedValueSpan ?? fieldSpan - label, fieldSpan - label);
+        <span style="color:#cf8e6d;">return</span> {label, value};
+    });
+
+    <span style="color:#5f826b;">/**
+     * Initializes projected-content synchronization and, after rendering,
+     * joins the grid that lays the field out, or measures label stacking for a
+     * field on its own, again whenever its font weights change. Removes
+     * observers and leaves the grid when the component is destroyed.
+     */</span>
+    <span style="color:#cf8e6d;">constructor</span>() {
+        <span style="color:#56a8f5;">afterNextRender</span>(() =&gt; {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncFieldParts</span>();
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">contentObserver</span> = <span style="color:#cf8e6d;">new</span> MutationObserver(() =&gt; <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncFieldParts</span>());
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">contentObserver</span>.<span style="color:#56a8f5;">observe</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>, {
+                <span style="color:#c77dbb;">childList</span>: <span style="color:#cf8e6d;">true</span>,
+                <span style="color:#c77dbb;">subtree</span>: <span style="color:#cf8e6d;">true</span>
+            });
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">joinLayout</span>();
+        });
+
+        <span style="color:#7a7e85;">// A grid tracks its fields' font weights itself.</span>
+        <span style="color:#56a8f5;">effect</span>(() =&gt; {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">labelFontWeight</span>();
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">valueFontWeight</span>();
+            <span style="color:#56a8f5;">untracked</span>(() =&gt; <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">refit</span>());
+        });
+
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">destroyRef</span>.<span style="color:#56a8f5;">onDestroy</span>(() =&gt; {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">contentObserver</span>?.<span style="color:#56a8f5;">disconnect</span>();
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">stopObservingInlineSize</span>?.();
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutGrid</span>?.<span style="color:#56a8f5;">removeField</span>(<span style="color:#cf8e6d;">this</span>);
+        });
+    }
+
+    <span style="color:#5f826b;">/** Host element used by the owning grid to find the flow the field is in. */</span>
+    <span style="color:#56a8f5;">getHostElement</span>(): HTMLElement {
+        <span style="color:#cf8e6d;">return</span> <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>;
+    }
+
+    <span style="color:#5f826b;">/** Applies automatic placement context from the nearest form-field grid. */</span>
+    <span style="color:#56a8f5;">setGridContext</span>(automaticColumn: <span style="color:#cf8e6d;">number</span> | <span style="color:#cf8e6d;">null</span>, columnCount: <span style="color:#cf8e6d;">number</span>): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticColumn</span>.<span style="color:#56a8f5;">set</span>(automaticColumn);
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">gridColumnCount</span>.<span style="color:#56a8f5;">set</span>(columnCount);
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncGridPlacementStyles</span>();
+    }
+
+    <span style="color:#5f826b;">/** Applies placement immediately so same-frame overflow checks see the new layout. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">syncGridPlacementStyles</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">setHostStyle</span>(<span style="color:#6aab73;">'--ims-form-grid-column-start'</span>, <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">gridColumn</span>());
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">setHostStyle</span>(<span style="color:#6aab73;">'--ims-form-grid-column-track-span'</span>, <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">gridColumnTrackSpan</span>());
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">setHostStyle</span>(<span style="color:#6aab73;">'--ims-form-label-grid-column'</span>, <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">labelGridColumn</span>());
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">setHostStyle</span>(<span style="color:#6aab73;">'--ims-form-value-grid-column'</span>, <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">valueGridColumn</span>());
+    }
+
+    <span style="color:#5f826b;">/** Sets or removes one internal CSS custom property on the field host. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">setHostStyle</span>(property: <span style="color:#cf8e6d;">string</span>, value: <span style="color:#cf8e6d;">string</span> | <span style="color:#cf8e6d;">null</span>): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">if</span> (value === <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">style</span>.<span style="color:#56a8f5;">removeProperty</span>(property);
+            <span style="color:#cf8e6d;">return</span>;
+        }
+
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">style</span>.<span style="color:#56a8f5;">setProperty</span>(property, value);
+    }
+
+    <span style="color:#5f826b;">/**
+     * Joins the grid that lays this field out, directly or through a row,
+     * notes the standalone row that lays it out, or keeps a field on its own
+     * stacked while it is too narrow for its label and value side by side.
+     *
+     * The grid is found through the rendered layout rather than the template,
+     * so an element with `display: contents` in between, such as the host of
+     * a component that groups fields, still leaves the field in the grid. A
+     * grid or row measures for the fields it lays out, so they flip together.
+     * An `ims-grid` cell sizes its own content, so a field there never stacks.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">joinLayout</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">const</span> grid = <span style="color:#56a8f5;">findLayoutGrid</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>);
+        <span style="color:#cf8e6d;">if</span> (grid !== <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#56a8f5;">setAttribute</span>(SUBGRID_ATTRIBUTE, <span style="color:#6aab73;">''</span>);
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutGrid</span> = grid;
+            grid.<span style="color:#56a8f5;">addField</span>(<span style="color:#cf8e6d;">this</span>);
+            <span style="color:#cf8e6d;">return</span>;
+        }
+
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutRow</span> = <span style="color:#56a8f5;">findLayoutRow</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>);
+        <span style="color:#cf8e6d;">if</span> (<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutRow</span> !== <span style="color:#cf8e6d;">null</span> || <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#56a8f5;">closest</span>(<span style="color:#6aab73;">'ims-grid-cell'</span>)) {
+            <span style="color:#cf8e6d;">return</span>;
+        }
+
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">stopObservingInlineSize</span> = <span style="color:#56a8f5;">observeInlineSize</span>(
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>,
+            () =&gt; <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncStacking</span>()
+        );
+        <span style="color:#cf8e6d;">void</span> <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">ownerDocument</span>.<span style="color:#c77dbb;">fonts</span>?.<span style="color:#c77dbb;">ready</span>.<span style="color:#56a8f5;">then</span>(() =&gt; {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncStacking</span>();
+        });
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncStacking</span>();
+    }
+
+    <span style="color:#5f826b;">/**
+     * Measures label stacking again after a change that alters the field's
+     * natural width without resizing it, such as its font weights.
+     *
+     * A standalone row measures for its fields. A field in a grid is measured
+     * by the grid, and one in an `ims-grid` cell never stacks.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">refit</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">if</span> (<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutRow</span> !== <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">layoutRow</span>.<span style="color:#56a8f5;">refit</span>();
+        } <span style="color:#cf8e6d;">else</span> <span style="color:#cf8e6d;">if</span> (<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">stopObservingInlineSize</span> !== <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#56a8f5;">afterNextRender</span>(() =&gt; <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncStacking</span>(), {<span style="color:#c77dbb;">injector</span>: <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">injector</span>});
+        }
+    }
+
+    <span style="color:#5f826b;">/**
+     * Stacks the label above the value when the two cannot sit side by side
+     * at their natural widths.
+     *
+     * The field is measured with both tracks at `max-content`. The measurement
+     * template is removed again before the field is painted.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">syncStacking</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">const</span> host = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>;
+        host.<span style="color:#56a8f5;">removeAttribute</span>(STACKED_ATTRIBUTE);
+        host.<span style="color:#c77dbb;">style</span>.<span style="color:#c77dbb;">gridTemplateColumns</span> = <span style="color:#6aab73;">'max-content max-content'</span>;
+        <span style="color:#cf8e6d;">const</span> stacked = <span style="color:#56a8f5;">overflowsInline</span>(host);
+        host.<span style="color:#c77dbb;">style</span>.<span style="color:#56a8f5;">removeProperty</span>(<span style="color:#6aab73;">'grid-template-columns'</span>);
+        host.<span style="color:#56a8f5;">toggleAttribute</span>(STACKED_ATTRIBUTE, stacked);
+    }
+
+    <span style="color:#5f826b;">/**
+     * Resolves the current main label from direct projected children.
+     *
+     * An explicit `[imsFormFieldLabel]` wins over an unmarked native `label`.
+     * If dynamic content changes the selected label, any association generated
+     * for the previous label is removed before the new label is synchronized.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">syncFieldParts</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">const</span> directChildren = Array.<span style="color:#56a8f5;">from</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">children</span>)
+            .<span style="color:#56a8f5;">filter</span>((element): element is HTMLElement =&gt; element <span style="color:#cf8e6d;">instanceof</span> HTMLElement);
+        <span style="color:#cf8e6d;">const</span> labelElements = directChildren.<span style="color:#56a8f5;">filter</span>((element) =&gt;
+            element <span style="color:#cf8e6d;">instanceof</span> HTMLLabelElement ||
+            element.<span style="color:#56a8f5;">hasAttribute</span>(<span style="color:#6aab73;">'imsFormFieldLabel'</span>)
+        );
+        <span style="color:#cf8e6d;">const</span> label = labelElements.<span style="color:#56a8f5;">find</span>((element) =&gt;
+            element.<span style="color:#56a8f5;">hasAttribute</span>(<span style="color:#6aab73;">'imsFormFieldLabel'</span>)
+        ) ?? labelElements[<span style="color:#2aacb8;">0</span>] ?? <span style="color:#cf8e6d;">null</span>;
+
+        <span style="color:#cf8e6d;">if</span> (<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">mainLabel</span> !== label) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">clearLabelAssociation</span>();
+        }
+
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">mainLabel</span> = label;
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncMainLabel</span>();
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncHints</span>();
+    }
+
+    <span style="color:#5f826b;">/**
+     * Associates the main native label with its target control.
+     *
+     * An explicit consumer-provided `for` attribute is resolved and retained.
+     * Otherwise the first supported control belonging to this field receives a
+     * generated id and becomes the automatic target.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">syncMainLabel</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">const</span> label = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">mainLabel</span>;
+        <span style="color:#cf8e6d;">if</span> (!(label <span style="color:#cf8e6d;">instanceof</span> HTMLLabelElement)) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">clearLabelAssociation</span>();
+            <span style="color:#cf8e6d;">return</span>;
+        }
+
+        <span style="color:#cf8e6d;">const</span> explicitFor = label.<span style="color:#56a8f5;">getAttribute</span>(<span style="color:#6aab73;">'for'</span>);
+        <span style="color:#cf8e6d;">const</span> hasExplicitTarget = explicitFor !== <span style="color:#cf8e6d;">null</span> &amp;&amp; explicitFor !== <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticLabelFor</span>;
+        <span style="color:#cf8e6d;">const</span> target = hasExplicitTarget
+            ? <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">findControlById</span>(explicitFor)
+            : <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">findFirstLabelableControl</span>();
+
+        <span style="color:#cf8e6d;">if</span> (!target) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">clearLabelAssociation</span>();
+            <span style="color:#cf8e6d;">return</span>;
+        }
+
+        <span style="color:#cf8e6d;">if</span> (!hasExplicitTarget &amp;&amp; target.<span style="color:#56a8f5;">hasAttribute</span>(<span style="color:#6aab73;">'data-ims-labelled-group'</span>)) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">syncGroupLabel</span>(label, target);
+            <span style="color:#cf8e6d;">return</span>;
+        }
+
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">clearGroupLabel</span>();
+
+        <span style="color:#cf8e6d;">if</span> (!target.<span style="color:#c77dbb;">id</span>) {
+            target.<span style="color:#c77dbb;">id</span> = <span style="color:#6aab73;">`ims-form-control-</span><span style="color:#cf8e6d;">${</span>nextFormControlId++<span style="color:#cf8e6d;">}</span><span style="color:#6aab73;">`</span>;
+        }
+
+        <span style="color:#cf8e6d;">if</span> (!hasExplicitTarget) {
+            label.<span style="color:#c77dbb;">htmlFor</span> = target.<span style="color:#c77dbb;">id</span>;
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticLabelFor</span> = target.<span style="color:#c77dbb;">id</span>;
+        } <span style="color:#cf8e6d;">else</span> {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticLabelFor</span> = <span style="color:#cf8e6d;">null</span>;
+        }
+    }
+
+    <span style="color:#5f826b;">/** Finds an explicitly referenced control only when it belongs to this field. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">findControlById</span>(id: <span style="color:#cf8e6d;">string</span>): HTMLElement | <span style="color:#cf8e6d;">null</span> {
+        <span style="color:#cf8e6d;">const</span> target = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#c77dbb;">ownerDocument</span>.<span style="color:#56a8f5;">getElementById</span>(id);
+        <span style="color:#cf8e6d;">return</span> target <span style="color:#cf8e6d;">instanceof</span> HTMLElement &amp;&amp; <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">belongsToThisField</span>(target) ? target : <span style="color:#cf8e6d;">null</span>;
+    }
+
+    <span style="color:#5f826b;">/**
+     * Names a grouped control, such as `ims-radio-group`, with the main label.
+     *
+     * A group is not labelable: `for` would point at its first option, so a
+     * click on the field label would select that option and a screen reader
+     * would read the field label as that option's name. The label id is added
+     * to the group's `aria-labelledby` instead, next to any consumer ids.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">syncGroupLabel</span>(label: HTMLLabelElement, group: HTMLElement): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">if</span> (<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticLabelFor</span> !== <span style="color:#cf8e6d;">null</span> &amp;&amp; label.<span style="color:#c77dbb;">htmlFor</span> === <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticLabelFor</span>) {
+            label.<span style="color:#56a8f5;">removeAttribute</span>(<span style="color:#6aab73;">'for'</span>);
+        }
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticLabelFor</span> = <span style="color:#cf8e6d;">null</span>;
+
+        <span style="color:#cf8e6d;">if</span> (!label.<span style="color:#c77dbb;">id</span>) {
+            label.<span style="color:#c77dbb;">id</span> = <span style="color:#6aab73;">`ims-form-label-</span><span style="color:#cf8e6d;">${</span>nextFormControlId++<span style="color:#cf8e6d;">}</span><span style="color:#6aab73;">`</span>;
+        }
+
+        <span style="color:#cf8e6d;">if</span> (<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">labelledGroup</span> === group &amp;&amp; <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">labelledGroupReference</span> === label.<span style="color:#c77dbb;">id</span>) {
+            <span style="color:#cf8e6d;">return</span>;
+        }
+
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">clearGroupLabel</span>();
+
+        <span style="color:#cf8e6d;">if</span> (<span style="color:#56a8f5;">addIdReference</span>(group, <span style="color:#6aab73;">'aria-labelledby'</span>, label.<span style="color:#c77dbb;">id</span>)) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">labelledGroup</span> = group;
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">labelledGroupReference</span> = label.<span style="color:#c77dbb;">id</span>;
+        }
+    }
+
+    <span style="color:#5f826b;">/** Removes only the `aria-labelledby` reference added by `syncGroupLabel`. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">clearGroupLabel</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">const</span> group = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">labelledGroup</span>;
+        <span style="color:#cf8e6d;">const</span> reference = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">labelledGroupReference</span>;
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">labelledGroup</span> = <span style="color:#cf8e6d;">null</span>;
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">labelledGroupReference</span> = <span style="color:#cf8e6d;">null</span>;
+        <span style="color:#cf8e6d;">if</span> (group === <span style="color:#cf8e6d;">null</span> || reference === <span style="color:#cf8e6d;">null</span>) <span style="color:#cf8e6d;">return</span>;
+
+        <span style="color:#56a8f5;">removeIdReference</span>(group, <span style="color:#6aab73;">'aria-labelledby'</span>, reference);
+    }
+
+    <span style="color:#5f826b;">/**
+     * Describes the control the main label names with this field's hints.
+     *
+     * Each owned `[imsFormFieldHint]` gets an id when it has none, and the id
+     * is added to the control's `aria-describedby`, next to any the control
+     * already carries, such as an error popover's message. Only ids this
+     * component added are removed again, when a hint goes or the control
+     * changes.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">syncHints</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">const</span> hints = Array.<span style="color:#56a8f5;">from</span>(<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#56a8f5;">querySelectorAll</span>&lt;HTMLElement&gt;(<span style="color:#6aab73;">'[imsFormFieldHint]'</span>))
+            .<span style="color:#56a8f5;">filter</span>((hint) =&gt; <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">belongsToThisField</span>(hint));
+        <span style="color:#cf8e6d;">const</span> control = hints.<span style="color:#c77dbb;">length</span> &gt; <span style="color:#2aacb8;">0</span> ? <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">findLabelTarget</span>() : <span style="color:#cf8e6d;">null</span>;
+        <span style="color:#cf8e6d;">if</span> (control !== <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">describedControl</span>) {
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">clearHintDescription</span>();
+        }
+        <span style="color:#cf8e6d;">if</span> (control === <span style="color:#cf8e6d;">null</span>) <span style="color:#cf8e6d;">return</span>;
+
+        <span style="color:#cf8e6d;">const</span> hintIds = hints.<span style="color:#56a8f5;">map</span>((hint) =&gt; {
+            <span style="color:#cf8e6d;">if</span> (!hint.<span style="color:#c77dbb;">id</span>) {
+                hint.<span style="color:#c77dbb;">id</span> = <span style="color:#6aab73;">`ims-form-hint-</span><span style="color:#cf8e6d;">${</span>nextFormControlId++<span style="color:#cf8e6d;">}</span><span style="color:#6aab73;">`</span>;
+            }
+            <span style="color:#cf8e6d;">return</span> hint.<span style="color:#c77dbb;">id</span>;
+        });
+        <span style="color:#cf8e6d;">for</span> (<span style="color:#cf8e6d;">const</span> id <span style="color:#cf8e6d;">of</span> <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">describedHintIds</span>) {
+            <span style="color:#cf8e6d;">if</span> (!hintIds.<span style="color:#56a8f5;">includes</span>(id)) {
+                <span style="color:#56a8f5;">removeIdReference</span>(control, <span style="color:#6aab73;">'aria-describedby'</span>, id);
+            }
+        }
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">describedHintIds</span> = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">describedHintIds</span>.<span style="color:#56a8f5;">filter</span>((id) =&gt; hintIds.<span style="color:#56a8f5;">includes</span>(id));
+        <span style="color:#cf8e6d;">for</span> (<span style="color:#cf8e6d;">const</span> id <span style="color:#cf8e6d;">of</span> hintIds) {
+            <span style="color:#cf8e6d;">if</span> (<span style="color:#56a8f5;">addIdReference</span>(control, <span style="color:#6aab73;">'aria-describedby'</span>, id)) {
+                <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">describedHintIds</span>.<span style="color:#56a8f5;">push</span>(id);
+            }
+        }
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">describedControl</span> = control;
+    }
+
+    <span style="color:#5f826b;">/** Removes only the `aria-describedby` references added by `syncHints`. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">clearHintDescription</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">const</span> control = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">describedControl</span>;
+        <span style="color:#cf8e6d;">const</span> ids = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">describedHintIds</span>;
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">describedControl</span> = <span style="color:#cf8e6d;">null</span>;
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">describedHintIds</span> = [];
+        <span style="color:#cf8e6d;">if</span> (control === <span style="color:#cf8e6d;">null</span>) <span style="color:#cf8e6d;">return</span>;
+
+        <span style="color:#cf8e6d;">for</span> (<span style="color:#cf8e6d;">const</span> id <span style="color:#cf8e6d;">of</span> ids) {
+            <span style="color:#56a8f5;">removeIdReference</span>(control, <span style="color:#6aab73;">'aria-describedby'</span>, id);
+        }
+    }
+
+    <span style="color:#5f826b;">/**
+     * Returns the control the main label names: the target of a consumer's
+     * `for`, or otherwise the first labelable control, which the field labels
+     * itself.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">findLabelTarget</span>(): HTMLElement | <span style="color:#cf8e6d;">null</span> {
+        <span style="color:#cf8e6d;">const</span> label = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">mainLabel</span>;
+        <span style="color:#cf8e6d;">const</span> explicitFor = label <span style="color:#cf8e6d;">instanceof</span> HTMLLabelElement ? label.<span style="color:#56a8f5;">getAttribute</span>(<span style="color:#6aab73;">'for'</span>) : <span style="color:#cf8e6d;">null</span>;
+        <span style="color:#cf8e6d;">return</span> explicitFor !== <span style="color:#cf8e6d;">null</span> &amp;&amp; explicitFor !== <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticLabelFor</span>
+            ? <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">findControlById</span>(explicitFor)
+            : <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">findFirstLabelableControl</span>();
+    }
+
+    <span style="color:#5f826b;">/**
+     * Returns the first supported control descendant owned by this field.
+     *
+     * Supported controls are buttons, non-hidden inputs, selects, and textareas.
+     * A `[data-ims-labelled-group]` element also counts, and because it comes
+     * before its own options in document order, it is found instead of them.
+     *
+     * Two kinds of element are skipped. A focus-mode trigger is an adjacent
+     * action rather than a field's primary control, so a field whose control is
+     * away in a dialog does not adopt its own trigger button. Anything hidden
+     * from assistive technology is skipped for the same reason it is hidden: a
+     * label pointing at it would name a control that, as far as a screen reader
+     * is concerned, is not there.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">findFirstLabelableControl</span>(): HTMLElement | <span style="color:#cf8e6d;">null</span> {
+        <span style="color:#cf8e6d;">const</span> controls = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>.<span style="color:#56a8f5;">querySelectorAll</span>&lt;HTMLElement&gt;(
+            <span style="color:#6aab73;">'[data-ims-labelled-group], button:not([data-ims-focus-mode-trigger]), input:not([type="hidden"]), select, textarea'</span>
+        );
+
+        <span style="color:#cf8e6d;">return</span> Array.<span style="color:#56a8f5;">from</span>(controls).<span style="color:#56a8f5;">find</span>((control) =&gt;
+            <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">belongsToThisField</span>(control) &amp;&amp;
+            control.<span style="color:#56a8f5;">getAttribute</span>(<span style="color:#6aab73;">'aria-hidden'</span>) !== <span style="color:#6aab73;">'true'</span>
+        ) ?? <span style="color:#cf8e6d;">null</span>;
+    }
+
+    <span style="color:#5f826b;">/** Prevents controls inside nested form fields from being claimed by this field. */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">belongsToThisField</span>(control: HTMLElement): <span style="color:#cf8e6d;">boolean</span> {
+        <span style="color:#cf8e6d;">return</span> control.<span style="color:#56a8f5;">closest</span>(<span style="color:#6aab73;">'ims-form-field'</span>) === <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">hostElement</span>;
+    }
+
+    <span style="color:#5f826b;">/**
+     * Removes only the label association generated by this component.
+     *
+     * Consumer-provided `for`, `id`, and `aria-labelledby` values are left intact.
+     */</span>
+    <span style="color:#cf8e6d;">private</span> <span style="color:#56a8f5;">clearLabelAssociation</span>(): <span style="color:#cf8e6d;">void</span> {
+        <span style="color:#cf8e6d;">if</span> (<span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticLabelFor</span> !== <span style="color:#cf8e6d;">null</span>) {
+            <span style="color:#cf8e6d;">const</span> label = <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">mainLabel</span>;
+            <span style="color:#cf8e6d;">if</span> (label <span style="color:#cf8e6d;">instanceof</span> HTMLLabelElement &amp;&amp; label.<span style="color:#c77dbb;">htmlFor</span> === <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticLabelFor</span>) {
+                label.<span style="color:#56a8f5;">removeAttribute</span>(<span style="color:#6aab73;">'for'</span>);
+            }
+        }
+
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#c77dbb;">automaticLabelFor</span> = <span style="color:#cf8e6d;">null</span>;
+        <span style="color:#cf8e6d;">this</span>.<span style="color:#56a8f5;">clearGroupLabel</span>();
+    }
+}
+
+<span style="color:#5f826b;">/** Reads the ids in one of an element's space-delimited ARIA reference attributes. */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">idReferences</span>(element: HTMLElement, attribute: <span style="color:#cf8e6d;">string</span>): <span style="color:#cf8e6d;">string</span>[] {
+    <span style="color:#cf8e6d;">return</span> (element.<span style="color:#56a8f5;">getAttribute</span>(attribute) ?? <span style="color:#6aab73;">''</span>).<span style="color:#56a8f5;">split</span>(<span style="color:#42c3d4;">/\s+/</span>).<span style="color:#56a8f5;">filter</span>(Boolean);
+}
+
+<span style="color:#5f826b;">/**
+ * Adds one id to an ARIA reference attribute, next to the ids already there.
+ * Returns whether it was added, so only a reference this component added is
+ * ever removed again.
+ */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">addIdReference</span>(element: HTMLElement, attribute: <span style="color:#cf8e6d;">string</span>, id: <span style="color:#cf8e6d;">string</span>): <span style="color:#cf8e6d;">boolean</span> {
+    <span style="color:#cf8e6d;">const</span> references = <span style="color:#56a8f5;">idReferences</span>(element, attribute);
+    <span style="color:#cf8e6d;">if</span> (references.<span style="color:#56a8f5;">includes</span>(id)) <span style="color:#cf8e6d;">return</span> <span style="color:#cf8e6d;">false</span>;
+
+    element.<span style="color:#56a8f5;">setAttribute</span>(attribute, [...references, id].<span style="color:#56a8f5;">join</span>(<span style="color:#6aab73;">' '</span>));
+    <span style="color:#cf8e6d;">return</span> <span style="color:#cf8e6d;">true</span>;
+}
+
+<span style="color:#5f826b;">/** Removes one id from an ARIA reference attribute, keeping every other id. */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">removeIdReference</span>(element: HTMLElement, attribute: <span style="color:#cf8e6d;">string</span>, id: <span style="color:#cf8e6d;">string</span>): <span style="color:#cf8e6d;">void</span> {
+    <span style="color:#cf8e6d;">const</span> references = <span style="color:#56a8f5;">idReferences</span>(element, attribute).<span style="color:#56a8f5;">filter</span>((reference) =&gt; reference !== id);
+    <span style="color:#cf8e6d;">if</span> (references.<span style="color:#c77dbb;">length</span> &gt; <span style="color:#2aacb8;">0</span>) {
+        element.<span style="color:#56a8f5;">setAttribute</span>(attribute, references.<span style="color:#56a8f5;">join</span>(<span style="color:#6aab73;">' '</span>));
+    } <span style="color:#cf8e6d;">else</span> {
+        element.<span style="color:#56a8f5;">removeAttribute</span>(attribute);
+    }
+}
+
+<span style="color:#5f826b;">/** Maps a one-based logical field column to its label-track grid line. */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">physicalColumnStart</span>(logicalColumn: <span style="color:#cf8e6d;">number</span>): <span style="color:#cf8e6d;">number</span> {
+    <span style="color:#cf8e6d;">return</span> ((logicalColumn - <span style="color:#2aacb8;">1</span>) * <span style="color:#2aacb8;">3</span>) + <span style="color:#2aacb8;">1</span>;
+}
+
+<span style="color:#5f826b;">/** Returns the number of physical tracks occupied by logical field columns. */</span>
+<span style="color:#cf8e6d;">function</span> <span style="color:#56a8f5;">physicalTrackSpan</span>(logicalSpan: <span style="color:#cf8e6d;">number</span>): <span style="color:#cf8e6d;">number</span> {
+    <span style="color:#cf8e6d;">return</span> (logicalSpan * <span style="color:#2aacb8;">3</span>) - <span style="color:#2aacb8;">1</span>;
+}
+</pre></td></tr></table><div style="font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:12px;line-height:1.35;color:#1f2328;white-space:pre;margin:6px 0 0;">▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+▲▲▲ END OF FILE 2 / 9 · ims-form-field.ts ▲▲▲</div>
+<p style="margin:28px 0 0;font-weight:bold;">END OF EMAIL 1 OF 4</p>
+</div>
+</body></html>

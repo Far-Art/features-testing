@@ -18,6 +18,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["start", "--", "--port", "4323"],
       "port": 4323
+    },
+    {
+      "name": "features-testing-form-weights",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start", "--", "--port", "4324"],
+      "port": 4324
     }
   ]
 }
