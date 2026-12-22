@@ -136,4 +136,11 @@
     --ims-color-search-match: #FFC400;
     // Text and icons displayed on a search match fill.
     --ims-color-on-search-match: var(--ims-color-on-surface);
+
+    // Fill an element flashes when its value changes (`imsValueFlash`). The
+    // flash peaks at this color, then fades back to the element's own
+    // background. A pale amber, and a literal for the same reason as
+    // --search-match: no ramp is amber, and borrowing --warning-* would tie a
+    // neutral "this changed" cue to a status hue.
+    --ims-color-value-changed: #FEF4D7;
 }

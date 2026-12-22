@@ -335,7 +335,11 @@ guarded in:
 <input imsPattern="decimal" imsFormat="###.#" /> <!-- the token wins    -->
 ```
 
-Nothing flows the other way: the guard neither knows nor cares whether a display is there.
+The shape only flows that way: a format never widens or narrows what the guard accepts.
+
+With [`imsFormatPreserveOnFocus`](./ims-format/README.md#preserving-the-format-on-focus) the element
+holds `1,234.00` while it is being edited. The guard is then given the value behind that text, through
+`readThrough()`, and goes on testing `1234`.
 
 ## A zero is selected on focus
 

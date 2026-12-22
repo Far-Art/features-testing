@@ -503,6 +503,24 @@ export class DialogNoteContent implements ImsDialogOnDismiss<NoteDialogResult> {
 }
 
 @Component({
+  selector: 'app-dialog-centered-title-content',
+  standalone: true,
+  imports: [ImsDialogContent, ImsDialogTitle],
+  template: `
+    <ims-dialog-title align="center" icon="verified">Policy renewed</ims-dialog-title>
+
+    <ims-dialog-content>
+      <p>
+        This title is projected by the component with <code>align="center"</code>. It centers on
+        the dialog width, not on the space left beside the X.
+      </p>
+    </ims-dialog-content>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DialogCenteredTitleContent {}
+
+@Component({
   selector: 'app-dialog-toolbar-content',
   standalone: true,
   imports: [ImsDialogContent, ImsDialogTitle, ImsDialogToolbar],
@@ -924,6 +942,23 @@ export class DialogDemo {
     });
   }
 
+  openCenteredTitle(source: 'generated' | 'projected'): void {
+    const config = { direction: 'ltr', width: 'min(30rem, calc(100vw - 2rem))' } as const;
+    const ref =
+      source === 'generated'
+        ? this.dialog
+            .success('The renewal was saved and the customer was notified.')
+            .title('Policy renewed')
+            .titleAlign('center')
+            .config(config)
+            .open()
+        : this.dialog.success(DialogCenteredTitleContent).config(config).open();
+
+    ref.closed.subscribe(() => {
+      this.lastEvent.set(`Centered ${source} title dialog closed.`);
+    });
+  }
+
   openHybridConfirmation(): void {
     const ref = this.dialog
       .warning(DialogRiskContent)
@@ -1011,8 +1046,7 @@ export class DialogDemo {
         { level: 2, message: 'Review the effective date before trying again.' },
       ],
     };
-    const ref = this.dialog
-      .info(output)
+    const ref = (resultCode === 0 ? this.dialog.info(output) : this.dialog.danger(output))
       .title(resultCode === 0 ? 'Successful result output' : 'Failed result output')
       .withIcon(resultCode === 0 ? 'task_alt' : 'error')
       .config({ direction: 'ltr', width: 'min(38rem, calc(100vw - 2rem))' })

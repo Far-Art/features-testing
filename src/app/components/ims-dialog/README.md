@@ -82,12 +82,14 @@ const output: IBaseOutput = {
   ],
 };
 
-dialog.info(output).title('Request result').open();
+dialog.danger(output).title('Request result').open();
 ```
 
 Result styling is derived from `resultCode`: `0` is informational and values
-below `0` are dangerous. A negative result also overrides the complete dialog
-chrome to the danger theme, regardless of which severity method opened it.
+below `0` are dangerous. That styling stays inside the result section. The
+dialog chrome, title, and icon always follow the severity method that opened
+it, so a negative result opened through `warning()` keeps the warning theme;
+call `danger()` when the result should read as an error.
 The code itself is always laid out left to right, so a negative code reads
 `-12` inside an RTL dialog as well.
 Message rows are copied and sorted by `level` in descending order before
@@ -150,6 +152,7 @@ a result, so `error()` returns the reduced `ImsDialogErrorBuilder` surface:
 dialog
   .error(value)
   .title(text)
+  .titleAlign(align)
   .withIcon(name?)
   .withDetails(...lines)
   .inside(className)
@@ -178,7 +181,8 @@ behavior, focus settings, panel classes, providers, and data.
 IMS classes are appended to `panelClass`; they do not replace caller classes.
 
 `height`, `minHeight`, and `maxHeight` size the complete dialog surface, not
-only the overlay pane around it. The content row absorbs the difference: it
+only the overlay pane around it, in any unit, percentages included. The content
+row absorbs the difference: it
 stretches when the content is shorter, keeping the actions at the bottom, and
 scrolls when the content is taller.
 
@@ -217,6 +221,30 @@ call still has a title row:
 
 `title('')` removes the default. Without a title, and without `withIcon()`, the
 shell renders only its small drag strip above the content.
+
+### `titleAlign(align)`
+
+Aligns the generated title. `'start'` is the default; `'center'` centers the
+title text on the full dialog width. The icon stays at the inline start in both
+cases.
+
+```ts
+dialog.danger().title('Delete item?').titleAlign('center').asConfirmation('yes_no').open();
+```
+
+The X close control overlays the inline end of the title row rather than taking
+a column of its own, and the title keeps the X's width clear at its end. A
+centered title is centered on the dialog, not on the space left beside the X
+or after the icon. When it is too long to center without reaching the icon or
+the X, it moves off center as far as it needs to, then truncates before
+either.
+
+The value only applies to the generated title. A component-provided
+`ims-dialog-title` takes its own `align` input:
+
+```html
+<ims-dialog-title align="center" icon="manage_accounts">Edit profile</ims-dialog-title>
+```
 
 ### `withIcon(materialSymbolName?)`
 
@@ -289,7 +317,9 @@ An inside-boundary dialog:
 
 - Opens at the center of the matching element instead of the viewport.
 - Uses that element as its drag boundary.
-- Is capped to the boundary dimensions with a 1rem inset.
+- Is capped to the boundary dimensions with a 1rem inset. A `maxWidth` or
+  `maxHeight` from `config()` is capped by the boundary rather than replaced by
+  it, so a smaller caller maximum still holds.
 - Opens without a backdrop.
 - Repositions with the boundary when the page scrolls.
 - Re-centers on the boundary when its own size changes, such as when content
@@ -380,6 +410,19 @@ readonly dialog unless the parent override is enabled:
 </ims-dialog-content>
 ```
 
+`asReadonly({ locked: true })` locks the content instead. Nothing in it can
+become editable: `ims-readonly-override-parent` has no effect, and
+`ImsDialogRef.setReadonly(false)` leaves it readonly until
+`ImsDialogRef.setLocked(false)` lifts the lock. While locked,
+`ims-dialog-content` carries the `ims-readonly-locked` class and the
+`ims-readonly-lock-provider` attribute. A dialog doesn't inherit the page's
+readonly state, so a dialog opened from a locked page is locked only when the
+caller asks for it:
+
+```ts
+dialog.info(ReviewComponent).asReadonly({ locked: processCanceled() }).open();
+```
+
 The rendered dialog component can inject the live dialog state. It reflects
 changes made through `ImsDialogRef.setReadonly()`:
 
@@ -433,6 +476,9 @@ The package exports four standalone projection components:
 <ims-dialog-actions>Footer actions</ims-dialog-actions>
 ```
 
+`ims-dialog-title` takes an optional `icon` and an `align` of `'start'` (the
+default) or `'center'`; see [`titleAlign(align)`](#titlealignalign).
+
 Import the components used by the supplied standalone component.
 
 ```ts
@@ -479,13 +525,15 @@ and composes the final layout without recreating that component.
 2. If `ims-dialog-content` is supplied, the neutral shell wrapper is flattened
    with `display: contents`; the caller's content component is the only
    `ims-dialog-content` in the rendered structure.
-3. A custom title suppresses the builder-generated title and icon.
+3. A custom title suppresses the builder-generated title, icon, and title
+   alignment.
 4. A custom actions section suppresses the generated actions section. Without
    one, the shell always generates `ims-dialog-actions`; confirmation and
    read-only modes populate it with their default controls.
 5. Toolbars are caller-projected only and occupy a full-width row beneath the
    title. The shell keeps its X close control at the inline end of the title
-   row.
+   row, overlaying the title area; the title reserves the X's width with
+   padding.
 6. Multiple custom sections of the same type are allowed, although normal
    usage should provide at most one title, content section, and action section.
 
@@ -564,6 +612,7 @@ The reference exposes:
 ```ts
 dialogRef.close(result?);
 dialogRef.setReadonly(state?);
+dialogRef.setLocked(state?);
 dialogRef.closed;
 dialogRef.panelElement;
 ```
@@ -572,6 +621,10 @@ dialogRef.panelElement;
 editable state. It can be used on any open dialog, including one that was not
 configured with `asReadonly()`. The content and generated actions update in
 place, while the title, toolbar, and close control remain interactive.
+
+`setLocked()` locks the content the way `asReadonly({ locked: true })` does;
+pass `false` to unlock it. A locked dialog is readonly whatever `setReadonly()`
+last set, and unlocking returns it to that state.
 
 `panelElement` is the `.cdk-overlay-pane` HTML element containing the dialog
 shell. It can be used for scoped measurements, observation, or imperative
@@ -685,7 +738,9 @@ The stylesheet provides:
 - Info, success, warning, and danger accent tokens.
 - Responsive width and viewport-height constraints.
 - Logical properties for LTR and RTL layouts.
-- Title, toolbar, content, and action grid areas.
+- Title, toolbar, content, and action grid areas. The X close control shares
+  the title area; `--ims-dialog-close-reserve` on `.ims-dialog__surface` is the
+  space the title keeps clear for it.
 - Focus-visible states and reduced-motion behavior.
 - Overlay elevation and entry animation.
 
@@ -726,6 +781,12 @@ A `width` from `config()` fixes the width and drops the 30rem minimum. A
 `maxWidth` replaces the maximum, including the 42rem text limit, and a
 `minWidth` replaces the minimum. The default minimum never exceeds the maximum,
 so a smaller `maxWidth` or `inside()` boundary still holds.
+
+An `inside()` boundary replaces the viewport maximums with the boundary's
+dimensions. A `maxWidth` or `maxHeight` from `config()` is combined with them
+through `min()` rather than discarded, so `width: '100%'` with
+`maxWidth: '20rem'` opens 20rem wide inside a wider boundary and no wider than
+the boundary inside a narrower one.
 
 The no-op scroll strategy is intentional: CDK's default blocking strategy
 fixes the document root and can visibly shift page geometry, particularly in

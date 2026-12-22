@@ -66,6 +66,13 @@ export const routes: Routes = [
             import('./pages/dock-demo/dock-demo').then((module) => module.DockDemo)
     },
     {
+        path: 'process-toolbar',
+        loadComponent: () =>
+            import('./pages/process-toolbar-demo/process-toolbar-demo').then(
+                (module) => module.ProcessToolbarDemo
+            )
+    },
+    {
         path: 'readonly',
         loadComponent: () =>
             import('./pages/readonly-demo/readonly-demo').then((module) => module.ReadonlyDemo)
@@ -93,6 +100,11 @@ export const routes: Routes = [
             import('./pages/format-demo/format-demo').then((module) => module.FormatDemo)
     },
     {
+        path: 'value-flash',
+        loadComponent: () =>
+            import('./pages/value-flash-demo/value-flash-demo').then((module) => module.ValueFlashDemo)
+    },
+    {
         path: 'text-truncate',
         loadComponent: () =>
             import('./pages/text-truncate-demo/text-truncate-demo').then(
@@ -114,6 +126,13 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./pages/expansion-panel-demo/expansion-panel-demo').then(
                 (module) => module.ExpansionPanelDemo
+            )
+    },
+    {
+        path: 'dropdown-panel',
+        loadComponent: () =>
+            import('./pages/dropdown-panel-demo/dropdown-panel-demo').then(
+                (module) => module.DropdownPanelDemo
             )
     },
     {

@@ -19,6 +19,7 @@ export class ImsDialogRef<R = unknown> {
     private readonly dialogRef: DialogRefAdapter,
     confirmation: boolean,
     private readonly readonlyState: WritableSignal<boolean> = signal(false),
+    private readonly lockedState: WritableSignal<boolean> = signal(false),
   ) {
     this.panelElement = dialogRef.overlayRef.overlayElement;
     this.closed = (
@@ -40,9 +41,21 @@ export class ImsDialogRef<R = unknown> {
    * Updates the dialog's live readonly state.
    *
    * Readonly affects the dialog content and generated actions while leaving
-   * the title, toolbar, and close control interactive.
+   * the title, toolbar, and close control interactive. While the dialog is
+   * locked, `false` takes effect only once the lock is lifted.
    */
   setReadonly(state = true): void {
     this.readonlyState.set(state);
+  }
+
+  /**
+   * Locks or unlocks the dialog's content.
+   *
+   * A locked dialog is readonly whatever `setReadonly()` or its content asks
+   * for, and `ims-readonly-override-parent` has no effect inside it. Unlocking
+   * returns it to the state `setReadonly()` last set.
+   */
+  setLocked(state = true): void {
+    this.lockedState.set(state);
   }
 }

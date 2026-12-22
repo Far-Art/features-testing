@@ -11,6 +11,10 @@ import { IMS_READONLY_STATE } from '../../shared/readonly.directive';
  * this node lets the button on the same host resolve an editable scope while
  * every other descendant of the real provider stays readonly.
  *
+ * It opts out of an `ims-readonly-locked` scope too: the trigger only opens a
+ * view of the field. `ImsFocusMode` reads the locked scope's readonly state
+ * from its own injector, so the dialog it opens still offers only Close.
+ *
  * The `data-ims-focus-mode-trigger` marker also keeps `ImsFormField` from
  * adopting this button as a field's labelable control.
  */
@@ -20,7 +24,7 @@ import { IMS_READONLY_STATE } from '../../shared/readonly.directive';
   providers: [
     {
       provide: IMS_READONLY_STATE,
-      useValue: { readonlySignal: signal(false) },
+      useValue: { readonlySignal: signal(false), lockedSignal: signal(false) },
     },
   ],
   host: {

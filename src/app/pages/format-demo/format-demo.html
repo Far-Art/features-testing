@@ -61,7 +61,7 @@
           #currencyField
           imsInput
           imsFormatCurrency
-          showSymbol
+          imsFormatCurrencyShowSymbol
           dir="ltr"
           autocomplete="off"
           placeholder="1234.5"
@@ -75,6 +75,66 @@
         <span class="format-demo__readout format-demo__readout--model">
           <span>מודל</span>
           <code dir="ltr">{{ currencyValue() || '—' }}</code>
+        </span>
+      </label>
+    </div>
+  </section>
+
+  <section class="format-demo__preserved" aria-labelledby="format-preserved-title">
+    <div class="format-demo__section-heading">
+      <p class="format-demo__eyebrow">imsFormatPreserveOnFocus</p>
+      <h2 id="format-preserved-title">נשאר מפורמט גם בזמן ההקלדה</h2>
+      <p>
+        עם <code dir="ltr">imsFormatPreserveOnFocus</code> השדה לא חוזר לערך הגולמי במיקוד: המפרידים,
+        השבר והסימן נשארים, והתצוגה מתעדכנת עם כל הקשה. המודל ממשיך לקבל מספר נקי, בלי האפסים
+        שהטוקן השלים.
+      </p>
+    </div>
+
+    <div class="format-demo__playground-grid">
+      <label class="format-demo__field">
+        <span class="format-demo__field-label">סכום עשרוני שמור</span>
+        <input
+          #preservedField
+          imsInput
+          dir="ltr"
+          autocomplete="off"
+          imsPattern="decimal"
+          imsFormat
+          imsFormatPreserveOnFocus
+          [ngModel]="preservedValue()"
+          (ngModelChange)="preservedValue.set($event)"
+        />
+        <span class="format-demo__readout">
+          <span>תצוגה</span>
+          <code dir="ltr">{{ preservedDisplay() || '—' }}</code>
+        </span>
+        <span class="format-demo__readout format-demo__readout--model">
+          <span>מודל</span>
+          <code dir="ltr">{{ preservedValue() || '—' }}</code>
+        </span>
+      </label>
+
+      <label class="format-demo__field">
+        <span class="format-demo__field-label">שדה מטבע</span>
+        <input
+          #preservedCurrencyField
+          imsInput
+          imsFormatCurrency
+          imsFormatCurrencyShowSymbol
+          imsFormatPreserveOnFocus
+          dir="ltr"
+          autocomplete="off"
+          [ngModel]="preservedCurrencyValue()"
+          (ngModelChange)="preservedCurrencyValue.set($event)"
+        />
+        <span class="format-demo__readout">
+          <span>תצוגה</span>
+          <code dir="ltr">{{ preservedCurrencyDisplay() || '—' }}</code>
+        </span>
+        <span class="format-demo__readout format-demo__readout--model">
+          <span>מודל</span>
+          <code dir="ltr">{{ preservedCurrencyValue() || '—' }}</code>
         </span>
       </label>
     </div>
@@ -114,7 +174,7 @@
       <p class="format-demo__eyebrow">Currency</p>
       <h2 id="format-currency-title">מטבע היא דירקטיבה נפרדת</h2>
       <p>
-        <code>imsFormatCurrency</code> קובעת <code dir="ltr">#,###.##</code>, ועם <code dir="ltr">showSymbol</code> גם מוסיפה סימן: שקל לפני המספר, כל סימן אחר אחריו.
+        <code>imsFormatCurrency</code> קובעת <code dir="ltr">#,###.##</code>, ועם <code dir="ltr">imsFormatCurrencyShowSymbol</code> גם מוסיפה סימן: שקל לפני המספר, כל סימן אחר אחריו.
         הסימן נוסף כטקסט רגיל ולא דרך <code>Intl</code>, שהיה עוטף אותו בסימני
         <code dir="ltr">U+200F</code> — תווים בלתי נראים שהיו יושבים בתוך שדה עריכה ונוסעים עם כל
         העתקה ממנו.
@@ -131,7 +191,7 @@
             dir="ltr"
             autocomplete="off"
             [imsFormatCurrency]="card.symbol"
-            [showSymbol]="card.showSymbol"
+            [imsFormatCurrencyShowSymbol]="card.showSymbol"
             [value]="card.seed"
           />
           <p>{{ card.hint }}</p>

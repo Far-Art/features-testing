@@ -18,6 +18,11 @@
 
   .ims-datepicker__input {
     flex: 1 1 auto;
+    // A percentage leaves the input's default width as the field's natural
+    // width, but takes it out of the field's minimum, which an input otherwise
+    // never goes below. A stretched datepicker can then be squeezed to the
+    // host's 10.5ch floor, as an automatic grid track needs it to be.
+    inline-size: 100%;
     min-inline-size: 0;
     padding-block: 0;
     // Padding only where the text sits. The input is ltr (below), so its
@@ -29,8 +34,9 @@
     color: inherit;
     font: inherit;
     // After the `font` shorthand, which resets it.
-    font-size: 0.9em;
-    letter-spacing: 0.02em;
+    font-size: 0.86em;
+    // Opens a small gap between the digits and the `/` separators.
+    letter-spacing: 0.06em;
     // Dates read left to right in either page direction. `end` resolves
     // against this input's own ltr direction, so the text sits on the right.
     direction: ltr;

@@ -66,6 +66,8 @@ export class FormatDemo {
   readonly playgroundValue = signal('1234.56');
   readonly currencyValue = signal('1234.5');
   readonly guardedValue = signal('1234.56');
+  readonly preservedValue = signal('1234567.5');
+  readonly preservedCurrencyValue = signal('1234.5');
 
   /** Feeds the pipe examples, which never touch a field at all. */
   readonly total = 1234567.891;
@@ -116,15 +118,15 @@ export class FormatDemo {
       title: 'שקל',
       symbol: '',
       showSymbol: true,
-      source: 'imsFormatCurrency showSymbol',
+      source: 'imsFormatCurrency imsFormatCurrencyShowSymbol',
       seed: '1234.5',
-      hint: 'showSymbol מוסיף את הסימן, ובלי ערך לתכונה הוא ₪ — ושקל נכתב לפני המספר.',
+      hint: 'imsFormatCurrencyShowSymbol מוסיף את הסימן, ובלי ערך לתכונה הוא ₪ — ושקל נכתב לפני המספר.',
     },
     {
       title: 'דולר',
       symbol: '$',
       showSymbol: true,
-      source: 'imsFormatCurrency="$" showSymbol',
+      source: 'imsFormatCurrency="$" imsFormatCurrencyShowSymbol',
       seed: '1234.5',
       hint: 'ערך התכונה הוא הסימן. הצורה המספרית לא משתנה.',
     },
@@ -132,7 +134,7 @@ export class FormatDemo {
       title: 'אירו',
       symbol: '€',
       showSymbol: true,
-      source: 'imsFormatCurrency="€" showSymbol',
+      source: 'imsFormatCurrency="€" imsFormatCurrencyShowSymbol',
       seed: '99',
       hint: 'כל סימן שאינו שקל נוסף בסוף, כטקסט רגיל בלי סימני כיווניות נסתרים.',
     },
@@ -142,11 +144,16 @@ export class FormatDemo {
   private readonly currencyField =
     viewChild.required<ElementRef<HTMLInputElement>>('currencyField');
   private readonly guardedField = viewChild.required<ElementRef<HTMLInputElement>>('guardedField');
+  private readonly preservedField = viewChild.required<ElementRef<HTMLInputElement>>('preservedField');
+  private readonly preservedCurrencyField =
+    viewChild.required<ElementRef<HTMLInputElement>>('preservedCurrencyField');
 
   /** What each field is actually showing, read back from the DOM after every render. */
   readonly numberDisplay = signal('');
   readonly currencyDisplay = signal('');
   readonly guardedDisplay = signal('');
+  readonly preservedDisplay = signal('');
+  readonly preservedCurrencyDisplay = signal('');
 
   constructor() {
     // The directives write the display outside the template, so the only honest way to show what
@@ -156,6 +163,8 @@ export class FormatDemo {
       this.numberDisplay.set(this.numberField().nativeElement.value);
       this.currencyDisplay.set(this.currencyField().nativeElement.value);
       this.guardedDisplay.set(this.guardedField().nativeElement.value);
+      this.preservedDisplay.set(this.preservedField().nativeElement.value);
+      this.preservedCurrencyDisplay.set(this.preservedCurrencyField().nativeElement.value);
     });
   }
 }

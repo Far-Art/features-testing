@@ -5,7 +5,9 @@ import {
   ImsDialogContentType,
   ImsDialogMode,
   ImsDialogOpenOptions,
+  ImsDialogReadonlyOptions,
   ImsDialogSeverity,
+  ImsDialogTitleAlign,
 } from './ims-dialog.types';
 
 export interface ImsDialogBuilderHost {
@@ -28,6 +30,15 @@ export interface ImsDialogErrorBuilder {
    * @returns This builder for continued chaining.
    */
   title(text: string): ImsDialogErrorBuilder;
+
+  /**
+   * Aligns the generated title.
+   *
+   * @param align `'center'` centers the title text on the dialog width,
+   * with the icon kept at the inline start; `'start'` is the default.
+   * @returns This builder for continued chaining.
+   */
+  titleAlign(align: ImsDialogTitleAlign): ImsDialogErrorBuilder;
 
   /**
    * Adds an icon to the generated title.
@@ -84,10 +95,12 @@ export class ImsDialogBuilder<C = unknown, Confirmation extends boolean = false>
   private hasCustomData = false;
   private dialogConfig: ImsDialogConfig<unknown> = {};
   private dialogTitle = '';
+  private dialogTitleAlign: ImsDialogTitleAlign = 'start';
   private hasIcon = false;
   private materialIconName: string | null = null;
   private readonly detailLines: string[] = [];
   private dialogMode: ImsDialogMode = 'standard';
+  private locked = false;
   private labels: ImsDialogConfirmationLabels | null = null;
   private insideClassName: string | null = null;
 
@@ -144,6 +157,21 @@ export class ImsDialogBuilder<C = unknown, Confirmation extends boolean = false>
    */
   title(text: string): ImsDialogBuilder<C, Confirmation> {
     this.dialogTitle = text;
+    return this;
+  }
+
+  /**
+   * Aligns the generated title.
+   *
+   * The value is ignored when the supplied component renders its own
+   * `ims-dialog-title`; that title takes its `align` input instead.
+   *
+   * @param align `'center'` centers the title text on the dialog width,
+   * with the icon kept at the inline start; `'start'` is the default.
+   * @returns This builder for continued chaining.
+   */
+  titleAlign(align: ImsDialogTitleAlign): ImsDialogBuilder<C, Confirmation> {
+    this.dialogTitleAlign = align;
     return this;
   }
 
@@ -219,13 +247,16 @@ export class ImsDialogBuilder<C = unknown, Confirmation extends boolean = false>
    * `ims-dialog-actions`. The readonly state is provided only to
    * `ims-dialog-content`, leaving the title, toolbar, and actions interactive.
    *
+   * @param options `locked: true` locks the content readonly, so nothing in it
+   * can become editable until `ImsDialogRef.setLocked(false)`.
    * @returns This builder for continued chaining.
    */
-  asReadonly(): ImsDialogBuilder<C, Confirmation> {
+  asReadonly(options: ImsDialogReadonlyOptions = {}): ImsDialogBuilder<C, Confirmation> {
     this.dialogMode =
       this.dialogMode === 'confirmation' || this.dialogMode === 'confirmation-readonly'
         ? 'confirmation-readonly'
         : 'readonly';
+    this.locked = options.locked ?? false;
     return this;
   }
 
@@ -244,9 +275,11 @@ export class ImsDialogBuilder<C = unknown, Confirmation extends boolean = false>
       content: this.content,
       details: [...this.detailLines],
       title: this.dialogTitle,
+      titleAlign: this.dialogTitleAlign,
       iconRequested: this.hasIcon,
       iconName: this.materialIconName ?? this.defaultIconName,
       mode: this.dialogMode,
+      locked: this.locked,
       confirmationLabels: this.labels,
       data: this.customData,
       hasData: this.hasCustomData,

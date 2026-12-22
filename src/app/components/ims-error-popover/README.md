@@ -56,6 +56,16 @@ there. When the popover first appears beneath a stationary pointer, the initial
 entry is ignored until the pointer leaves once. Angular disabled state, native disabled state, and the
 nearest `ims-readonly` provider all suppress the popover.
 
+## When the field is hidden
+
+The popover shows only beside a field that can be seen. It closes when a closing
+row, panel or tab hides its field, and an error on a field that is already
+hidden opens nothing. If the field comes back while its message is still due,
+because the time is not up or the field has focus, the message comes back too.
+
+A field that the page has been scrolled past is not hidden: its popover stays, at
+the edge of the window. One scrolled out of a container inside the page is.
+
 ## Whose error it is
 
 A form that opens with its required fields empty is not telling the user off for

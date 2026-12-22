@@ -3,7 +3,7 @@ import { Directionality } from '@angular/cdk/bidi';
 import { coerceCssPixelValue } from '@angular/cdk/coercion';
 import { Overlay } from '@angular/cdk/overlay';
 import { DOCUMENT } from '@angular/common';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   ImsDialogBuilder,
   ImsDialogBuilderHost,
@@ -116,6 +116,7 @@ export class ImsDialogService implements ImsDialogBuilderHost {
     const { closeButtonLabel, ...cdkConfig } = options.config;
     const confirmationMode = isConfirmationMode(options.mode);
     const readonlyState = signal(isReadonlyMode(options.mode));
+    const lockedState = signal(options.locked);
     const mergedData = mergeDialogData(options.config.data, options.data, options.hasData);
     const direction = options.config.direction ?? this.directionality.value;
     const requestedInsideBoundary =
@@ -127,13 +128,16 @@ export class ImsDialogService implements ImsDialogBuilderHost {
     const runtimeConfig: ImsDialogRuntimeConfig = {
       severity: options.severity,
       mode: options.mode,
-      readonlySignal: readonlyState,
+      // A lock keeps the dialog readonly whatever `setReadonly()` last set.
+      readonlySignal: computed(() => readonlyState() || lockedState()),
+      lockedSignal: lockedState.asReadonly(),
       content: options.content,
       details: options.details,
       title: options.title,
       icon: options.iconRequested
         ? options.iconName
         : resolveDefaultIcon(options.severity, options.title, options.iconName),
+      titleAlign: options.titleAlign,
       confirmationLabels: options.confirmationLabels
         ? resolveConfirmationLabels(options.confirmationLabels)
         : null,
@@ -153,7 +157,7 @@ export class ImsDialogService implements ImsDialogBuilderHost {
     // sideways inside it.
     const fitsContent = callerConfig.width === undefined;
     const maxWidth = insideSize
-      ? `${insideSize.width}px`
+      ? capToBoundary(callerConfig.maxWidth, insideSize.width)
       : coerceCssPixelValue(callerConfig.maxWidth ?? DEFAULT_MAX_WIDTH);
 
     const config: DialogConfig<unknown, DialogRef<unknown, ImsDialogShell>> = {
@@ -169,7 +173,7 @@ export class ImsDialogService implements ImsDialogBuilderHost {
           ? `min(${TEXT_MAX_WIDTH}, ${maxWidth})`
           : maxWidth,
       maxHeight: insideSize
-        ? `${insideSize.height}px`
+        ? capToBoundary(callerConfig.maxHeight, insideSize.height)
         : (callerConfig.maxHeight ?? 'calc(100vh - 2rem)'),
       positionStrategy: insideBoundary
         ? this.overlay
@@ -212,7 +216,7 @@ export class ImsDialogService implements ImsDialogBuilderHost {
           typeof callerProviders === 'function'
             ? callerProviders(dialogRef, dialogConfig, container)
             : (callerProviders ?? []);
-        imsDialogRef = new ImsDialogRef(dialogRef, confirmationMode, readonlyState);
+        imsDialogRef = new ImsDialogRef(dialogRef, confirmationMode, readonlyState, lockedState);
 
         return [
           ...resolvedCallerProviders,
@@ -231,7 +235,7 @@ export class ImsDialogService implements ImsDialogBuilderHost {
       keepCenteredOnBoundary(cdkDialogRef);
     }
 
-    return imsDialogRef ?? new ImsDialogRef(cdkDialogRef, confirmationMode, readonlyState);
+    return imsDialogRef ?? new ImsDialogRef(cdkDialogRef, confirmationMode, readonlyState, lockedState);
   }
 
   private resolveInsideBoundary(className: string): HTMLElement | null {
@@ -310,6 +314,22 @@ function keepCenteredOnBoundary(dialogRef: DialogRef<unknown, ImsDialogShell>): 
 
   observer.observe(pane);
   dialogRef.closed.subscribe(() => observer.disconnect());
+}
+
+/**
+ * Maximum size of an inside dialog along one axis: the room the boundary has,
+ * or the caller's maximum when that is smaller.
+ *
+ * Replacing the caller's value with the boundary would let a dialog meant to
+ * stop at, say, 20rem stretch to the full boundary whenever its `width` or
+ * `height` is a percentage.
+ */
+function capToBoundary(callerMax: number | string | undefined, boundary: number): string {
+  const boundaryMax = `${boundary}px`;
+
+  return callerMax === undefined
+    ? boundaryMax
+    : `min(${coerceCssPixelValue(callerMax)}, ${boundaryMax})`;
 }
 
 /**

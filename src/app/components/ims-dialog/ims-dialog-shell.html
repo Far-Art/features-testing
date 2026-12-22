@@ -5,7 +5,7 @@
   [cdkDragBoundary]="config.dragBoundary"
 >
   @if (!sections.hasTitle() && (config.title || config.icon)) {
-    <ims-dialog-title [generated]="true" [icon]="config.icon">
+    <ims-dialog-title [generated]="true" [icon]="config.icon" [align]="config.titleAlign">
       {{ config.title }}
     </ims-dialog-title>
   } @else if (!sections.hasTitle()) {
@@ -15,7 +15,7 @@
   <button
     ims-button-icon
     class="ims-dialog__close"
-    [ims-button-severity]="effectiveSeverity"
+    [ims-button-severity]="config.severity"
     aria-label="Close dialog"
     (click)="close()"
   >
@@ -30,6 +30,7 @@
         contentComponentType && sections.hasContent()
       "
       [ims-readonly]="readonlyMode() && !sections.hasContent()"
+      [ims-readonly-locked]="lockedMode() && !sections.hasContent()"
     >
       @if (contentComponentType; as component) {
         <ng-container *ngComponentOutlet="component"/>
@@ -92,7 +93,7 @@
         <button
           ims-button
           ims-button-variation="secondary"
-          [ims-button-severity]="effectiveSeverity"
+          [ims-button-severity]="config.severity"
           (click)="reject()"
         >
           {{ config.confirmationLabels?.no }}
@@ -100,7 +101,7 @@
         <button
           ims-button
           ims-button-variation="primary"
-          [ims-button-severity]="effectiveSeverity"
+          [ims-button-severity]="config.severity"
           (click)="confirm()"
         >
           {{ config.confirmationLabels?.yes }}
@@ -109,7 +110,7 @@
         <button
           ims-button
           ims-button-variation="primary"
-          [ims-button-severity]="effectiveSeverity"
+          [ims-button-severity]="config.severity"
           (click)="close()"
         >
           {{ config.closeButtonLabel }}
