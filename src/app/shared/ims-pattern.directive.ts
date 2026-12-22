@@ -223,6 +223,40 @@ const correctedCaret = (value: string, corrected: string, caret: number): number
   return Math.min(Math.max(caret + corrected.length - value.length, 0), corrected.length);
 };
 
+/**
+ * A field's value and the selection in it, counted in characters of the value. An end may lie past
+ * the value where the field shows more than it, such as the zeros that fill a fraction.
+ */
+export interface ImsPatternFieldState {
+  readonly value: string;
+  readonly start: number | null;
+  readonly end: number | null;
+}
+
+/** What a field would hold once text had gone in at the selection. */
+export interface ImsPatternInsertion {
+  /** The text as the value would hold it: a pasted `1,234` is `1234`. */
+  readonly insertion: string;
+  readonly value: string;
+  readonly caret: number;
+}
+
+/**
+ * The field as the guard reads and writes it.
+ *
+ * Normally that is the element itself. A directive that shows the value in another form while it
+ * is being edited — `imsFormat` with `imsFormatPreserveOnFocus` — supplies its own, so the pattern
+ * is tested against `1234` while the element says `1,234.00`.
+ */
+export interface ImsPatternField {
+  /** The value and the selection as they stand, any edit the browser has just made included. */
+  read(): ImsPatternFieldState;
+  /** Shows `value`, with the caret after its first `caret` characters. */
+  write(value: string, caret: number): void;
+  /** The outcome of inserting `text`, worked out without changing anything. */
+  insert(text: string): ImsPatternInsertion;
+}
+
 const PRESET_NAMES = Object.keys(IMS_PATTERN) as readonly ImsPatternPreset[];
 
 /**
@@ -467,6 +501,37 @@ export class ImsPatternDirective {
   /** A form control on the same element, whose own state says whether the user has been here. */
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
 
+  /** The element itself, which is the field unless a sibling shows the value in another form. */
+  private readonly nativeField: ImsPatternField = {
+    read: () => {
+      const { value, selectionStart, selectionEnd } = this.element;
+
+      return { value, start: selectionStart, end: selectionEnd };
+    },
+    write: (value, caret) => {
+      this.element.value = value;
+
+      if (this.element.selectionStart !== null) {
+        const position = Math.min(Math.max(caret, 0), value.length);
+        this.element.setSelectionRange(position, position);
+      }
+    },
+    insert: (text) => {
+      const { value, selectionStart, selectionEnd } = this.element;
+      const start = selectionStart ?? value.length;
+      const end = selectionEnd ?? start;
+
+      return {
+        insertion: text,
+        value: value.slice(0, start) + text + value.slice(end),
+        caret: start + text.length,
+      };
+    },
+  };
+
+  /** Asks the sibling, if there is one, for the field it shows the value through right now. */
+  private fieldSource: () => ImsPatternField | null = () => null;
+
   /** Last value the pattern accepted, restored when a change cannot be cancelled up front. */
   private acceptedValue = this.element.value;
   private acceptedCaret: number | null = null;
@@ -480,6 +545,19 @@ export class ImsPatternDirective {
   private pressing = false;
   private keepSelection = false;
 
+  /**
+   * Lets a directive on the same element that shows the value in another form stand between the
+   * guard and the element. `source` is asked every time, and answers `null` whenever the element
+   * holds the value as it is.
+   */
+  readThrough(source: () => ImsPatternField | null): void {
+    this.fieldSource = source;
+  }
+
+  private get field(): ImsPatternField {
+    return this.fieldSource() ?? this.nativeField;
+  }
+
   protected onBeforeInput(event: Event): void {
     if (this.composing) {
       return;
@@ -491,17 +569,14 @@ export class ImsPatternDirective {
       return;
     }
 
-    const insertion = insertedText(event, this.multiline);
+    const inserted = insertedText(event, this.multiline);
 
     // Deletions and uncancellable changes, such as IME text, are settled on `input` instead.
-    if (insertion === null || !event.cancelable) {
+    if (inserted === null || !event.cancelable) {
       return;
     }
 
-    const { value, selectionStart, selectionEnd } = this.element;
-    const start = selectionStart ?? value.length;
-    const end = selectionEnd ?? start;
-    const projected = value.slice(0, start) + insertion + value.slice(end);
+    const { insertion, value: projected, caret } = this.field.insert(inserted);
     const corrector = this.corrector();
     const corrected = corrector === null ? projected : corrector(projected);
 
@@ -514,7 +589,7 @@ export class ImsPatternDirective {
     if (corrected !== projected) {
       // The browser will not produce the corrected value, so write it instead of the keystroke.
       event.preventDefault();
-      this.write(corrected, correctedCaret(projected, corrected, start + insertion.length));
+      this.write(corrected, correctedCaret(projected, corrected, caret));
     }
   }
 
@@ -539,7 +614,7 @@ export class ImsPatternDirective {
   protected onFocus(): void {
     this.rememberAcceptedState();
 
-    if (this.preset() === null || !ZERO_VALUE.test(this.element.value)) {
+    if (this.preset() === null || !ZERO_VALUE.test(this.field.read().value)) {
       return;
     }
 
@@ -554,7 +629,7 @@ export class ImsPatternDirective {
    * is settled here instead, once, as the field is left.
    */
   protected onBlur(): void {
-    const shown = this.element.value;
+    const shown = this.field.read().value;
 
     if (shown === '' || this.untouched()) {
       return;
@@ -604,18 +679,15 @@ export class ImsPatternDirective {
 
   /** Snapshots the state a rejected change is rolled back to. */
   private rememberAcceptedState(): void {
-    this.acceptedValue = this.element.value;
-    this.acceptedCaret = this.element.selectionStart;
+    const { value, start } = this.field.read();
+
+    this.acceptedValue = value;
+    this.acceptedCaret = start;
   }
 
   /** Writes a value the browser would not have produced, and tells listeners about it. */
   private write(value: string, caret: number): void {
-    this.element.value = value;
-
-    if (this.element.selectionStart !== null) {
-      const position = Math.min(Math.max(caret, 0), value.length);
-      this.element.setSelectionRange(position, position);
-    }
+    this.field.write(value, caret);
 
     this.element.dispatchEvent(
       new InputEvent('input', {
@@ -637,14 +709,14 @@ export class ImsPatternDirective {
   private settle(revertable: boolean): void {
     this.edited = true;
 
-    const { value, selectionStart } = this.element;
+    const { value, start } = this.field.read();
     // Only an insertion is corrected: a deletion that leaves a leading zero stays as typed,
     // otherwise backspacing the zero out of `0.5` would put it straight back.
     const corrector = revertable ? this.corrector() : null;
     const corrected = corrector === null ? value : corrector(value);
 
     if (corrected !== value && this.accepts(corrected)) {
-      const caret = selectionStart ?? value.length;
+      const caret = start ?? value.length;
       this.write(corrected, correctedCaret(value, corrected, caret));
       return;
     }
