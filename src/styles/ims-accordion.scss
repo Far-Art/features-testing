@@ -1,0 +1,18 @@
+// The accordion's own box, and nothing about what it holds. How items look when
+// stacked belongs to the item: an ims-expansion-panel's stacking rules are in
+// ims-expansion-panel.scss.
+//
+// Only the element form. The attribute form sits on an element with a layout of
+// its own, such as an ims-grid or a table, and keeps it.
+:where(ims-accordion) {
+    display: block;
+}
+
+// In an ims-grid it spans the grid, as a row does. Holding rows directly, it is
+// made a subgrid bridge by ims-grid's own rule; holding a virtual viewport, it
+// stays a block, and the viewport's content lays its rows out on the grid's
+// template itself (see ims-grid-adapters.scss).
+ims-grid > :where(ims-accordion) {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+}

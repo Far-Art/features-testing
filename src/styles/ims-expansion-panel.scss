@@ -275,20 +275,8 @@ ims-grid-cell:has(> .ims-expansion-panel-toggle) {
 //
 // Only the element form, and only a panel that is its direct child. The
 // attribute form sits on a grid or a table, whose panels are rows and stay
-// rows, so it is left with the layout it has.
-:where(ims-accordion) {
-    display: block;
-}
-
-// In an ims-grid it spans the grid, as a row does. Holding rows directly, it is
-// made a subgrid bridge by ims-grid's own rule; holding a virtual viewport, it
-// stays a block, and the viewport's content lays its rows out on the grid's
-// template itself (see ims-grid-adapters.scss).
-ims-grid > :where(ims-accordion) {
-    grid-column: 1 / -1;
-    min-inline-size: 0;
-}
-
+// rows, so it is left with the layout it has. The accordion's own box is in
+// ims-accordion.scss.
 :where(ims-accordion > ims-expansion-panel) {
     border-radius: 0;
     transition:

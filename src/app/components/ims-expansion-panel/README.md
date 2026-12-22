@@ -1,10 +1,10 @@
 # IMS Expansion Panel Implementation Guide
 
 `ims-expansion-panel` is a header that stays and a body that opens and closes
-under it. It extends `CdkAccordionItem`; `ims-accordion` extends
-`CdkAccordion`. Only the toggle button at the header's start opens and closes
-a panel — the header row itself is not clickable, so it can hold controls of
-its own.
+under it. It extends `CdkAccordionItem`, so an `ims-accordion` can group it (see
+`../ims-accordion/README.md`). Only the toggle button at the header's start
+opens and closes a panel — the header row itself is not clickable, so it can
+hold controls of its own.
 
 The same panel also serves as an expandable row: in an `ims-grid` an
 `ims-grid-row` takes the header's place, and on a native table the panel is a
@@ -33,7 +33,6 @@ components, and delete the old files and stylesheets.
 | `ims-expansion-panel-body.ts` | `ImsExpansionPanelBody`: the content box that opens and closes. |
 | `ims-expansion-panel-content.directive.ts` | `ImsExpansionPanelContent`, on `ng-template[imsExpansionPanelContent]`: body content rendered the first time the panel opens. |
 | `ims-expansion-panel-toggle.ts` | `ImsExpansionPanelToggle`: the button, an `imsExpandCollapseButton` (see `../ims-expand-collapse-button/README.md`). Rendered by the header; placed by hand in a table row. |
-| `ims-accordion.directive.ts` | `ImsAccordionDirective`, on `ims-accordion` and `[imsAccordion]`. |
 | `ims-expansion-panel.tokens.ts` | `IMS_EXPANSION_PANEL` and `ImsExpansionPanelContext`, which connect the header, body and toggle to their panel. |
 | `index.ts` | Public API barrel. |
 | `src/styles/ims-expansion-panel.scss` | All presentation. Global, loaded from `src/styles.scss`. |
@@ -76,7 +75,10 @@ State, from `CdkAccordionItem`:
 </ims-expansion-panel>
 ```
 
-## Accordion
+## In an Accordion
+
+`ims-accordion` is a component of its own, imported from `../ims-accordion`; its
+README covers the behavior it gives any item. This section is about panels in it.
 
 ```html
 <ims-accordion #accordion="imsAccordion" [multi]="multi()">
@@ -456,11 +458,6 @@ It checks the panel's state in `ngDoCheck`, with the view the template is
 written in. That view also carries the panel's open class, so it is checked
 whenever the panel opens, and the content appears in that same pass.
 
-### `ImsAccordionDirective`
-
-Selectors `ims-accordion`, `[imsAccordion]`; exported as `imsAccordion`.
-Inherits `multi`, `openAll()` and `closeAll()` from `CdkAccordion`.
-
 ## Styling
 
 Three boxes paint the panel, and each paints its own background:
@@ -567,8 +564,7 @@ Classes: `.ims-expansion-panel`, `--expanded`, `--disabled`, `--grid-row`, `--se
 `--info`, `--success`, `--warning`, `--danger`, `--invalid`;
 `.ims-expansion-panel__region`, `__region-content`; `.ims-expansion-panel-header`,
 `__content`, `__toggle`, `__toggle--hidden`; `.ims-expansion-panel-body`;
-`.ims-expansion-panel-toggle`, `--hidden`, `__button`;
-`.ims-accordion`.
+`.ims-expansion-panel-toggle`, `--hidden`, `__button`.
 
 ## Angular 18.2
 
@@ -590,7 +586,9 @@ Everything else used is Angular 17.2 or older: `input()`, `model()` (in
 
 The toggle is an `imsExpandCollapseButton`, so porting the panel brings
 `ims-expand-collapse-button/`, its stylesheet and
-`ims-tooltip/ims-tooltip.types.ts` along, but not `ims-button`.
+`ims-tooltip/ims-tooltip.types.ts` along, but not `ims-button`. The panel does
+not import `ims-accordion`; bring `ims-accordion/` and `ims-accordion.scss` only
+where panels are grouped.
 
 Rows that hold a panel bring three more: the changed `ims-grid/ims-grid-row.ts`,
 `shared/ims-virtual-scroll-autosize.directive.ts` for a virtual viewport, and

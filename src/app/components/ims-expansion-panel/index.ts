@@ -1,4 +1,3 @@
-export {ImsAccordionDirective} from './ims-accordion.directive';
 export {ImsExpansionPanel} from './ims-expansion-panel';
 export {ImsExpansionPanelHeader} from './ims-expansion-panel-header';
 export {ImsExpansionPanelBody} from './ims-expansion-panel-body';

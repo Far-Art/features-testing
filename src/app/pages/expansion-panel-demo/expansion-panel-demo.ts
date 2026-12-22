@@ -2,10 +2,10 @@ import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {DecimalPipe} from '@angular/common';
 import {ScrollingModule} from '@angular/cdk/scrolling';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
+import {ImsAccordionDirective} from '../../components/ims-accordion';
 import {ImsButton} from '../../components/ims-button';
 import {ImsCheckbox} from '../../components/ims-checkbox';
 import {
-    ImsAccordionDirective,
     ImsExpansionPanel,
     ImsExpansionPanelBody,
     ImsExpansionPanelContent,
