@@ -320,3 +320,60 @@
         </ims-grid-footer>
     </ims-grid>
 </section>
+
+<section class="table-demo">
+    <div class="table-demo__description">
+        <h2>גלילה וירטואלית בגובה משתנה</h2>
+        <p>
+            ה-directive <code>imsViewportFillHeight</code> על ה-viewport ממלא את כל הגובה שנשאר ב-container,
+            בין הכותרת לשורת הסיכום. גררו את הידית שמתחת לטבלה כדי לשנות את גובה ה-container, או מקדו
+            אותה והשתמשו בחצים, Home ו-End.
+        </p>
+    </div>
+
+    <div>
+        <div [style.block-size.px]="resizableHeight()">
+            <ims-grid ims-table zebra aria-label="פוליסות, גלילה וירטואלית בגובה משתנה">
+                <ims-grid-header>
+                    <ims-grid-cell width="5rem" class="ims-table-new__cell--numeric">#</ims-grid-cell>
+                    <ims-grid-cell width="9rem">מספר פוליסה</ims-grid-cell>
+                    <ims-grid-cell minWidth="10rem" maxWidth="1fr">שם לקוח</ims-grid-cell>
+                    <ims-grid-cell width="7rem">סטטוס</ims-grid-cell>
+                    <ims-grid-cell width="9rem" class="ims-table-new__cell--numeric">פרמיה חודשית</ims-grid-cell>
+                </ims-grid-header>
+
+                <cdk-virtual-scroll-viewport imsViewportFillHeight itemSize="32">
+                    <ims-grid-row
+                        [ims-table-row]="index"
+                        *cdkVirtualFor="let policy of manyPolicies; let index = index; trackBy: trackPolicy"
+                    >
+                        <ims-grid-cell class="ims-table-new__cell--numeric">{{ policy.id }}</ims-grid-cell>
+                        <ims-grid-cell><span dir="ltr">{{ policy.policyNumber }}</span></ims-grid-cell>
+                        <ims-grid-cell>{{ policy.customerName }}</ims-grid-cell>
+                        <ims-grid-cell>{{ statusLabels[policy.status] }}</ims-grid-cell>
+                        <ims-grid-cell class="ims-table-new__cell--numeric">₪ {{ policy.premium | number: '1.2-2' }}</ims-grid-cell>
+                    </ims-grid-row>
+                </cdk-virtual-scroll-viewport>
+
+                <ims-grid-footer>
+                    <ims-grid-cell span="1 / 6">סה״כ {{ manyPolicies.length | number }} פוליסות</ims-grid-cell>
+                </ims-grid-footer>
+            </ims-grid>
+        </div>
+
+        <div
+            class="table-demo__resize-handle"
+            role="separator"
+            tabindex="0"
+            aria-orientation="horizontal"
+            aria-label="שינוי גובה הטבלה"
+            [attr.aria-valuenow]="resizableHeight()"
+            [attr.aria-valuemin]="resizableMinHeight"
+            [attr.aria-valuemax]="resizableMaxHeight"
+            (pointerdown)="onResizeStart($event)"
+            (pointermove)="onResizeMove($event)"
+            (lostpointercapture)="onResizeEnd()"
+            (keydown)="onResizeKeydown($event)"
+        ></div>
+    </div>
+</section>

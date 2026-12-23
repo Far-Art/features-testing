@@ -7,6 +7,7 @@ import {ImsGrid, ImsGridCell, ImsGridRow, ImsGridSortDirective, ImsGridSortHeade
 import {ImsIcon} from '../../components/ims-icon';
 import {ImsTableDirective, ImsTableRowDirective, ImsTableRowTrigger} from '../../components/ims-table';
 import {ImsInputDirective} from '../../ims-input.directive';
+import {ImsViewportFillHeightDirective} from '../../ims-viewport-fill-height.directive';
 
 type DemoPolicyStatus = 'active' | 'pending' | 'cancelled';
 
@@ -72,7 +73,8 @@ function createPolicies(count: number): DemoPolicy[] {
         ImsIcon,
         ImsInputDirective,
         ImsTableDirective,
-        ImsTableRowDirective
+        ImsTableRowDirective,
+        ImsViewportFillHeightDirective
     ],
     templateUrl: './table-demo.html',
     styleUrl: './table-demo.scss',
@@ -109,10 +111,66 @@ export class TableDemo {
     readonly virtualSelectedId = signal<number | null>(null);
     readonly virtualOpenedId = signal<number | null>(null);
 
+    /** The resizable example: the container's height, in px, dragged by the handle under it. */
+    readonly resizableMinHeight = 128;
+    readonly resizableMaxHeight = 704;
+    readonly resizableHeight = signal(320);
+    /** Pointer position and height when the drag began, or `null` when not dragging. */
+    private resizeStart: {readonly pointerY: number; readonly height: number} | null = null;
+
     readonly events = signal<readonly string[]>([]);
     readonly latestEvents = computed(() => this.events().slice(0, 5));
 
     readonly trackPolicy = (_: number, policy: DemoPolicy): number => policy.id;
+
+    onResizeStart(event: PointerEvent): void {
+        if (event.button !== 0) {
+            return;
+        }
+
+        // Captured, so the drag goes on when the pointer leaves the thin handle.
+        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+        this.resizeStart = {pointerY: event.clientY, height: this.resizableHeight()};
+    }
+
+    onResizeMove(event: PointerEvent): void {
+        if (this.resizeStart) {
+            this.setResizableHeight(this.resizeStart.height + event.clientY - this.resizeStart.pointerY);
+        }
+    }
+
+    onResizeEnd(): void {
+        this.resizeStart = null;
+    }
+
+    onResizeKeydown(event: KeyboardEvent): void {
+        const step = 32;
+        switch (event.key) {
+            case 'ArrowDown':
+                this.setResizableHeight(this.resizableHeight() + step);
+                break;
+            case 'ArrowUp':
+                this.setResizableHeight(this.resizableHeight() - step);
+                break;
+            case 'Home':
+                this.setResizableHeight(this.resizableMinHeight);
+                break;
+            case 'End':
+                this.setResizableHeight(this.resizableMaxHeight);
+                break;
+            default:
+                return;
+        }
+
+        // The page would scroll as well.
+        event.preventDefault();
+    }
+
+    private setResizableHeight(height: number): void {
+        this.resizableHeight.set(
+            Math.round(Math.max(this.resizableMinHeight, Math.min(this.resizableMaxHeight, height)))
+        );
+    }
 
     addPolicyForm(): void {
         const id = this.nextFormPolicyId++;

@@ -2,3 +2,13 @@ cdk-virtual-scroll-viewport[imsVirtualScrollAutoHeight] {
     box-sizing: border-box;
     scrollbar-gutter: stable;
 }
+
+cdk-virtual-scroll-viewport[imsViewportFillHeight] {
+    box-sizing: border-box;
+}
+
+// A grid stretched by its container shares the spare height out among its rows,
+// header and footer included. It belongs to the viewport, which takes it.
+ims-grid:has(cdk-virtual-scroll-viewport[imsViewportFillHeight]) {
+    align-content: start;
+}

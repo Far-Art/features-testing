@@ -12,6 +12,30 @@ import {
 } from '@angular/core';
 import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
 
+/**
+ * Makes a `cdk-virtual-scroll-viewport` as tall as its container has room for,
+ * and keeps it so while the container or anything beside the viewport changes
+ * size:
+ *
+ * ```html
+ * <div class="panel"> <!-- has a height of its own -->
+ *     <ims-grid ims-table>
+ *         <ims-grid-header>…</ims-grid-header>
+ *         <cdk-virtual-scroll-viewport imsViewportFillHeight itemSize="32">…</cdk-virtual-scroll-viewport>
+ *         <ims-grid-footer>…</ims-grid-footer>
+ *     </ims-grid>
+ * </div>
+ * ```
+ *
+ * The container is the viewport's parent or, for a viewport inside an
+ * `ims-grid`, the grid's parent: the grid is only as tall as its rows. What
+ * stands above and below the viewport, a header or a footer, keeps its height
+ * and the viewport takes the rest.
+ *
+ * The container needs a height that does not come from its content: a fixed
+ * one, a percentage, or a flex or grid track with `min-block-size: 0`. In a
+ * container without one, the viewport fills to the bottom of the window.
+ */
 @Directive({
     selector: 'cdk-virtual-scroll-viewport[imsViewportFillHeight]',
     standalone: true
@@ -22,7 +46,7 @@ export class ImsViewportFillHeightDirective {
     private readonly destroyRef = inject(DestroyRef);
     private readonly zone = inject(NgZone);
     private readonly renderer = inject(Renderer2);
-    private readonly observedSiblings = new Set<HTMLElement>();
+    private readonly observedSiblings = new Set<Element>();
     private observedContainer: HTMLElement | null = null;
     private resizeObserver: ResizeObserver | null = null;
     private mutationObserver: MutationObserver | null = null;
@@ -42,7 +66,6 @@ export class ImsViewportFillHeightDirective {
 
     constructor() {
         this.zone.runOutsideAngular(() => {
-            this.ensureObservers();
             this.scheduleHeightUpdate();
         });
 
@@ -70,7 +93,7 @@ export class ImsViewportFillHeightDirective {
     }
 
     private ensureObservers(): void {
-        const container = this.host.parentElement;
+        const container = this.resolveContainer();
         if (container === this.observedContainer && this.resizeObserver !== null) {
             return;
         }
@@ -89,49 +112,65 @@ export class ImsViewportFillHeightDirective {
         this.resizeObserver = new ResizeObserver(() => this.scheduleHeightUpdate());
         this.resizeObserver.observe(container);
         this.resizeObserver.observe(this.host);
-        this.observePrecedingSiblings();
+        this.observeSiblings();
 
         if (typeof MutationObserver !== 'undefined') {
             this.mutationObserver = new MutationObserver(() => {
-                this.observePrecedingSiblings();
+                this.observeSiblings();
                 this.scheduleHeightUpdate();
             });
-            this.mutationObserver.observe(container, {childList: true});
+            for (const element of this.pathToContainer(container)) {
+                if (element.parentElement) {
+                    this.mutationObserver.observe(element.parentElement, {childList: true});
+                }
+            }
         }
     }
 
-    private observePrecedingSiblings(): void {
+    /** The element whose height is filled. An `ims-grid` is as tall as its rows, so its parent stands in for it. */
+    private resolveContainer(): HTMLElement | null {
+        return (this.host.closest('ims-grid') ?? this.host).parentElement;
+    }
+
+    /** The viewport and its ancestors, up to the container's own child. */
+    private pathToContainer(container: HTMLElement): HTMLElement[] {
+        const path: HTMLElement[] = [];
+        let element: HTMLElement | null = this.host;
+        while (element && element !== container) {
+            path.push(element);
+            element = element.parentElement;
+        }
+
+        return path;
+    }
+
+    /** Observes everything that shares the container with the viewport, and stops observing what left. */
+    private observeSiblings(): void {
         const container = this.observedContainer;
         if (!container || !this.resizeObserver) {
             return;
         }
 
-        const nextObserved = new Set<HTMLElement>();
-        for (const child of Array.from(container.children)) {
-            if (!(child instanceof HTMLElement)) {
-                continue;
-            }
-
-            if (child === this.host) {
-                break;
-            }
-
-            nextObserved.add(child);
-            if (!this.observedSiblings.has(child)) {
-                this.resizeObserver.observe(child);
+        const siblings = new Set<Element>();
+        for (const element of this.pathToContainer(container)) {
+            for (const sibling of Array.from(element.parentElement?.children ?? [])) {
+                if (sibling !== element) {
+                    siblings.add(sibling);
+                }
             }
         }
 
         for (const previous of this.observedSiblings) {
-            if (nextObserved.has(previous)) {
-                continue;
+            if (!siblings.has(previous)) {
+                this.resizeObserver.unobserve(previous);
+                this.observedSiblings.delete(previous);
             }
-            this.resizeObserver.unobserve(previous);
         }
-
-        this.observedSiblings.clear();
-        for (const element of nextObserved) {
-            this.observedSiblings.add(element);
+        for (const sibling of siblings) {
+            if (!this.observedSiblings.has(sibling)) {
+                this.resizeObserver.observe(sibling);
+                this.observedSiblings.add(sibling);
+            }
         }
     }
 
@@ -171,13 +210,17 @@ export class ImsViewportFillHeightDirective {
         }
         this.lastProcessedOffset = offset;
 
-        if (Math.abs(nextHeight - this.lastAppliedHeight) < 0.5) {
-            return;
+        if (Math.abs(nextHeight - this.lastAppliedHeight) >= 0.5) {
+            this.lastAppliedHeight = nextHeight;
+            this.renderer.setStyle(this.host, 'height', `${nextHeight.toFixed(3)}px`);
         }
 
-        this.lastAppliedHeight = nextHeight;
-        this.renderer.setStyle(this.host, 'height', `${nextHeight.toFixed(3)}px`);
-        this.viewport.checkViewportSize();
+        // Compared with what the CDK last measured, not only when the height was
+        // set here: a transition or a `max-height` can change it as well. The CDK
+        // renders the new range in a microtask, before this frame paints.
+        if (this.host.clientHeight !== this.viewport.getViewportSize()) {
+            this.viewport.checkViewportSize();
+        }
     }
 
     private syncWindowResizeListener(shouldListen: boolean): void {
@@ -197,16 +240,58 @@ export class ImsViewportFillHeightDirective {
     private measureAvailableHeightInContainer(hostRect: DOMRect, container: HTMLElement): number {
         const containerRect = container.getBoundingClientRect();
         const styles = getComputedStyle(container);
-        const paddingTop = parseFloat(styles.paddingTop) || 0;
-        const paddingBottom = parseFloat(styles.paddingBottom) || 0;
-        const contentTop = containerRect.top + paddingTop;
-        const contentBottom = containerRect.bottom - paddingBottom;
-        const start = Math.max(hostRect.top, contentTop);
-        return Math.max(0, contentBottom - start);
+        const contentTop = containerRect.top + cssPixels(styles.borderTopWidth) + cssPixels(styles.paddingTop);
+        const contentBottom =
+            containerRect.bottom - cssPixels(styles.borderBottomWidth) - cssPixels(styles.paddingBottom);
+        // Where the viewport starts when the container is not scrolled.
+        const start = Math.max(hostRect.top + container.scrollTop, contentTop);
+        return Math.max(0, contentBottom - start - this.measureHeightBelow(container));
+    }
+
+    /**
+     * Height taken below the viewport: what follows it at each level up to the
+     * container, and the edges of the elements in between. Added up from sizes
+     * rather than read from positions, which a sticky footer changes.
+     */
+    private measureHeightBelow(container: HTMLElement): number {
+        let height = 0;
+        for (const element of this.pathToContainer(container)) {
+            const rect = element.getBoundingClientRect();
+            const styles = getComputedStyle(element);
+            height += cssPixels(styles.marginBottom);
+            if (element !== this.host) {
+                height += cssPixels(styles.borderBottomWidth) + cssPixels(styles.paddingBottom);
+            }
+
+            const rowGap = element.parentElement ? cssPixels(getComputedStyle(element.parentElement).rowGap) : 0;
+            let sibling = element.nextElementSibling;
+            while (sibling) {
+                const siblingRect = sibling.getBoundingClientRect();
+                const siblingStyles = getComputedStyle(sibling);
+                const inFlow = siblingStyles.position !== 'absolute' && siblingStyles.position !== 'fixed';
+                // A sibling beside the element, in a row, takes none of its height.
+                const beside = siblingRect.right <= rect.left || siblingRect.left >= rect.right;
+                if (siblingStyles.display !== 'none' && inFlow && !beside) {
+                    height +=
+                        rowGap +
+                        cssPixels(siblingStyles.marginTop) +
+                        siblingRect.height +
+                        cssPixels(siblingStyles.marginBottom);
+                }
+                sibling = sibling.nextElementSibling;
+            }
+        }
+
+        return height;
     }
 
     private measureAvailableHeightInViewport(hostRect: DOMRect): number {
         const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
         return Math.max(0, viewportHeight - hostRect.top);
     }
+}
+
+/** A computed length in px, or 0 for a keyword such as `normal` or `auto`. */
+function cssPixels(value: string): number {
+    return Number.parseFloat(value) || 0;
 }
