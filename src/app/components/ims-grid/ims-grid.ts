@@ -1,7 +1,10 @@
-import {ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, forwardRef, inject, input, Signal, signal} from '@angular/core';
+import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
+import {ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, forwardRef, inject, input, NgZone, Signal, signal} from '@angular/core';
 import {IMS_TABLE_CONTEXT} from '../ims-table/ims-table.tokens';
 import {IMS_GRID_CONTEXT, IMS_GRID_ROW_LEAD, ImsGridAppearance, ImsGridContext, ImsGridRowContext, ImsGridSemantics} from './ims-grid.tokens';
 
+/** The end rail as it appears in a column template. */
+const END_RAIL = 'var(--ims-grid-offset-end)';
 
 @Component({
     selector: 'ims-grid',
@@ -12,6 +15,7 @@ import {IMS_GRID_CONTEXT, IMS_GRID_ROW_LEAD, ImsGridAppearance, ImsGridContext, 
         '[style.--ims-grid-offset-start]': 'offsetStartCss()',
         '[style.--ims-grid-offset-end]': 'offsetEndCss()',
         '[style.--ims-grid-template]': 'resolvedColumnTemplate()',
+        '[style.--ims-grid-host-template]': 'hostColumnTemplate()',
         '[style.row-gap]': 'rowGap()',
         '[attr.appearance]': 'appearance()'
     },
@@ -63,7 +67,9 @@ export class ImsGrid implements ImsGridContext {
      *
      * This is an advanced escape hatch. The default template includes offset
      * rails and explicit gutter tracks, which is what `ims-grid-cell` indexes
-     * against. Custom templates should preserve that track structure.
+     * against. Custom templates should preserve that track structure, and end
+     * in `var(--ims-grid-offset-end)`: around a virtual viewport, that rail is
+     * where the grid makes room for the scrollbar.
      */
     readonly columnTemplate = input<string | undefined>(undefined);
     /** Appearance marker mirrored to `appearance` attribute on host. */
@@ -81,7 +87,13 @@ export class ImsGrid implements ImsGridContext {
     readonly offsetEndCss: Signal<string> = computed(() => toCssLength(this.offsetEnd()));
     private readonly destroyRef = inject(DestroyRef);
     private readonly hostElement = inject(ElementRef<HTMLElement>).nativeElement;
+    private readonly zone = inject(NgZone);
     private readonly rows = signal<readonly ImsGridRowContext[]>([]);
+    /** A viewport around the whole grid, when it is nested in a virtual row: not one of its own. */
+    private readonly outerViewport = inject(CdkVirtualScrollViewport, {optional: true});
+    /** Scrollbar width of each virtual viewport inside the grid, by viewport element. */
+    private readonly scrollbarWidths = new Map<Element, number>();
+    private viewportObserver: ResizeObserver | null = null;
     /** An `ims-table` directive on this same host, which turns the grid from a layout into a table. */
     private readonly table = inject(IMS_TABLE_CONTEXT, {self: true, optional: true});
     /** ARIA semantics passed down to rows and cells: none for a layout grid. */
@@ -118,6 +130,30 @@ export class ImsGrid implements ImsGridContext {
     }
 
     /**
+     * Follows the scrollbar width of a virtual viewport inside this grid.
+     *
+     * The viewport's rows are laid out in what its scrollbar leaves, while the
+     * header and the footer have the grid's full width. The grid adds the
+     * scrollbar's width to its own end rail, so both share out the same width
+     * among the columns. Every row in the viewport calls this as it is created;
+     * only the first call does anything.
+     */
+    registerViewport(viewport: CdkVirtualScrollViewport): void {
+        const element = viewport.elementRef.nativeElement;
+        if (viewport === this.outerViewport || this.scrollbarWidths.has(element) || typeof ResizeObserver === 'undefined') {
+            return;
+        }
+
+        this.scrollbarWidths.set(element, 0);
+        // The content box shrinks when a scrollbar appears, so this also fires
+        // when the list grows past the viewport or is filtered to fit in it.
+        this.zone.runOutsideAngular(() => {
+            this.viewportObserver ??= new ResizeObserver((entries) => this.updateScrollbarGutter(entries));
+            this.viewportObserver.observe(element);
+        });
+    }
+
+    /**
      * CSS `grid-template-columns` value applied to the root grid.
      *
      * A header cell `width` is authoritative. Otherwise header and body cell
@@ -151,11 +187,42 @@ export class ImsGrid implements ImsGridContext {
         return buildTemplateWithOffsetRails(columnTracks, fillEndRail);
     });
 
+    /**
+     * The template the grid itself is laid out on: the shared one, with the
+     * scrollbar of a virtual viewport added to the end rail. The viewport's rows
+     * use the shared one, since the scrollbar is already out of their width.
+     */
+    protected readonly hostColumnTemplate: Signal<string> = computed(() =>
+        this.resolvedColumnTemplate().replaceAll(END_RAIL, `calc(${END_RAIL} + var(--ims-grid-scrollbar-gutter))`)
+    );
+
     constructor() {
         const document = this.hostElement.ownerDocument;
         const onCopy = (event: ClipboardEvent) => this.onCopy(event);
         document.addEventListener('copy', onCopy);
-        this.destroyRef.onDestroy(() => document.removeEventListener('copy', onCopy));
+        this.destroyRef.onDestroy(() => {
+            document.removeEventListener('copy', onCopy);
+            this.viewportObserver?.disconnect();
+        });
+    }
+
+    /**
+     * Written straight to the host rather than through a signal: the observer
+     * runs after layout and before paint, so the header moves in the same frame
+     * the scrollbar appears in.
+     */
+    private updateScrollbarGutter(entries: readonly ResizeObserverEntry[]): void {
+        for (const {target, borderBoxSize, contentBoxSize} of entries) {
+            if (target.isConnected) {
+                this.scrollbarWidths.set(target, resolveScrollbarWidth(target, borderBoxSize[0], contentBoxSize[0]));
+            } else {
+                this.scrollbarWidths.delete(target);
+                this.viewportObserver?.unobserve(target);
+            }
+        }
+
+        const gutter = Math.max(0, ...this.scrollbarWidths.values());
+        this.hostElement.style.setProperty('--ims-grid-scrollbar-gutter', `${gutter}px`);
     }
 
     /** Copies a selected grid range as tab/newline-delimited cell text. */
@@ -184,9 +251,22 @@ function buildTemplateWithOffsetRails(columnTracks: readonly string[], fillEndRa
         tracks.push(track);
     });
 
-    tracks.push(fillEndRail ? 'minmax(var(--ims-grid-offset-end), 1fr)' : 'var(--ims-grid-offset-end)');
+    tracks.push(fillEndRail ? `minmax(${END_RAIL}, 1fr)` : END_RAIL);
 
     return tracks.join(' ');
+}
+
+/**
+ * What a vertical scrollbar takes from an element's width: the part of the
+ * border box that is not content, padding or border. Unlike `offsetWidth -
+ * clientWidth`, it is not rounded, and at a display scale such as 150% a
+ * scrollbar is not a whole number of CSS pixels wide.
+ */
+function resolveScrollbarWidth(element: Element, borderBox: ResizeObserverSize, contentBox: ResizeObserverSize): number {
+    const style = getComputedStyle(element);
+    const edges = [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth]
+        .reduce((sum, edge) => sum + parseFloat(edge), 0);
+    return Math.max(0, borderBox.inlineSize - contentBox.inlineSize - edges);
 }
 
 /** Whether a track takes a share of leftover width: `auto` stretches, `fr` flexes. */

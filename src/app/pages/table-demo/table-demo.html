@@ -11,8 +11,8 @@
         <h2>מראה וצבעים</h2>
         <p>
             טבלה שאינה אינטראקטיבית. שורה ממתינה ושורה שבוטלה צבועות במחלקות המוכנות
-            <code>ims-table-new__row--warning</code> ו-<code>--danger</code>, שורה אחת מודגשת
-            ב-<code>ims-table-new__row--active</code>, ותא אחד צבוע לבדו ב-<code>--ims-table-cell-fill</code>.
+            <code>ims-warning</code> ו-<code>ims-danger</code>, שורה אחת מודגשת
+            ב-<code>ims-active</code>, ותא אחד צבוע לבדו ב-<code>--ims-table-cell-fill</code>.
             הצבע שנבחר כאן נכתב ב-<code>--ims-table-row-fill</code> על שורה אחת — ריחוף עדיין מכהה אותה.
             שורת הסיכום ב-<code>tfoot</code> מקבלת את פס הכותרת ונצמדת לתחתית אזור הגלילה.
             פסי הזברה הם שכבה שקופה, ולכן הם נראים גם על שורה צבועה.
@@ -44,9 +44,9 @@
         <tbody>
             @for (policy of policies; track policy.id) {
                 <tr
-                    [class.ims-table-new__row--warning]="policy.status === 'pending'"
-                    [class.ims-table-new__row--danger]="policy.status === 'cancelled'"
-                    [class.ims-table-new__row--active]="policy.id === 5"
+                    [class.ims-warning]="policy.status === 'pending'"
+                    [class.ims-danger]="policy.status === 'cancelled'"
+                    [class.ims-active]="policy.id === 5"
                     [style.--ims-table-row-fill]="policy.id === highlightedRowId ? customFill() : null"
                 >
                     <td><span dir="ltr">{{ policy.policyNumber }}</span></td>
@@ -97,7 +97,7 @@
                     <tr
                         ims-table-row
                         [attr.aria-selected]="policy.id === nativeSelectedId()"
-                        [class.ims-table-new__row--active]="policy.id === nativeOpenedId()"
+                        [class.ims-active]="policy.id === nativeOpenedId()"
                         (rowClick)="select('native', policy, $event)"
                         (rowDblclick)="open('native', policy, $event)"
                     >
@@ -177,8 +177,8 @@
             <ims-grid-row
                 ims-table-row
                 [attr.aria-selected]="policy.id === gridSelectedId()"
-                [class.ims-table-new__row--active]="policy.id === gridOpenedId()"
-                [class.ims-table-new__row--warning]="policy.status === 'pending'"
+                [class.ims-active]="policy.id === gridOpenedId()"
+                [class.ims-warning]="policy.status === 'pending'"
                 (rowClick)="select('grid', policy, $event)"
                 (rowDblclick)="open('grid', policy, $event)"
             >
@@ -284,6 +284,9 @@
             {{ manyPolicies.length | number }} שורות, מתוכן רק החלון הנראה קיים ב-DOM. מעבר עם החצים
             מעבר לקצה החלון, End או PageDown גוללים את ה-viewport וממקדים את השורה אחרי שהיא מוצגת.
             פסי הזברה נקבעים לפי האינדקס של הפריט ולא לפי המקום בחלון, ולכן אינם מתחלפים בזמן גלילה.
+            לחיצה בוחרת שורה דרך <code>aria-selected</code>, והשורה של
+            {{ manyPolicies[virtualMarkedId - 1].customerName }} (מספר {{ virtualMarkedId }}) מסומנת
+            כנבחרת במחלקה <code>ims-selected</code>.
         </p>
     </div>
 
@@ -301,8 +304,9 @@
                 [ims-table-row]="index"
                 *cdkVirtualFor="let policy of manyPolicies; let index = index; trackBy: trackPolicy"
                 [attr.aria-selected]="policy.id === virtualSelectedId()"
-                [class.ims-table-new__row--active]="policy.id === virtualOpenedId()"
-                [class.ims-table-new__row--danger]="policy.status === 'cancelled'"
+                [class.ims-selected]="policy.id === virtualMarkedId"
+                [class.ims-active]="policy.id === virtualOpenedId()"
+                [class.ims-danger]="policy.status === 'cancelled'"
                 (rowClick)="select('virtual', policy, $event)"
                 (rowDblclick)="open('virtual', policy, $event)"
             >

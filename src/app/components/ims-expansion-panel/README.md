@@ -337,9 +337,6 @@ never shows another item's state, or animates into it, as it scrolls in.
   repeats the grid's template (`ims-grid-adapters.scss`). Columns line up when
   their widths do not depend on content — fixed widths, or `minmax(…, 1fr)`.
   An `auto` column is sized separately inside and outside the viewport.
-- With classic, non-overlay scrollbars, the viewport's scrollbar makes its rows
-  narrower than the header by its width. A `1fr` column absorbs the
-  difference, so the columns past it sit that much off the header's.
 - In a virtual viewport the stack's rounded corners go on the first and last
   rows *rendered*. Those sit in the buffer, out of sight, unless the list is
   scrolled to an end.

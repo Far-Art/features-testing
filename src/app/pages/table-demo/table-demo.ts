@@ -110,6 +110,8 @@ export class TableDemo {
     readonly gridOpenedId = signal<number | null>(null);
     readonly virtualSelectedId = signal<number | null>(null);
     readonly virtualOpenedId = signal<number | null>(null);
+    /** The virtual row marked as selected by class rather than by `aria-selected`. */
+    readonly virtualMarkedId = 3;
 
     /** The resizable example: the container's height, in px, dragged by the handle under it. */
     readonly resizableMinHeight = 128;

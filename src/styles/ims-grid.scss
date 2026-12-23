@@ -2,9 +2,14 @@ ims-grid {
     // The gutter track between columns. `columnGap` writes it inline when set;
     // otherwise this default holds, and `ims-table` replaces it with cell padding.
     --ims-grid-column-gap: 3px;
+    // Scrollbar width of a virtual viewport holding the rows, which `ims-grid`
+    // measures and writes inline. Reset here so that a grid nested in another's
+    // row does not inherit it.
+    --ims-grid-scrollbar-gutter: 0px;
 
     display: grid;
-    grid-template-columns: var(--ims-grid-template);
+    // `--ims-grid-template` with the scrollbar gutter added to the end rail.
+    grid-template-columns: var(--ims-grid-host-template);
     column-gap: 0;
     width: 100%;
     min-width: 0;

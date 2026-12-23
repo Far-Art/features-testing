@@ -1,3 +1,4 @@
+import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
 import {InjectionToken, Signal, TemplateRef} from '@angular/core';
 
 
@@ -50,6 +51,9 @@ export interface ImsGridContext {
 
     /** Removes a row/header from root grid calculations. */
     unregisterRow(row: ImsGridRowContext): void;
+
+    /** Reports the virtual viewport a row scrolls in, so the rows outside it make room for its scrollbar. */
+    registerViewport(viewport: CdkVirtualScrollViewport): void;
 }
 
 /** Injection token used to connect projected grid rows/cells to their owning root grid. */

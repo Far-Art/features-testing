@@ -273,10 +273,12 @@ ims-grid-row[role='row']:hover:not(:has(ims-grid-row[role='row']:hover)) {
 }
 
 // Selected comes from `aria-selected`, so the look and what assistive
-// technology announces cannot disagree. Over white the tint is within a shade
-// of --ims-color-interactive-subtle, the selected-row token.
-table.ims-table-new > tbody > tr[aria-selected='true'],
-ims-grid-row[role='row'][aria-selected='true'] {
+// technology announces cannot disagree, or from the class, for a row the call
+// site marks where the attribute does not fit: a table that is not interactive,
+// whose rows may not carry it. Over white the tint is within a shade of
+// --ims-color-interactive-subtle, the selected-row token.
+table.ims-table-new > tbody > tr:is([aria-selected='true'], .ims-selected),
+ims-grid-row[role='row']:is([aria-selected='true'], .ims-selected) {
     --ims-table-row-state-paint: color-mix(in srgb, var(--ims-table-row-accent) 10%, transparent);
 }
 
@@ -285,8 +287,8 @@ ims-grid-row[role='row'][aria-selected='true'] {
 // tint, about --ims-color-interactive-alt-subtle over white, and no bar: the
 // bar says "chosen", and an active row has not been. Declared after selected
 // at the same specificity, so a row that is both takes the stronger tint.
-table.ims-table-new > tbody > tr.ims-table-new__row--active,
-ims-grid-row[role='row'].ims-table-new__row--active {
+table.ims-table-new > tbody > tr.ims-active,
+ims-grid-row[role='row'].ims-active {
     --ims-table-row-state-paint: color-mix(in srgb, var(--ims-table-row-accent) 20%, transparent);
 }
 
@@ -296,8 +298,8 @@ table.ims-table-new > tbody > tr > :first-child {
     position: relative;
 }
 
-table.ims-table-new > tbody > tr[aria-selected='true'] > :first-child::before,
-ims-grid-row[role='row'][aria-selected='true']::before {
+table.ims-table-new > tbody > tr:is([aria-selected='true'], .ims-selected) > :first-child::before,
+ims-grid-row[role='row']:is([aria-selected='true'], .ims-selected)::before {
     content: '';
     position: absolute;
     inset-block: 0;
@@ -328,20 +330,22 @@ ims-grid-row[role='row'][aria-selected='true']::before {
 }
 
 // Status presets: each repoints the row's fill and accent and nothing else.
+// The names are short, so they are limited to a table's rows. `:where()` keeps
+// them at one class, so a call site's own row class can still override a slot.
 //
 // No `info`: its fill is the blue a selected row is tinted with, and an info
 // row would be told apart from a selected one only by the bar.
-.ims-table-new__row--success {
+:where(table.ims-table-new > tbody > tr, ims-grid-row[role='row']).ims-success {
     --ims-table-row-fill: var(--ims-color-status-success-subtle);
     --ims-table-row-accent: var(--ims-color-status-success);
 }
 
-.ims-table-new__row--warning {
+:where(table.ims-table-new > tbody > tr, ims-grid-row[role='row']).ims-warning {
     --ims-table-row-fill: var(--ims-color-status-warning-subtle);
     --ims-table-row-accent: var(--ims-color-status-warning);
 }
 
-.ims-table-new__row--danger {
+:where(table.ims-table-new > tbody > tr, ims-grid-row[role='row']).ims-danger {
     --ims-table-row-fill: var(--ims-color-status-danger-subtle);
     --ims-table-row-accent: var(--ims-color-status-danger);
 }

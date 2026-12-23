@@ -107,7 +107,7 @@ An `ims-grid` without `ims-table` stays a bare layout grid, as forms use it.
             <tr
                 ims-table-row
                 [attr.aria-selected]="policy.id === selectedId()"
-                [class.ims-table-new__row--active]="policy.id === openId()"
+                [class.ims-active]="policy.id === openId()"
                 (rowClick)="selectedId.set(policy.id)"
                 (rowDblclick)="open(policy)"
             >…</tr>
@@ -213,6 +213,11 @@ rendered row, header and footer `aria-rowindex`, so assistive technology knows
 where a row sits in the whole list. `itemSize` should match `--ims-table-row-height` (32px by
 default).
 
+The viewport's scrollbar makes its rows narrower than the header and footer.
+`ims-grid` measures it and adds its width to its own end rail
+(`--ims-grid-scrollbar-gutter`), so the columns line up with and without a
+scrollbar, and the header band still reaches the frame.
+
 ## Colors
 
 All colors are custom properties. Each one inherits, so it can be set on the
@@ -249,7 +254,7 @@ on it:
 ```
 
 Presets repoint the fill and the accent from the status tokens:
-`ims-table-new__row--success`, `--warning`, `--danger`. There is no `info`: its
+`ims-success`, `ims-warning`, `ims-danger`. There is no `info`: its
 fill is the blue a selected row is tinted with.
 
 A cell fill is painted above its row, so a highlighted cell does not show the
@@ -260,12 +265,23 @@ row's hover or selected tint. The selection bar still does.
 | State | Hook | Look |
 | --- | --- | --- |
 | Hover | `:hover` | `--ims-table-hover-layer`, on every row as a reading aid |
-| Selected | `aria-selected="true"` | Accent at 10%, plus a 3px bar on the start edge |
-| Active | `.ims-table-new__row--active` | Accent at 20%, no bar. Emphasis the call site asks for, with no ARIA meaning. |
+| Selected | `aria-selected="true"` or `.ims-selected` | Accent at 10%, plus a 3px bar on the start edge |
+| Active | `.ims-active` | Accent at 20%, no bar. Emphasis the call site asks for, with no ARIA meaning. |
 | Focused | `:focus-visible` | 2px accent ring drawn inside the row |
 
 Selected and active together take the stronger tint and the bar.
 `aria-selected` belongs on rows of an interactive table, whose role is `grid`.
+
+`.ims-selected` marks a row as selected with a class alone, in
+an interactive table or not:
+
+```html
+<ims-grid-row [class.ims-selected]="policy.id === markedId">…</ims-grid-row>
+```
+
+It looks the same as `aria-selected="true"`, and Tab enters the table at such a
+row too, but it announces nothing to assistive technology. Where the user picks
+rows, bind `aria-selected`.
 
 ## Layout
 

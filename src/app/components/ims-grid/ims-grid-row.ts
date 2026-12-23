@@ -1,3 +1,4 @@
+import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
 import {
     afterNextRender,
     ChangeDetectionStrategy,
@@ -84,6 +85,11 @@ export class ImsGridRow implements ImsGridRowContext {
 
     constructor() {
         this.grid?.registerRow(this);
+
+        const viewport = inject(CdkVirtualScrollViewport, {optional: true});
+        if (viewport) {
+            this.grid?.registerViewport(viewport);
+        }
 
         this.destroyRef.onDestroy(() => {
             this.grid?.unregisterRow(this);

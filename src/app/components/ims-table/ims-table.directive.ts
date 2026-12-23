@@ -514,8 +514,10 @@ function clamp(value: number, min: number, max: number): number {
     return Math.min(Math.max(value, min), max);
 }
 
+/** Selected by either hook the stylesheet paints: the ARIA attribute or the class. */
 function isSelectedRow(row: ImsTableRowRef): boolean {
-    return row.element.getAttribute('aria-selected') === 'true';
+    return row.element.getAttribute('aria-selected') === 'true'
+        || row.element.classList.contains('ims-selected');
 }
 
 /**

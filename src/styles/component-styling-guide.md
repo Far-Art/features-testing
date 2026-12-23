@@ -345,8 +345,9 @@ Recolor a row, a cell or the whole table through the slots rather than through
 }
 ```
 
-Selection is `aria-selected="true"` on the row; emphasis is
-`.ims-table-new__row--active`. See `src/app/components/ims-table/README.md`
+Selection is `aria-selected="true"` on the row, or
+`.ims-selected` for the look alone; emphasis is
+`.ims-active`. See `src/app/components/ims-table/README.md`
 for the slots, the interactive mode and virtual scrolling.
 
 For rows that expand to show nested rows, put `ims-tree-rows` inside the

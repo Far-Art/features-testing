@@ -19,6 +19,8 @@ ims-grid {
 
         .cdk-virtual-scroll-content-wrapper {
             display: grid;
+            // Without the scrollbar gutter that `ims-grid` adds to its own
+            // template: the scrollbar is already out of this wrapper's width.
             grid-template-columns: var(--ims-grid-template);
             column-gap: 0;
             width: 100%;
