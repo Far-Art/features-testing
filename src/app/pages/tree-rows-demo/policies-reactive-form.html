@@ -5,6 +5,22 @@
         <code>formGroupName</code> יושב על הפוליסה ועל הקרן. סכום שגבוה מהיתרה הופך את הטופס ללא תקין, גם אחרי
         שהשורה נסגרת.
     </p>
+    <p class="tree-rows-demo__description">
+        הכפתורים פותחים וסוגרים שורות מהקוד: פוליסה אחת, רק הקרנות שיש בהן סכום לא תקין, או סגירה של הכול עם
+        <code>collapseAll()</code>.
+    </p>
+
+    <div class="tree-rows-demo__toolbar" role="group" aria-label="פתיחה וסגירה של שורות">
+        @for (policy of policies; track policy.id) {
+            <button ims-button (click)="setOpen(policy.id, !openRows().has(policy.id))">
+                {{ openRows().has(policy.id) ? 'סגירת' : 'פתיחת' }} {{ policy.customerName }}
+            </button>
+        }
+        <button ims-button ims-button-severity="danger" [disabled]="form.valid" (click)="openInvalidRows()">
+            הצגת סכומים לא תקינים
+        </button>
+        <button ims-button (click)="tree.collapseAll()">סגירת הכול</button>
+    </div>
 
     <div class="tree-rows-demo__scroll">
         <ims-grid ims-table [zebra]="zebra()" imsGridSort #sort="imsGridSort" [imsGridSortAccessor]="sortValue" aria-label="פוליסות, Reactive Forms">
@@ -21,9 +37,13 @@
                 <ims-grid-cell width="10rem">סכום מבוקש</ims-grid-cell>
             </ims-grid-header>
 
-            <ims-tree-rows connectorLines>
+            <ims-tree-rows #tree connectorLines>
                 @for (policy of sort.sortRows(policies); track policy.id) {
-                    <ims-tree-node [formGroupName]="policy.id">
+                    <ims-tree-node
+                        [formGroupName]="policy.id"
+                        [expanded]="openRows().has(policy.id)"
+                        (expandedChange)="setOpen(policy.id, $event)"
+                    >
                         <ims-grid-row class="font-weight-semibold">
                             <ims-grid-cell>{{ policy.customerName }} · {{ policy.policyNumber }}</ims-grid-cell>
                             <ims-grid-cell></ims-grid-cell>
@@ -32,7 +52,12 @@
                         </ims-grid-row>
 
                         @for (fund of sort.sortRows(policy.funds); track fund.id) {
-                            <ims-tree-node [formGroupName]="fund.id">
+                            @let fundKey = fundRowKey(policy.id, fund.id);
+                            <ims-tree-node
+                                [formGroupName]="fund.id"
+                                [expanded]="openRows().has(fundKey)"
+                                (expandedChange)="setOpen(fundKey, $event)"
+                            >
                                 <ims-grid-row>
                                     <ims-grid-cell>{{ fund.name }}</ims-grid-cell>
                                     <ims-grid-cell class="ims-table-new__cell--numeric">

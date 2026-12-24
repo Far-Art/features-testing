@@ -1,8 +1,9 @@
 import {DecimalPipe} from '@angular/common';
-import {ChangeDetectionStrategy, Component, input} from '@angular/core';
+import {ChangeDetectionStrategy, Component, input, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormRecord, ReactiveFormsModule, Validators} from '@angular/forms';
 import {map} from 'rxjs';
+import {ImsButton} from '../../components/ims-button';
 import {ImsErrorPopoverDirective} from '../../components/ims-error-popover';
 import {ImsGrid, ImsGridCell, ImsGridRow, ImsGridSortDirective, ImsGridSortHeader} from '../../components/ims-grid';
 import {ImsTableDirective} from '../../components/ims-table';
@@ -21,6 +22,7 @@ type PolicyForm = FormRecord<FundForm>;
     selector: 'app-policies-reactive-form',
     imports: [
         DecimalPipe,
+        ImsButton,
         ImsErrorPopoverDirective,
         ImsFormatCurrencyDirective,
         ImsGrid,
@@ -46,6 +48,38 @@ export class PoliciesReactiveForm {
     readonly sortValue = demoPolicySortValue;
     readonly form = createForm(this.policies);
     readonly requestedTotal = toSignal(this.form.valueChanges.pipe(map(() => sumRequested(this.form))), {initialValue: 0});
+    /** The open policies and funds, by key. The rows write to it too, so it follows their buttons and `collapseAll()`. */
+    readonly openRows = signal<ReadonlySet<string>>(new Set());
+
+    /** Fund ids repeat from one policy to the next. */
+    fundRowKey(policyId: string, fundId: string): string {
+        return `${policyId}/${fundId}`;
+    }
+
+    setOpen(key: string, open: boolean): void {
+        this.openRows.update((current) => {
+            const next = new Set(current);
+            if (open) {
+                next.add(key);
+            } else {
+                next.delete(key);
+            }
+
+            return next;
+        });
+    }
+
+    /** Opens the way to every amount that does not validate, and leaves the other rows as they are. */
+    openInvalidRows(): void {
+        for (const [policyId, policyForm] of Object.entries(this.form.controls)) {
+            for (const [fundId, fundForm] of Object.entries(policyForm.controls)) {
+                if (fundForm.invalid) {
+                    this.setOpen(policyId, true);
+                    this.setOpen(this.fundRowKey(policyId, fundId), true);
+                }
+            }
+        }
+    }
 }
 
 function createForm(policies: readonly DemoPolicy[]): FormRecord<PolicyForm> {
