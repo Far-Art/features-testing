@@ -124,7 +124,8 @@ $variations: '.ims-table-new--dark, .ims-table-new--dark-gradient, .ims-table-ne
     --ims-table-footer-line: var(--ims-color-primary-200);
     --ims-table-stripe-layer: color-mix(in srgb, var(--ims-color-interactive-strong) 3%, transparent);
     --ims-table-border: var(--ims-color-neutral-200);
-    // Material draws the sort arrow in its own near-black.
+    // For a native table's `mat-sort-header`, whose arrow Material draws in its
+    // own near-black. A grid's sort header already takes its text's colour.
     --mat-sort-arrow-color: var(--ims-color-on-surface-inverse);
 }
 

@@ -106,6 +106,10 @@ ims-grid {
     }
 
     ims-grid-sort-header {
+        // Material draws the arrow in its own near-black. This follows the header
+        // text instead, whatever colour that is, sorted or not.
+        --mat-sort-arrow-color: currentColor;
+
         display: block;
         width: 100%;
         min-width: 0;
