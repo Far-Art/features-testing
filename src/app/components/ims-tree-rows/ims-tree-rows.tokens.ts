@@ -16,7 +16,7 @@ export interface ImsTreeRowTemplateContext<T> {
 /** One node of the tree, as `ims-tree-rows` reads it to count the rows showing. */
 export interface ImsTreeNodeRef {
     /** Whether the nodes nested in it are showing. */
-    readonly open: Signal<boolean>;
+    readonly isOpen: Signal<boolean>;
     /** Nodes written directly inside it, in order. */
     readonly nested: Signal<readonly ImsTreeNodeRef[]>;
 }

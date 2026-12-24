@@ -46,16 +46,16 @@ let nextNodeId = 0;
     standalone: true,
     imports: [ImsButtonIcon, ImsIcon],
     template: `
-        <ng-template #toggle let-cellId>
+        <ng-template #lead let-cellId>
             <span class="ims-tree-node__toggle">
                 @if (hasNested()) {
                     <button
                         type="button"
                         ims-button-icon
                         [attr.aria-labelledby]="cellId"
-                        [attr.aria-expanded]="open()"
+                        [attr.aria-expanded]="isOpen()"
                         [attr.aria-controls]="nestedId"
-                        (click)="expanded.set(!open())"
+                        (click)="toggle()"
                     >
                         <ims-icon class="ims-tree-node__toggle-icon">expand_more</ims-icon>
                     </button>
@@ -74,14 +74,14 @@ let nextNodeId = 0;
     `,
     host: {
         class: 'ims-tree-node',
-        '[class.ims-tree-node--open]': 'open()',
+        '[class.ims-tree-node--open]': 'isOpen()',
         '[class.ims-tree-node--leaf]': '!hasNested()',
         '[class.ims-tree-node--alternate]': 'alternate()'
     },
     providers: [
         {
             provide: IMS_GRID_ROW_LEAD,
-            useFactory: () => inject(ImsTreeNode).toggle
+            useFactory: () => inject(ImsTreeNode).lead
         }
     ],
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -97,22 +97,38 @@ export class ImsTreeNode implements ImsTreeNodeRef {
 
     readonly nested = contentChildren(ImsTreeNode);
     readonly hasNested = computed(() => this.expandable() ?? this.nested().length > 0);
-    readonly open = computed(() => this.hasNested() && this.expanded());
+    /** Whether the nested nodes are showing: `expanded`, on a node that has any. */
+    readonly isOpen = computed(() => this.hasNested() && this.expanded());
 
     /**
      * Whether the node has been open at least once, for nested content too heavy
      * to create before it is asked for. It stays `true`, so closing has content
      * left to animate and what is open inside stays as it was.
      */
-    readonly opened = computed(() => (this.everOpened ||= this.open()));
+    readonly opened = computed(() => (this.everOpened ||= this.isOpen()));
     private everOpened = false;
 
     /** The button and the indentation, drawn by the row in its first cell. */
-    readonly toggle = viewChild<string, TemplateRef<ImsGridRowLeadContext>>('toggle', {read: TemplateRef});
+    readonly lead = viewChild<string, TemplateRef<ImsGridRowLeadContext>>('lead', {read: TemplateRef});
     /** Lets a row rendered from a template declared elsewhere find this node. */
     readonly injector = inject(Injector);
 
     protected readonly nestedId = `ims-tree-node-nested-${nextNodeId++}`;
     private readonly tree = inject(IMS_TREE_CONTEXT, {optional: true});
     protected readonly alternate = computed(() => this.tree?.isAlternate(this) ?? false);
+
+    /** Shows the nested nodes. On a node without any, takes effect once it has some. */
+    open(): void {
+        this.expanded.set(true);
+    }
+
+    /** Hides the nested nodes. What is open inside them stays as it was. */
+    close(): void {
+        this.expanded.set(false);
+    }
+
+    /** Opens the node, or closes it when it is open. */
+    toggle(): void {
+        this.expanded.set(!this.isOpen());
+    }
 }

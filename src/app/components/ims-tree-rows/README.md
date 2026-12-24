@@ -88,6 +88,30 @@ row's `children`. The template must hold exactly one `ims-grid-row`.
 | `*imsTreeRow` | `let expandable = expandable`, `let expanded = expanded` | The row's state, for an icon that follows it. |
 | `ims-tree-rows` | `[(expanded)]` | The open rows, to open, close or remember them from outside. A `Set` of row objects, or of keys when `key` is given. Pass a new `Set` to change it; it is never mutated. |
 
+### Opening and closing from code
+
+Both ways of writing the tree have the same two methods on `ims-tree-rows`:
+
+```html
+<button type="button" ims-button (click)="tree.expandAll()">פתיחת הכול</button>
+<button type="button" ims-button (click)="tree.collapseAll()">סגירת הכול</button>
+
+<ims-tree-rows #tree>…</ims-tree-rows>
+```
+
+| On | Member | Purpose |
+| --- | --- | --- |
+| `ims-tree-rows` | `expandAll()` | Opens every row that has rows nested in it, at every level. This creates the rows that were waiting for their parent to open, so mind it on a very large tree. |
+| `ims-tree-rows` | `collapseAll()` | Closes every row at every level, so a row opened again shows its nested rows closed. |
+| `ims-tree-node` | `open()`, `close()`, `toggle()` | One node. Closing it leaves what is open inside it as it was. |
+| `ims-tree-node` | `isOpen()` | Whether its nested rows are showing. Always `false` on a node without any. |
+
+Reach a node with `#node`, as above. With `*imsTreeRow` there is no node to
+reach, so open or close a single row through `[(expanded)]`.
+
+`expandAll()` opens what is there when it is called. Rows whose data loads later
+arrive closed.
+
 ### Lines
 
 `<ims-tree-rows lines>` draws lines from an open row's button down to each row

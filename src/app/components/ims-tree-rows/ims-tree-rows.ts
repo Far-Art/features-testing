@@ -1,5 +1,6 @@
 import {NgTemplateOutlet} from '@angular/common';
 import {
+    afterNextRender,
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
@@ -8,6 +9,7 @@ import {
     contentChildren,
     forwardRef,
     inject,
+    Injector,
     input,
     model
 } from '@angular/core';
@@ -76,7 +78,7 @@ import {IMS_TREE_CONTEXT, ImsTreeContext, ImsTreeNodeRef} from './ims-tree-rows.
                     <ng-container
                         ngProjectAs="ims-grid-row"
                         [ngTemplateOutlet]="definition.template"
-                        [ngTemplateOutletContext]="{$implicit: row, level, expandable: node.hasNested(), expanded: node.open()}"
+                        [ngTemplateOutletContext]="{$implicit: row, level, expandable: node.hasNested(), expanded: node.isOpen()}"
                         [ngTemplateOutletInjector]="node.injector"
                     />
                     @if (node.opened()) {
@@ -122,6 +124,7 @@ export class ImsTreeRows<K = unknown> implements ImsTreeContext {
     private readonly nodes = contentChildren(ImsTreeNode);
     protected readonly definition = contentChild<ImsTreeRowDirective<unknown>>(ImsTreeRowDirective);
     private readonly sort = inject(IMS_GRID_SORT, {optional: true});
+    private readonly injector = inject(Injector);
     protected readonly rows = computed(() => this.sorted(this.definition()?.imsTreeRowOf() ?? []));
 
     /**
@@ -129,12 +132,35 @@ export class ImsTreeRows<K = unknown> implements ImsTreeContext {
      * CSS cannot count them: each sits in a box of its own.
      */
     private readonly alternateNodes = computed(() =>
-        everySecondShowing<ImsTreeNodeRef>(this.nodes(), (node) => (node.open() ? node.nested() : []))
+        everySecondShowing<ImsTreeNodeRef>(this.nodes(), (node) => (node.isOpen() ? node.nested() : []))
     );
     protected readonly alternateKeys = computed(() => {
         const rows = everySecondShowing(this.rows(), (row) => (this.isExpanded(row) ? this.childrenOf(row) : []));
         return new Set([...rows].map((row) => this.keyOf(row)));
     });
+
+    /**
+     * Opens every row that has rows nested in it, at every level. Nodes that are
+     * only created once their parent has `opened` are opened as they appear.
+     */
+    expandAll(): void {
+        if (this.definition()) {
+            const keys = new Set(this.expanded());
+            this.addExpandableKeys(this.rows(), keys);
+            this.expanded.set(keys);
+        }
+
+        this.openNodes(this.nodes(), new Set());
+    }
+
+    /** Closes every row, at every level, so a row opened again shows its nested rows closed. */
+    collapseAll(): void {
+        if (this.definition()) {
+            this.expanded.set(new Set<K>());
+        }
+
+        closeNodes(this.nodes());
+    }
 
     isAlternate(node: ImsTreeNodeRef): boolean {
         return this.alternateNodes().has(node);
@@ -168,6 +194,48 @@ export class ImsTreeRows<K = unknown> implements ImsTreeContext {
 
             return next;
         });
+    }
+
+    private addExpandableKeys(rows: readonly unknown[], keys: Set<K>): void {
+        for (const row of rows) {
+            const children = this.childrenOf(row);
+            if (children.length > 0) {
+                keys.add(this.keyOf(row) as K);
+                this.addExpandableKeys(children, keys);
+            }
+        }
+    }
+
+    /**
+     * Opens the nodes not in `handled` yet, then looks again after the render for
+     * nodes that opening them created. Goes only into open nodes, so a row closed
+     * in the meantime stays closed, and ends when a pass finds nothing to open.
+     */
+    private openNodes(nodes: readonly ImsTreeNode[], handled: Set<ImsTreeNode>): void {
+        const handledBefore = handled.size;
+        const visit = (siblings: readonly ImsTreeNode[]): void => {
+            for (const node of siblings) {
+                if (node.hasNested() && !handled.has(node)) {
+                    handled.add(node);
+                    node.open();
+                }
+                if (node.isOpen()) {
+                    visit(node.nested());
+                }
+            }
+        };
+
+        visit(nodes);
+        if (handled.size > handledBefore) {
+            afterNextRender(() => this.openNodes(this.nodes(), handled), {injector: this.injector});
+        }
+    }
+}
+
+function closeNodes(nodes: readonly ImsTreeNode[]): void {
+    for (const node of nodes) {
+        node.close();
+        closeNodes(node.nested());
     }
 }
 
