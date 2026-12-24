@@ -4,6 +4,7 @@ import {ImsGrid, ImsGridCell, ImsGridRow, ImsGridSortDirective, ImsGridSortHeade
 import {ImsIcon} from '../../components/ims-icon';
 import {ImsTableDirective, ImsTableRowDirective} from '../../components/ims-table';
 import {ImsTreeRowDirective, ImsTreeRows} from '../../components/ims-tree-rows';
+import {EmployeesTree} from './employees-tree';
 import {PoliciesReactiveForm} from './policies-reactive-form';
 import {PoliciesTemplateForm} from './policies-template-form';
 
@@ -72,6 +73,7 @@ const FILES: readonly DemoFile[] = [
     imports: [
         DatePipe,
         DecimalPipe,
+        EmployeesTree,
         ImsGrid,
         ImsGridCell,
         ImsGridRow,

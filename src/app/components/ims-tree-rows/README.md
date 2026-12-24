@@ -196,7 +196,7 @@ form's groups go on the nodes, so names only have to be unique within a group:
 | `ims-tree-row.directive.ts` | `*imsTreeRow`: the repeating template and its data. |
 | `ims-tree-rows.tokens.ts` | The contracts between the three. |
 | `src/styles/ims-tree-rows.scss` | All presentation. Global, loaded from `src/styles.scss`. |
-| `src/app/pages/tree-rows-demo/` | Live examples, routed at `/tree-rows`: files, and policies with each kind of form. |
+| `src/app/pages/tree-rows-demo/` | Live examples, routed at `/tree-rows`: files, employees nested under a property other than `children`, and policies with each kind of form. |
 
 The button reaches the first cell through `IMS_GRID_ROW_LEAD` in `ims-grid`:
 content a row draws at the start of its first cell, ahead of the call site's.

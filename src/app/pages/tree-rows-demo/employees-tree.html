@@ -1,0 +1,31 @@
+<section class="tree-rows-demo">
+    <h2>עובדים וכפיפים</h2>
+    <p class="tree-rows-demo__description">
+        כאן השורות המקוננות נמצאות ב-<code>reports</code> ולא ב-<code>children</code>. הפונקציה שעוברת ב-<code>children: reportsOf</code>
+        מחזירה אותן לכל שורה, והנתונים נשארים כפי שהם.
+    </p>
+
+    <div class="tree-rows-demo__scroll">
+        <ims-grid ims-table imsGridSort [zebra]="zebra()" aria-label="עובדים וכפיפים">
+            <ims-grid-header>
+                <ims-grid-cell minWidth="16rem" maxWidth="1fr">
+                    <ims-grid-sort-header field="name">שם</ims-grid-sort-header>
+                </ims-grid-cell>
+                <ims-grid-cell width="12rem">
+                    <ims-grid-sort-header field="role">תפקיד</ims-grid-sort-header>
+                </ims-grid-cell>
+                <ims-grid-cell width="10rem">
+                    <ims-grid-sort-header field="startDate">תחילת עבודה</ims-grid-sort-header>
+                </ims-grid-cell>
+            </ims-grid-header>
+
+            <ims-tree-rows [connectorLines]="connectorLines()">
+                <ims-grid-row *imsTreeRow="let employee of employees; children: reportsOf">
+                    <ims-grid-cell>{{ employee.name }}</ims-grid-cell>
+                    <ims-grid-cell>{{ employee.role }}</ims-grid-cell>
+                    <ims-grid-cell><span dir="ltr">{{ employee.startDate | date: 'dd/MM/yyyy' }}</span></ims-grid-cell>
+                </ims-grid-row>
+            </ims-tree-rows>
+        </ims-grid>
+    </div>
+</section>
