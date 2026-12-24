@@ -2,7 +2,8 @@ import {DatePipe, DecimalPipe} from '@angular/common';
 import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {ImsGrid, ImsGridCell, ImsGridRow, ImsGridSortDirective, ImsGridSortHeader} from '../../components/ims-grid';
 import {ImsIcon} from '../../components/ims-icon';
-import {ImsTableDirective, ImsTableRowDirective} from '../../components/ims-table';
+import {ImsRadio, ImsRadioGroup, ImsRadioGroupValue} from '../../components/ims-radio';
+import {ImsTableDirective, ImsTableRowDirective, ImsTableVariation} from '../../components/ims-table';
 import {ImsTreeRowDirective, ImsTreeRows} from '../../components/ims-tree-rows';
 import {EmployeesTree} from './employees-tree';
 import {PoliciesReactiveForm} from './policies-reactive-form';
@@ -80,6 +81,8 @@ const FILES: readonly DemoFile[] = [
         ImsGridSortDirective,
         ImsGridSortHeader,
         ImsIcon,
+        ImsRadio,
+        ImsRadioGroup,
         ImsTableDirective,
         ImsTableRowDirective,
         ImsTreeRowDirective,
@@ -92,11 +95,24 @@ const FILES: readonly DemoFile[] = [
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TreeRowsDemo {
+    /** The look every table on the page takes. */
+    readonly variations: readonly {readonly value: ImsTableVariation; readonly label: string}[] = [
+        {value: 'default', label: 'ברירת מחדל'},
+        {value: 'dark', label: 'כהה'},
+        {value: 'dark-gradient', label: 'כהה מדורג'},
+        {value: 'light', label: 'בהיר'}
+    ];
+    readonly variation = signal<ImsTableVariation>('default');
+
     readonly files = FILES;
     readonly selectedPath = signal<string | null>(null);
     readonly zebra = signal(false);
     readonly interactive = signal(false);
     readonly connectorLines = signal(false);
+
+    onVariationChange(value: ImsRadioGroupValue<ImsTableVariation> | undefined): void {
+        this.variation.set(this.variations.find((option) => option.value === value)?.value ?? 'default');
+    }
 
     onZebraChange(event: Event): void {
         this.zebra.set((event.target as HTMLInputElement).checked);

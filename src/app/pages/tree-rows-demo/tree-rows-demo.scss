@@ -12,6 +12,14 @@
     color: var(--ims-color-on-surface-muted);
 }
 
+.tree-rows-demo__variation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-block-start: 1rem;
+}
+
 .page-heading code,
 .tree-rows-demo__description code,
 .tree-rows-demo__toolbar code {

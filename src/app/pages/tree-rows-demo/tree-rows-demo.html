@@ -4,6 +4,14 @@
         <code>ims-tree-rows</code> מוסיף לטבלת <code>ims-grid</code> שורות שנפתחות ונסגרות, בכל עומק. העמודות נשארות
         במקומן בכל הרמות, ורק תוכן העמודה הראשונה מוזח.
     </p>
+    <div class="tree-rows-demo__variation">
+        <span id="tree-rows-demo-variation">מראה הטבלאות בעמוד (<code dir="ltr">variation</code>)</span>
+        <ims-radio-group layout="inline" aria-labelledby="tree-rows-demo-variation" [value]="variation()" (valueChange)="onVariationChange($event)">
+            @for (option of variations; track option.value) {
+                <ims-radio [value]="option.value">{{ option.label }}</ims-radio>
+            }
+        </ims-radio-group>
+    </div>
 </header>
 
 <section class="tree-rows-demo">
@@ -29,7 +37,7 @@
     </div>
 
     <div class="tree-rows-demo__scroll">
-        <ims-grid ims-table imsGridSort [zebra]="zebra()" [interactive]="interactive()" aria-label="קבצים">
+        <ims-grid ims-table imsGridSort [variation]="variation()" [zebra]="zebra()" [interactive]="interactive()" aria-label="קבצים">
             <ims-grid-header>
                 <ims-grid-cell minWidth="16rem" maxWidth="1fr">
                     <ims-grid-sort-header field="name">שם</ims-grid-sort-header>
@@ -67,6 +75,6 @@
     </div>
 </section>
 
-<app-employees-tree [zebra]="zebra()" [connectorLines]="connectorLines()"/>
-<app-policies-reactive-form [zebra]="zebra()"/>
-<app-policies-template-form [zebra]="zebra()"/>
+<app-employees-tree [variation]="variation()" [zebra]="zebra()" [connectorLines]="connectorLines()"/>
+<app-policies-reactive-form [variation]="variation()" [zebra]="zebra()"/>
+<app-policies-template-form [variation]="variation()" [zebra]="zebra()"/>

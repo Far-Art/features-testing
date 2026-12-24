@@ -3,7 +3,7 @@ import {ChangeDetectionStrategy, Component, input} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ImsErrorPopoverDirective} from '../../components/ims-error-popover';
 import {ImsGrid, ImsGridCell, ImsGridRow, ImsGridSortDirective, ImsGridSortHeader} from '../../components/ims-grid';
-import {ImsTableDirective} from '../../components/ims-table';
+import {ImsTableDirective, ImsTableVariation} from '../../components/ims-table';
 import {ImsTreeNode, ImsTreeRows} from '../../components/ims-tree-rows';
 import {ImsInputDirective} from '../../ims-input.directive';
 import {ImsFormatCurrencyDirective} from '../../shared/ims-format';
@@ -33,6 +33,7 @@ import {createDemoPolicies, demoPolicySortValue} from './policies-data';
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PoliciesTemplateForm {
+    readonly variation = input<ImsTableVariation>('default');
     readonly zebra = input(false);
 
     readonly policies = createDemoPolicies();

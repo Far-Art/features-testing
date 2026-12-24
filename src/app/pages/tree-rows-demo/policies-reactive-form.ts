@@ -6,7 +6,7 @@ import {map} from 'rxjs';
 import {ImsButton} from '../../components/ims-button';
 import {ImsErrorPopoverDirective} from '../../components/ims-error-popover';
 import {ImsGrid, ImsGridCell, ImsGridRow, ImsGridSortDirective, ImsGridSortHeader} from '../../components/ims-grid';
-import {ImsTableDirective} from '../../components/ims-table';
+import {ImsTableDirective, ImsTableVariation} from '../../components/ims-table';
 import {ImsTreeNode, ImsTreeRows} from '../../components/ims-tree-rows';
 import {ImsInputDirective} from '../../ims-input.directive';
 import {ImsFormatCurrencyDirective} from '../../shared/ims-format';
@@ -42,6 +42,7 @@ type PolicyForm = FormRecord<FundForm>;
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PoliciesReactiveForm {
+    readonly variation = input<ImsTableVariation>('default');
     readonly zebra = input(false);
 
     readonly policies = createDemoPolicies();

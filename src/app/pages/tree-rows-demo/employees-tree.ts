@@ -1,7 +1,7 @@
 import {DatePipe} from '@angular/common';
 import {ChangeDetectionStrategy, Component, input} from '@angular/core';
 import {ImsGrid, ImsGridCell, ImsGridRow, ImsGridSortDirective, ImsGridSortHeader} from '../../components/ims-grid';
-import {ImsTableDirective} from '../../components/ims-table';
+import {ImsTableDirective, ImsTableVariation} from '../../components/ims-table';
 import {ImsTreeRowDirective, ImsTreeRows} from '../../components/ims-tree-rows';
 
 interface DemoEmployee {
@@ -72,6 +72,7 @@ const EMPLOYEES: readonly DemoEmployee[] = [
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EmployeesTree {
+    readonly variation = input<ImsTableVariation>('default');
     readonly zebra = input(false);
     readonly connectorLines = input(false);
 
