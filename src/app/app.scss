@@ -1,4 +1,7 @@
+// The page reads right to left, so the second column is the one on the left.
 .demo-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 13rem;
     min-height: 100%;
     color: #18212f;
     background:
@@ -6,141 +9,73 @@
         #f7f9fc;
 }
 
-.demo-shell__header {
+// First in the DOM, so the links come before the page in the tab order.
+.demo-shell__sidebar {
     position: sticky;
-    z-index: 20;
-    top: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding: 0.85rem max(1rem, calc((100% - 1180px) / 2));
-    background: color-mix(in srgb, #fff 92%, transparent);
-    border-block-end: 1px solid #d7dce4;
-    box-shadow: 0 8px 24px rgba(32, 51, 84, 0.06);
-    backdrop-filter: blur(14px);
+    inset-block-start: 0;
+    grid-column: 2;
+    grid-row: 1;
+    box-sizing: border-box;
+    height: 100vh;
+    padding: 1rem 0.75rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    background: #fff;
+    border-inline-start: 1px solid #d7dce4;
 }
 
 .demo-shell__brand {
+    display: block;
+    margin-block-end: 0.75rem;
+    padding: 0.4rem 0.75rem;
     color: #203354;
+    border-radius: 8px;
     font-size: 1.05rem;
     font-weight: var(--ims-font-weight-extrabold);
     text-decoration: none;
     white-space: nowrap;
 }
 
-.demo-shell__menu-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
+.demo-shell__links {
+    display: grid;
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-.demo-shell__category {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.15rem;
-    padding-block: 0.55rem;
-    padding-inline: 0.85rem 0.6rem;
-    color: #52627d;
-    font: inherit;
-    font-weight: var(--ims-font-weight-semibold);
-    background: transparent;
-    border: 0;
-    border-radius: 999px;
-    cursor: pointer;
-    transition:
-        color 140ms ease,
-        background-color 140ms ease,
-        box-shadow 140ms ease;
-}
-
-.demo-shell__category:hover,
-.demo-shell__category[aria-expanded='true'] {
-    color: #174f8a;
-    background: #edf6ff;
-}
-
-.demo-shell__category.demo-shell__category--active {
-    color: #fff;
-    background: #1769aa;
-    box-shadow: 0 6px 16px rgba(23, 105, 170, 0.22);
-}
-
-.demo-shell__category.demo-shell__category--active:hover,
-.demo-shell__category.demo-shell__category--active[aria-expanded='true'] {
-    background: #135d98;
-}
-
-.demo-shell__category-chevron {
-    transition: transform 140ms ease;
-}
-
-.demo-shell__category[aria-expanded='true'] .demo-shell__category-chevron {
-    transform: rotate(180deg);
-}
-
-.demo-shell__menu {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    min-width: 12rem;
-    margin-block-start: 0.4rem;
-    padding: 0.35rem;
-    background: #fff;
-    border: 1px solid #d7dce4;
-    border-radius: 12px;
-    box-shadow: 0 12px 32px rgba(32, 51, 84, 0.14);
-}
-
-.demo-shell__menu-link {
-    padding: 0.55rem 0.75rem;
+.demo-shell__link {
+    display: block;
+    padding: 0.2rem 0.75rem;
     color: #52627d;
     border-radius: 8px;
     font-weight: var(--ims-font-weight-semibold);
     text-decoration: none;
-    outline: none;
+    transition:
+        color 140ms ease,
+        background-color 140ms ease;
 }
 
-.demo-shell__menu-link:hover,
-.demo-shell__menu-link:focus-visible {
+.demo-shell__link:hover {
     color: #174f8a;
     background: #edf6ff;
 }
 
-.demo-shell__menu-link.demo-shell__menu-link--active {
+.demo-shell__link.demo-shell__link--active {
     color: #fff;
     background: #1769aa;
 }
 
-.demo-shell__menu-link:focus-visible {
-    box-shadow: 0 0 0 3px rgba(23, 105, 170, 0.25);
-}
-
-.demo-shell__category:focus-visible,
+.demo-shell__link:focus-visible,
 .demo-shell__brand:focus-visible {
     outline: 3px solid rgba(23, 105, 170, 0.25);
-    outline-offset: 2px;
+    outline-offset: 0;
 }
 
 .demo-shell__content {
     box-sizing: border-box;
-    margin-inline: auto;
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
     padding: 24px 16px 48px;
-}
-
-@media (max-width: 680px) {
-    .demo-shell__header {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 0.65rem;
-    }
-
-    .demo-shell__nav {
-        width: 100%;
-    }
-
-    .demo-shell__category {
-        flex: 1 1 auto;
-        justify-content: center;
-    }
 }

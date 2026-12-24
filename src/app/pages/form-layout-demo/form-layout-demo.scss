@@ -5,6 +5,8 @@
     gap: 2rem;
     margin-block-end: 2rem;
     padding: clamp(1rem, 3vw, 2rem);
+    // Rows too wide for the page scroll here instead of sliding under the sidebar.
+    overflow-x: auto;
     color: #18212f;
     background: #f5f7fa;
     border: 1px solid var(--demo-border);
