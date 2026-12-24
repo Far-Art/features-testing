@@ -99,7 +99,7 @@ import {IMS_TREE_CONTEXT, ImsTreeContext, ImsTreeNodeRef} from './ims-tree-rows.
     `,
     host: {
         class: 'ims-tree-rows',
-        '[class.ims-tree-rows--lines]': 'lines()'
+        '[class.ims-tree-rows--connector-lines]': 'connectorLines()'
     },
     providers: [
         {
@@ -118,8 +118,8 @@ export class ImsTreeRows<K = unknown> implements ImsTreeContext {
      */
     readonly expanded = model<ReadonlySet<K>>(new Set<K>());
 
-    /** Draws lines from an open row's button down to the rows nested in it. */
-    readonly lines = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
+    /** Draws lines that connect an open row's button to the rows nested in it. */
+    readonly connectorLines = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
 
     private readonly nodes = contentChildren(ImsTreeNode);
     protected readonly definition = contentChild<ImsTreeRowDirective<unknown>>(ImsTreeRowDirective);

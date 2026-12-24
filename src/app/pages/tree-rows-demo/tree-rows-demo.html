@@ -22,9 +22,9 @@
             <input id="tree-rows-demo-interactive" type="checkbox" [checked]="interactive()" (change)="onInteractiveChange($event)">
             <span>שורות אינטראקטיביות (<code>interactive</code>)</span>
         </label>
-        <label class="tree-rows-demo__option" for="tree-rows-demo-lines">
-            <input id="tree-rows-demo-lines" type="checkbox" [checked]="lines()" (change)="onLinesChange($event)">
-            <span>קווי חיבור (<code>lines</code>)</span>
+        <label class="tree-rows-demo__option" for="tree-rows-demo-connector-lines">
+            <input id="tree-rows-demo-connector-lines" type="checkbox" [checked]="connectorLines()" (change)="onConnectorLinesChange($event)">
+            <span>קווי חיבור (<code>connectorLines</code>)</span>
         </label>
     </div>
 
@@ -45,7 +45,7 @@
                 </ims-grid-cell>
             </ims-grid-header>
 
-            <ims-tree-rows [lines]="lines()">
+            <ims-tree-rows [connectorLines]="connectorLines()">
                 <ims-grid-row
                     *imsTreeRow="let file of files; let expanded = expanded"
                     ims-table-row

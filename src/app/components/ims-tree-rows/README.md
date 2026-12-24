@@ -112,11 +112,11 @@ reach, so open or close a single row through `[(expanded)]`.
 `expandAll()` opens what is there when it is called. Rows whose data loads later
 arrive closed.
 
-### Lines
+### Connector lines
 
-`<ims-tree-rows lines>` draws lines from an open row's button down to each row
-nested directly in it. Off by default. Hovering a row highlights the lines from
-it up through its parents to the top.
+`<ims-tree-rows connectorLines>` draws lines from an open row's button down to
+each row nested directly in it. Off by default. Hovering a row highlights the
+lines from it up through its parents to the top.
 
 ## Sorting
 
@@ -226,7 +226,7 @@ Set these on the table, or above it.
 | `--ims-tree-rows-indent` | `1rem` | Indentation per level. |
 | `--ims-tree-rows-gap` | `0.5rem` | Space above and below an open top-level row's block. Two open neighbours share one, and there is none above the first row or below the last. `0px` removes it. |
 | `--ims-tree-rows-gap-fill` | `--ims-color-surface-subtle` | What shows in that space. |
-| `--ims-tree-rows-line` | `--ims-color-border` | Colour of the lines drawn with `lines`. |
+| `--ims-tree-rows-line` | `--ims-color-border` | Colour of the lines drawn with `connectorLines`. |
 | `--ims-tree-rows-line-hover` | `--ims-color-interactive-strong` | Colour of the lines from the hovered row up, and of their outline. |
 | `--ims-tree-rows-duration` | `225ms` | Animation length, `mat-expansion-panel`'s. |
 

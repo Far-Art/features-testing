@@ -20,7 +20,7 @@
                 <ims-grid-cell width="10rem">סכום מבוקש</ims-grid-cell>
             </ims-grid-header>
 
-            <ims-tree-rows lines>
+            <ims-tree-rows connectorLines>
                 @for (policy of sort.sortRows(policies); track policy.id) {
                     <ims-tree-node [ngModelGroup]="policy.id">
                         <ims-grid-row class="font-weight-semibold">

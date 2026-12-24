@@ -3,13 +3,13 @@
 // Closed, the rows are the table's own rows and look it. An open top-level row
 // and everything in it move apart from their neighbours as one block. Inside it,
 // nested rows follow their row directly, and the indentation tells the levels
-// apart, with lines drawn in it when the call site asks for `lines`.
+// apart, with lines drawn in it when the call site asks for `connectorLines`.
 //
 // Slots, each read with its default so it can be set on the table or above it:
 //   --ims-tree-rows-indent      how far each level is indented
 //   --ims-tree-rows-gap         space above and below an open top-level row's block
 //   --ims-tree-rows-gap-fill    what shows in that space
-//   --ims-tree-rows-line        colour of the lines drawn with `lines`
+//   --ims-tree-rows-line        colour of the lines drawn with `connectorLines`
 //   --ims-tree-rows-line-hover  colour of those from the hovered row up
 //   --ims-tree-rows-duration    length of the open and close animation
 
@@ -139,8 +139,8 @@
     margin-inline: var(--ims-tree-node-indent) 0.25rem;
 }
 
-// Lines from an open row's button to the rows nested in it, with `lines`. Three
-// pieces make them up:
+// Lines from an open row's button to the rows nested in it, with
+// `connectorLines`. Three pieces make them up:
 //
 //   stem    from the button to the end of its row, on the row
 //   trunk   past a nested row and everything in it, on to the next one
@@ -151,7 +151,7 @@
 // the rows, whose fills would cover it, and under the button, whose hover would
 // otherwise have a line across it. `isolation` keeps that order in here, away
 // from the table's sticky header.
-.ims-tree-rows--lines {
+.ims-tree-rows--connector-lines {
     isolation: isolate;
 
     .ims-tree-node {

@@ -94,14 +94,14 @@ export class TreeRowsDemo {
     readonly selectedPath = signal<string | null>(null);
     readonly zebra = signal(false);
     readonly interactive = signal(false);
-    readonly lines = signal(false);
+    readonly connectorLines = signal(false);
 
     onZebraChange(event: Event): void {
         this.zebra.set((event.target as HTMLInputElement).checked);
     }
 
-    onLinesChange(event: Event): void {
-        this.lines.set((event.target as HTMLInputElement).checked);
+    onConnectorLinesChange(event: Event): void {
+        this.connectorLines.set((event.target as HTMLInputElement).checked);
     }
 
     onInteractiveChange(event: Event): void {
