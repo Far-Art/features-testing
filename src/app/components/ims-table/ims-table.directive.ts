@@ -18,6 +18,13 @@ import {IMS_TABLE_ROW_ELEMENTS} from './ims-table-row.directive';
 import {IMS_TABLE_CONTEXT, ImsTableContext, ImsTableRowRef} from './ims-table.tokens';
 
 
+/**
+ * The table's look: `default`, grey header and footer bands; `dark`, a
+ * solid brand header; `dark-gradient`, the same brightening from the first
+ * column to the last; `light`, pale blue bands.
+ */
+export type ImsTableVariation = 'default' | 'dark' | 'dark-gradient' | 'light';
+
 /** Keys that move focus between rows. Enter and Space belong to the row itself. */
 const NAVIGATION_KEYS: ReadonlySet<string> = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp']);
 /** Rows moved by PageUp/PageDown when the scrollport or the row cannot be measured. */
@@ -57,6 +64,9 @@ interface ImsTableVirtualDomain extends ImsTableRowDomain {
         'class': 'ims-table-new',
         '[class.ims-table-new--interactive]': 'interactive()',
         '[class.ims-table-new--zebra]': 'zebra()',
+        '[class.ims-table-new--dark]': 'variation() === "dark"',
+        '[class.ims-table-new--dark-gradient]': 'variation() === "dark-gradient"',
+        '[class.ims-table-new--light]': 'variation() === "light"',
         '[attr.role]': 'role()'
     }
 })
@@ -83,6 +93,12 @@ export class ImsTableDirective implements ImsTableContext {
     readonly interactive = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
     /** Stripes every other body row, so the eye keeps to one line across a wide table. */
     readonly zebra = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
+    /**
+     * Colours of the header, the footer and the lines. Those besides
+     * `default` also line numeric cells up on the right, so that decimals meet
+     * in a right-to-left table, and tint a hovered row with its own accent.
+     */
+    readonly variation = input<ImsTableVariation>('default');
 
     private readonly hostElement: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
     private readonly isGridHost = this.hostElement.tagName === 'IMS-GRID';

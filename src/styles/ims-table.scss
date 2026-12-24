@@ -44,6 +44,9 @@
     initial-value: transparent;
 }
 
+// Every variation but the default, for the rules they share.
+$variations: '.ims-table-new--dark, .ims-table-new--dark-gradient, .ims-table-new--light';
+
 // The slots — the public colour and layout API.
 //
 // Each one inherits, so it can be set on the table for every row, on a row for
@@ -67,6 +70,16 @@
     --ims-table-stripe-layer: color-mix(in srgb, var(--ims-color-neutral-600) 4%, transparent);
     --ims-table-header-fill: var(--ims-color-surface-subtle);
     --ims-table-header-color: var(--ims-color-on-surface);
+    // These have no value at rest: each falls back, where it is used, to the
+    // slot named beside it. `initial` rather than nothing, so that a table nested
+    // in a cell does not inherit them from the variation around it.
+    --ims-table-header-sorted-color: initial; // --ims-color-interactive-strong
+    --ims-table-header-line: initial; // --ims-table-separator
+    --ims-table-footer-fill: initial; // --ims-table-header-fill
+    --ims-table-footer-color: initial; // --ims-table-header-color
+    --ims-table-footer-line: initial; // --ims-table-separator
+    // The edge `.ims-table-new__cell--numeric` lines digits up on.
+    --ims-table-numeric-align: end;
     // The frame and the line under every row and the header. One colour for
     // all of them: every line in a table is the same line.
     --ims-table-border: var(--ims-color-border-subtle);
@@ -83,6 +96,56 @@
     // footer pin. Raise them to clear a sticky page header or action bar.
     --ims-table-sticky-offset: 0px;
     --ims-table-sticky-offset-end: 0px;
+}
+
+// Variations. Each only repoints slots, at the same zero specificity as the
+// defaults above and after them, so a call site's own rule still wins. The
+// default variation is those defaults and has no class.
+//
+// All use lighter lines than the default inside a slightly firmer frame: the
+// header and footer bands carry the structure, and the lines only part the rows.
+:where(#{$variations}) {
+    // Unset, hover tints with the row's own accent, which a grey layer cannot
+    // do, and cannot be taken for a stripe. See the hover rule.
+    --ims-table-hover-layer: initial;
+    // A number's units are on its right in either writing direction, so only the
+    // right edge lines up decimals. `end` is the left one in Hebrew.
+    --ims-table-numeric-align: right;
+    --ims-table-separator: var(--ims-color-neutral-100);
+}
+
+// A solid brand header over a pale footer.
+:where(.ims-table-new--dark, .ims-table-new--dark-gradient) {
+    --ims-table-header-fill: var(--ims-color-surface-inverse);
+    --ims-table-header-color: var(--ims-color-on-surface-inverse);
+    --ims-table-header-sorted-color: var(--ims-color-on-surface-inverse);
+    --ims-table-footer-fill: var(--ims-color-interactive-alt-subtle);
+    --ims-table-footer-color: var(--ims-color-on-surface);
+    --ims-table-footer-line: var(--ims-color-primary-200);
+    --ims-table-stripe-layer: color-mix(in srgb, var(--ims-color-interactive-strong) 3%, transparent);
+    --ims-table-border: var(--ims-color-neutral-200);
+    // Material draws the sort arrow in its own near-black.
+    --mat-sort-arrow-color: var(--ims-color-on-surface-inverse);
+}
+
+// The same, brightening from the brand colour at the first column to blue at the
+// last. A gradient has no writing-direction keyword, so each direction says its
+// own side.
+:where(.ims-table-new--dark-gradient) {
+    --ims-table-header-fill: linear-gradient(to right, var(--ims-color-surface-inverse), var(--ims-color-interactive-strong));
+}
+
+:where(.ims-table-new--dark-gradient:dir(rtl)) {
+    --ims-table-header-fill: linear-gradient(to left, var(--ims-color-surface-inverse), var(--ims-color-interactive-strong));
+}
+
+// Pale blue header, a paler footer, and a blue frame.
+:where(.ims-table-new--light) {
+    --ims-table-header-fill: var(--ims-color-primary-150);
+    --ims-table-header-line: var(--ims-color-primary-200);
+    --ims-table-footer-fill: var(--ims-color-interactive-subtle);
+    --ims-table-footer-line: var(--ims-color-primary-200);
+    --ims-table-border: var(--ims-color-primary-200);
 }
 
 .ims-table-new {
@@ -120,10 +183,29 @@ table.ims-table-new > thead > tr > :is(th, td) {
     position: sticky;
     inset-block-start: var(--ims-table-sticky-offset);
     z-index: 1;
-    border-block-end: 1px solid var(--ims-table-separator);
+    border-block-end: 1px solid var(--ims-table-header-line, var(--ims-table-separator));
     background: var(--ims-table-header-fill);
     color: var(--ims-table-header-color);
     font-weight: var(--ims-font-weight-semibold);
+}
+
+// Painted on each cell, a fill that runs across the row would start over in
+// every column. There the section carries it, and sticks in the cells' place: a
+// cell sticking on its own would leave its background behind. The cells stay
+// positioned, for whatever a call site places inside them. A grid's header is one
+// element already.
+table.ims-table-new.ims-table-new--dark-gradient > thead {
+    position: sticky;
+    inset-block-start: var(--ims-table-sticky-offset);
+    z-index: 1;
+    background: var(--ims-table-header-fill);
+
+    > tr > :is(th, td) {
+        position: relative;
+        inset-block-start: auto;
+        z-index: auto;
+        background: none;
+    }
 }
 
 table.ims-table-new > tbody > tr > :is(th, td) {
@@ -139,9 +221,9 @@ table.ims-table-new > tfoot > tr > :is(th, td) {
     position: sticky;
     inset-block-end: var(--ims-table-sticky-offset-end);
     z-index: 1;
-    border-block-start: 1px solid var(--ims-table-separator);
-    background: var(--ims-table-header-fill);
-    color: var(--ims-table-header-color);
+    border-block-start: 1px solid var(--ims-table-footer-line, var(--ims-table-separator));
+    background: var(--ims-table-footer-fill, var(--ims-table-header-fill));
+    color: var(--ims-table-footer-color, var(--ims-table-header-color));
     font-weight: var(--ims-font-weight-semibold);
 }
 
@@ -181,7 +263,7 @@ ims-grid-header[role='row'] {
     inset-block-start: var(--ims-table-sticky-offset);
     z-index: 1;
     min-block-size: var(--ims-table-row-height);
-    border-block-end: 1px solid var(--ims-table-separator);
+    border-block-end: 1px solid var(--ims-table-header-line, var(--ims-table-separator));
     background: var(--ims-table-header-fill);
     color: var(--ims-table-header-color);
 }
@@ -202,9 +284,9 @@ ims-grid-footer[role='row'] {
     inset-block-end: var(--ims-table-sticky-offset-end);
     z-index: 1;
     min-block-size: var(--ims-table-row-height);
-    border-block-start: 1px solid var(--ims-table-separator);
-    background: var(--ims-table-header-fill);
-    color: var(--ims-table-header-color);
+    border-block-start: 1px solid var(--ims-table-footer-line, var(--ims-table-separator));
+    background: var(--ims-table-footer-fill, var(--ims-table-header-fill));
+    color: var(--ims-table-footer-color, var(--ims-table-header-color));
     font-weight: var(--ims-font-weight-semibold);
 }
 
@@ -225,7 +307,7 @@ ims-grid-cell[role='columnheader']::after {
 }
 
 ims-grid-cell[role='columnheader']:has(.mat-sort-header-sorted) {
-    color: var(--ims-color-interactive-strong);
+    color: var(--ims-table-header-sorted-color, var(--ims-color-interactive-strong));
 }
 
 // Rows: one paint rule for both hosts. Every state below only repoints a layer.
@@ -269,7 +351,10 @@ ims-grid-row[role='row']:not(.cdk-virtual-scroll-content-wrapper > *):nth-child(
 // the innermost row lights.
 table.ims-table-new > tbody > tr:hover,
 ims-grid-row[role='row']:hover:not(:has(ims-grid-row[role='row']:hover)) {
-    --ims-table-row-hover-paint: var(--ims-table-hover-layer);
+    --ims-table-row-hover-paint: var(
+        --ims-table-hover-layer,
+        color-mix(in srgb, var(--ims-table-row-accent) 6%, transparent)
+    );
 }
 
 // Selected comes from `aria-selected`, so the look and what assistive
@@ -350,7 +435,8 @@ ims-grid-row[role='row']:is([aria-selected='true'], .ims-selected)::before {
     --ims-table-row-accent: var(--ims-color-status-danger);
 }
 
-// Amounts, counts and dates: digits of equal width, lined up on the end edge.
+// Amounts, counts and dates: digits of equal width, lined up on one edge: the
+// end by default, the right in the variations.
 // `text-align` serves a table cell, `justify-content` a grid cell, which lays
 // its content out as a flex row. The native selector repeats the cell rule's
 // shape so it outranks that rule's `text-align: start`.
@@ -360,15 +446,29 @@ ims-grid-row[role='row']:is([aria-selected='true'], .ims-selected)::before {
 // direction's end whichever way the flex row runs.
 table.ims-table-new > :is(thead, tbody, tfoot) > tr > .ims-table-new__cell--numeric,
 ims-grid-cell.ims-table-new__cell--numeric {
-    justify-content: end;
+    justify-content: var(--ims-table-numeric-align);
     font-variant-numeric: tabular-nums;
-    text-align: end;
+    text-align: var(--ims-table-numeric-align);
 
     .mat-sort-header-container {
-        justify-content: end;
+        justify-content: var(--ims-table-numeric-align);
     }
 
     .mat-sort-header-content {
-        text-align: end;
+        text-align: var(--ims-table-numeric-align);
+    }
+}
+
+// `arrowPosition="before"` keeps the arrow off the edge the numbers line up on,
+// when that is the end. Lined up on the right in a right-to-left table it would
+// put the arrow on that very edge and push the label off its numbers, so there
+// the arrow goes to the label's other side.
+ims-grid:is(#{$variations}):dir(rtl)
+    ims-grid-cell.ims-table-new__cell--numeric
+    .mat-sort-header-position-before {
+    flex-direction: row;
+
+    .mat-sort-header-arrow {
+        margin: 0 6px 0 0;
     }
 }

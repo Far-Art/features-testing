@@ -52,6 +52,38 @@ the old class, or both styles apply.
 </ims-grid>
 ```
 
+## Variations
+
+```html
+<table ims-table variation="dark">…</table>
+<ims-grid ims-table [variation]="look()">…</ims-grid>
+```
+
+| `variation` | Look |
+| --- | --- |
+| `default` | Grey header and footer bands. |
+| `dark` | Solid brand header with white text, pale blue footer, blue-tinted stripes. |
+| `dark-gradient` | `dark`, with the header brightening to blue toward the last column. |
+| `light` | Pale blue header, a paler footer, and a blue frame. |
+
+The gradient follows the writing direction: it starts at the first column in
+Hebrew too. All three also differ from `default` in three ways:
+
+- Lines between rows are lighter, and the frame is slightly firmer.
+- A hovered row is tinted with its own `--ims-table-row-accent` rather than grey.
+- `.ims-table-new__cell--numeric` lines up on the right in both writing
+  directions, so decimals meet. `default` uses the end edge, which in Hebrew is
+  the left. A sort header with `arrowPosition="before"` moves its arrow to the
+  label's other side there, so the label stays above its numbers.
+
+A variation only repoints the slots below, at zero specificity, so a rule on the
+table still overrides any of them. To add one: a value in `ImsTableVariation`, a
+class binding on the directive, its class in `$variations` in `ims-table.scss`
+for what they all share, and a `:where()` block there for its own slots. One
+whose header fill runs across the row also joins `dark-gradient` in the `thead`
+rule: a native table then paints the fill on its `thead`, which sticks in the
+cells' place, where painted per cell it would start over in every column.
+
 ## Zebra
 
 ```html
@@ -233,6 +265,11 @@ so any rule on the table wins.
 | `--ims-table-stripe-layer` | neutral-600 at 4% | Stripe layer of a `zebra` table |
 | `--ims-table-header-fill` | `--ims-color-surface-subtle` | Header band |
 | `--ims-table-header-color` | `--ims-color-on-surface` | Header text |
+| `--ims-table-header-sorted-color` | `--ims-color-interactive-strong` | Text of the sorted column's header |
+| `--ims-table-header-line` | `--ims-table-separator` | Line under the header |
+| `--ims-table-footer-fill` | `--ims-table-header-fill` | Footer band |
+| `--ims-table-footer-color` | `--ims-table-header-color` | Footer text |
+| `--ims-table-footer-line` | `--ims-table-separator` | Line above the footer |
 | `--ims-table-border` | `--ims-color-border-subtle` | Frame |
 | `--ims-table-separator` | `--ims-color-border-subtle` | Line under each row and the header |
 | `--ims-table-cell-fill` | transparent | One cell's own fill. Not inherited. |
@@ -290,6 +327,7 @@ rows, bind `aria-selected`.
 | `--ims-table-row-height` | `--field-height` + 6px (32px) | Minimum row height. Room for an input and its focus halo. |
 | `--ims-table-cell-padding-block` | `0.1875rem` | Keeps a control's focus halo inside the cell's clip. |
 | `--ims-table-cell-padding-inline` | `0.625rem` | |
+| `--ims-table-numeric-align` | `end` | Edge numeric cells line up on: `end` or `right`. |
 | `--ims-table-radius` | `0.5rem` | Frame radius. |
 | `--ims-table-sticky-offset` | `0px` | How far below the scrollport's top the header pins. |
 | `--ims-table-sticky-offset-end` | `0px` | How far above the scrollport's bottom the footer pins. |

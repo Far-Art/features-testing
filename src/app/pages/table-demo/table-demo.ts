@@ -5,7 +5,13 @@ import {FormArray, FormControl, FormGroup, ReactiveFormsModule} from '@angular/f
 import {ImsButton, ImsButtonIcon} from '../../components/ims-button';
 import {ImsGrid, ImsGridCell, ImsGridRow, ImsGridSortDirective, ImsGridSortHeader} from '../../components/ims-grid';
 import {ImsIcon} from '../../components/ims-icon';
-import {ImsTableDirective, ImsTableRowDirective, ImsTableRowTrigger} from '../../components/ims-table';
+import {ImsRadio, ImsRadioGroup, type ImsRadioGroupValue} from '../../components/ims-radio';
+import {
+    ImsTableDirective,
+    ImsTableRowDirective,
+    ImsTableRowTrigger,
+    ImsTableVariation
+} from '../../components/ims-table';
 import {ImsInputDirective} from '../../ims-input.directive';
 import {ImsViewportFillHeightDirective} from '../../ims-viewport-fill-height.directive';
 
@@ -72,6 +78,8 @@ function createPolicies(count: number): DemoPolicy[] {
         ImsGridSortHeader,
         ImsIcon,
         ImsInputDirective,
+        ImsRadio,
+        ImsRadioGroup,
         ImsTableDirective,
         ImsTableRowDirective,
         ImsViewportFillHeightDirective
@@ -103,6 +111,15 @@ export class TableDemo {
     readonly highlightedCellRowId = 6;
     readonly customFill = signal('#FFE0B2');
     readonly zebra = signal(true);
+
+    /** The look every table on the page takes. */
+    readonly variations: readonly {readonly value: ImsTableVariation; readonly label: string}[] = [
+        {value: 'default', label: 'ברירת מחדל'},
+        {value: 'dark', label: 'כהה'},
+        {value: 'dark-gradient', label: 'כהה מדורג'},
+        {value: 'light', label: 'בהיר'}
+    ];
+    readonly variation = signal<ImsTableVariation>('default');
 
     readonly nativeSelectedId = signal<number | null>(null);
     readonly nativeOpenedId = signal<number | null>(null);
@@ -185,6 +202,10 @@ export class TableDemo {
 
     removePolicyForm(form: DemoPolicyForm): void {
         this.policyForms.removeAt(this.policyForms.controls.indexOf(form));
+    }
+
+    onVariationChange(value: ImsRadioGroupValue<ImsTableVariation> | undefined): void {
+        this.variation.set(this.variations.find((option) => option.value === value)?.value ?? 'default');
     }
 
     onZebraChange(event: Event): void {

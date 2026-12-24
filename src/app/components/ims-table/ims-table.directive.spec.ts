@@ -2,7 +2,7 @@ import {ApplicationRef, ChangeDetectionStrategy, Component, signal} from '@angul
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {CdkVirtualScrollViewport, ScrollingModule} from '@angular/cdk/scrolling';
 import {ImsGrid, ImsGridCell, ImsGridRow} from '../ims-grid';
-import {ImsTableDirective} from './ims-table.directive';
+import {ImsTableDirective, ImsTableVariation} from './ims-table.directive';
 import {ImsTableRowDirective} from './ims-table-row.directive';
 
 @Component({
@@ -10,7 +10,7 @@ import {ImsTableRowDirective} from './ims-table-row.directive';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <button id="before" type="button">Before</button>
-        <table ims-table class="ims-table" [interactive]="interactive()" [zebra]="zebra()">
+        <table ims-table class="ims-table" [interactive]="interactive()" [zebra]="zebra()" [variation]="variation()">
             <thead>
                 <tr><th>Name</th><th>Action</th></tr>
             </thead>
@@ -40,6 +40,7 @@ import {ImsTableRowDirective} from './ims-table-row.directive';
 class NativeTableHost {
     readonly interactive = signal(true);
     readonly zebra = signal(false);
+    readonly variation = signal<ImsTableVariation>('default');
     readonly rows = ['a', 'b', 'c', 'd'];
     readonly selected = signal<string | null>(null);
     readonly extraControlRow = signal<string | null>(null);
@@ -51,7 +52,7 @@ class NativeTableHost {
     imports: [ImsGrid, ImsGridCell, ImsGridRow, ImsTableDirective, ImsTableRowDirective],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <ims-grid id="table" ims-table [interactive]="interactive()">
+        <ims-grid id="table" ims-table [interactive]="interactive()" [variation]="variation()">
             <ims-grid-header>
                 <ims-grid-cell>Name</ims-grid-cell>
                 <ims-grid-cell>Value</ims-grid-cell>
@@ -86,7 +87,7 @@ class NativeTableHost {
             </ims-grid-row>
         </ims-grid>
 
-        <ims-grid id="fixed" ims-table>
+        <ims-grid id="fixed" ims-table variation="light">
             <ims-grid-header>
                 <ims-grid-cell width="5rem">Id</ims-grid-cell>
                 <ims-grid-cell width="8rem">Premium</ims-grid-cell>
@@ -103,6 +104,7 @@ class NativeTableHost {
 })
 class GridTableHost {
     readonly interactive = signal(false);
+    readonly variation = signal<ImsTableVariation>('default');
     readonly rows = ['a', 'b', 'c'];
     readonly clicks: string[] = [];
 }
@@ -129,6 +131,9 @@ class GridTableHost {
 class VirtualTableHost {
     readonly items = Array.from({length: 100}, (_, index) => index);
 }
+
+/** Every variation but the default, which has no class of its own. */
+const VARIATIONS: readonly ImsTableVariation[] = ['dark', 'dark-gradient', 'light'];
 
 describe('ImsTableDirective', () => {
     beforeAll(() => {
@@ -170,6 +175,31 @@ describe('ImsTableDirective', () => {
             fixture.componentInstance.zebra.set(true);
             await settle(fixture);
             expect(table(fixture).classList).toContain('ims-table-new--zebra');
+        });
+
+        it('gives the default variation no class', async () => {
+            await settle(fixture);
+
+            expect(variationClasses(table(fixture))).toEqual([]);
+        });
+
+        it.each(VARIATIONS)('marks a %s table with that variation alone', async (variation) => {
+            host.variation.set(variation);
+            await settle(fixture);
+
+            expect(variationClasses(table(fixture))).toEqual([`ims-table-new--${variation}`]);
+        });
+
+        it('replaces one variation with another, and drops it for the default', async () => {
+            host.variation.set('dark-gradient');
+            await settle(fixture);
+            host.variation.set('light');
+            await settle(fixture);
+            expect(variationClasses(table(fixture))).toEqual(['ims-table-new--light']);
+
+            host.variation.set('default');
+            await settle(fixture);
+            expect(variationClasses(table(fixture))).toEqual([]);
         });
 
         it('leaves a non-interactive table unfocusable, with its native role, and silent', async () => {
@@ -356,6 +386,21 @@ describe('ImsTableDirective', () => {
             expect(gridRow(fixture, 'b').querySelector('ims-grid-cell')?.getAttribute('role')).toBe('gridcell');
         });
 
+        it.each(VARIATIONS)('marks a %s grid with that variation alone', async (variation) => {
+            await settle(fixture);
+            expect(variationClasses(gridById(fixture, 'table'))).toEqual([]);
+
+            host.variation.set(variation);
+            await settle(fixture);
+            expect(variationClasses(gridById(fixture, 'table'))).toEqual([`ims-table-new--${variation}`]);
+        });
+
+        it('takes a variation written as a plain attribute', async () => {
+            await settle(fixture);
+
+            expect(variationClasses(gridById(fixture, 'fixed'))).toEqual(['ims-table-new--light']);
+        });
+
         it('leaves the column gutter to the stylesheet unless columnGap is set', async () => {
             await settle(fixture);
 
@@ -517,6 +562,13 @@ function actionButton(fixture: ComponentFixture<unknown>, name: string): HTMLBut
 
 function actionTabIndexes(fixture: ComponentFixture<unknown>): (string | null)[] {
     return rows(fixture).map((row) => row.querySelector('.action')?.getAttribute('tabindex') ?? null);
+}
+
+/** The variation classes on a table, whichever they are. */
+function variationClasses(element: HTMLElement): string[] {
+    return VARIATIONS.map((variation) => `ims-table-new--${variation}`).filter((name) =>
+        element.classList.contains(name)
+    );
 }
 
 function gridById(fixture: ComponentFixture<unknown>, id: string): HTMLElement {

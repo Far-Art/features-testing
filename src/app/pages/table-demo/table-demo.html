@@ -4,6 +4,14 @@
         <code>ims-table</code> נותן לטבלה רגילה ול-<code>ims-grid</code> אותו מראה, ועם
         <code>interactive</code> גם ניווט במקלדת ואירועי לחיצה על שורות.
     </p>
+    <div class="table-demo__variation">
+        <span id="table-demo-variation">מראה הטבלאות בעמוד (<code dir="ltr">variation</code>)</span>
+        <ims-radio-group layout="inline" aria-labelledby="table-demo-variation" [value]="variation()" (valueChange)="onVariationChange($event)">
+            @for (option of variations; track option.value) {
+                <ims-radio [value]="option.value">{{ option.label }}</ims-radio>
+            }
+        </ims-radio-group>
+    </div>
 </header>
 
 <section class="table-demo">
@@ -31,7 +39,7 @@
         </label>
     </div>
 
-    <table ims-table [zebra]="zebra()" class="table-demo__table">
+    <table ims-table [variation]="variation()" [zebra]="zebra()" class="table-demo__table">
         <thead>
             <tr>
                 <th scope="col">מספר פוליסה</th>
@@ -82,7 +90,7 @@
     </div>
 
     <div class="table-demo__split">
-        <table ims-table interactive class="table-demo__table" aria-label="פוליסות">
+        <table ims-table [variation]="variation()" interactive class="table-demo__table" aria-label="פוליסות">
             <thead>
                 <tr>
                     <th scope="col">מספר פוליסה</th>
@@ -153,6 +161,7 @@
 
     <ims-grid
         ims-table
+        [variation]="variation()"
         interactive
         aria-label="פוליסות לפי מיון"
         [imsGridSort]="policies"
@@ -210,7 +219,7 @@
         <button type="button" ims-button ims-button-variation="outline" (click)="addPolicyRow()">הוסף שורה</button>
     </div>
 
-    <ims-grid ims-table aria-label="פוליסות לעריכה" [imsGridSort]="policyRows" #formSort="imsGridSort">
+    <ims-grid ims-table [variation]="variation()" aria-label="פוליסות לעריכה" [imsGridSort]="policyRows" #formSort="imsGridSort">
         <ims-grid-header>
             <ims-grid-cell width="10rem">
                 <ims-grid-sort-header field="policyNumber">מספר פוליסה</ims-grid-sort-header>
@@ -249,6 +258,7 @@
 
     <ims-grid
         ims-table
+        [variation]="variation()"
         aria-label="פוליסות לעריכה לפי מיון"
         [imsGridSort]="policyForms"
         #policyFormSort="imsGridSort"
@@ -290,7 +300,7 @@
         </p>
     </div>
 
-    <ims-grid ims-table interactive zebra aria-label="פוליסות, גלילה וירטואלית">
+    <ims-grid ims-table [variation]="variation()" interactive zebra aria-label="פוליסות, גלילה וירטואלית">
         <ims-grid-header>
             <ims-grid-cell width="5rem" class="ims-table-new__cell--numeric">#</ims-grid-cell>
             <ims-grid-cell width="9rem">מספר פוליסה</ims-grid-cell>
@@ -337,7 +347,7 @@
 
     <div>
         <div [style.block-size.px]="resizableHeight()">
-            <ims-grid ims-table zebra aria-label="פוליסות, גלילה וירטואלית בגובה משתנה">
+            <ims-grid ims-table [variation]="variation()" zebra aria-label="פוליסות, גלילה וירטואלית בגובה משתנה">
                 <ims-grid-header>
                     <ims-grid-cell width="5rem" class="ims-table-new__cell--numeric">#</ims-grid-cell>
                     <ims-grid-cell width="9rem">מספר פוליסה</ims-grid-cell>
