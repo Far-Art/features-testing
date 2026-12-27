@@ -12,7 +12,6 @@ import {
     inject,
     Injector,
     input,
-    NgZone,
     Signal,
     signal,
     TemplateRef,
@@ -28,8 +27,6 @@ import {
     ImsGridRowLeadContext
 } from './ims-grid.tokens';
 
-/** Marks a header with nothing to show. The stylesheet takes it out of the layout. */
-const EMPTY_HEADER_CLASS = 'ims-grid-header--empty';
 
 @Component({
     selector: 'ims-grid-row, ims-grid-header, ims-grid-footer',
@@ -51,7 +48,7 @@ const EMPTY_HEADER_CLASS = 'ims-grid-header--empty';
  * Logical grid row/header that participates in an owning `ims-grid` subgrid.
  *
  * `ims-grid-header` contributes column sizing metadata, and takes no space
- * while it has no content of its own to show. `ims-grid-footer` is a
+ * while its cells are empty. `ims-grid-footer` is a
  * closing row, such as totals, laid out like a body row. `ims-grid-row`
  * contributes body cells and can contain nested wrappers; CSS `:has()` turns
  * those wrappers into subgrid bridges.
@@ -75,7 +72,6 @@ export class ImsGridRow implements ImsGridRowContext {
     });
     private readonly cells = contentChildren(ImsGridCell, {descendants: true});
     private readonly injector = inject(Injector);
-    private readonly zone = inject(NgZone);
     /**
      * Bumped after a render. Which cells are this row's own is read from the
      * DOM, and a cell projected through another component — an expansion
@@ -114,29 +110,6 @@ export class ImsGridRow implements ImsGridRowContext {
         effect(() => {
             this.cells();
             afterNextRender(() => this.layoutVersion.update((version) => version + 1), {injector: this.injector});
-        });
-
-        if (this.isHeaderRow) {
-            afterNextRender(() => this.trackHeaderContent());
-        }
-    }
-
-    /**
-     * Keeps {@link EMPTY_HEADER_CLASS} on the header while it has nothing to show.
-     *
-     * Read from the DOM, because what a cell projects is not known to Angular
-     * here, and `:empty` in CSS does not match a cell whose binding came out
-     * blank with whitespace around it. Written straight to the host: the
-     * observer runs before paint, so the header never shows in between.
-     */
-    private trackHeaderContent(): void {
-        const update = () => this.hostElement.classList.toggle(EMPTY_HEADER_CLASS, !hasVisibleContent(this.hostElement));
-        update();
-
-        this.zone.runOutsideAngular(() => {
-            const observer = new MutationObserver(update);
-            observer.observe(this.hostElement, {childList: true, characterData: true, subtree: true});
-            this.destroyRef.onDestroy(() => observer.disconnect());
         });
     }
 
@@ -232,14 +205,4 @@ export class ImsGridRow implements ImsGridRowContext {
         return template && this.ownCells()[0]?.getHostElement() === cell ? template : null;
     }
 
-}
-
-/**
- * Whether a header holds any text, or any innermost element besides its cells.
- * An element without text still counts: it may be an icon or a control.
- */
-function hasVisibleContent(header: HTMLElement): boolean {
-    return !!header.textContent?.trim()
-        || Array.from(header.querySelectorAll('*'))
-                .some((element) => element.childElementCount === 0 && element.localName !== 'ims-grid-cell');
 }

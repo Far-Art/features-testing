@@ -114,6 +114,13 @@ class NativeTableHost {
                 <ims-grid-cell minWidth="12rem" maxWidth="max-content">Name</ims-grid-cell>
             </ims-grid-header>
         </ims-grid>
+
+        <ims-grid id="blank-header" ims-table>
+            <ims-grid-header>
+                <ims-grid-cell width="5rem"></ims-grid-cell>
+                <ims-grid-cell minWidth="12rem"></ims-grid-cell>
+            </ims-grid-header>
+        </ims-grid>
     `
 })
 class GridTableHost {
@@ -144,43 +151,6 @@ class GridTableHost {
 })
 class VirtualTableHost {
     readonly items = Array.from({length: 100}, (_, index) => index);
-}
-
-@Component({
-    imports: [ImsGrid, ImsGridCell, ImsGridRow, ImsTableDirective],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `
-        <ims-grid id="no-cells">
-            <ims-grid-header></ims-grid-header>
-        </ims-grid>
-
-        <ims-grid id="bound" ims-table>
-            <ims-grid-header>
-                <ims-grid-cell width="5rem"></ims-grid-cell>
-                <ims-grid-cell minWidth="12rem">
-                    {{ title() }}
-                </ims-grid-cell>
-            </ims-grid-header>
-            <ims-grid-row>
-                <ims-grid-cell>1</ims-grid-cell>
-                <ims-grid-cell></ims-grid-cell>
-            </ims-grid-row>
-        </ims-grid>
-
-        <ims-grid id="icon" ims-table>
-            <ims-grid-header>
-                <ims-grid-cell>
-                    @if (icon()) {
-                        <i class="icon"></i>
-                    }
-                </ims-grid-cell>
-            </ims-grid-header>
-        </ims-grid>
-    `
-})
-class BlankHeaderHost {
-    readonly title = signal('');
-    readonly icon = signal(false);
 }
 
 /** Every variation but the default, which has no class of its own. */
@@ -477,6 +447,13 @@ describe('ImsTableDirective', () => {
                 .toMatch(/ minmax\(12rem, max-content\) minmax\(var\(--ims-grid-offset-end\), 1fr\)$/);
         });
 
+        it('sizes the columns from header cells that are empty', async () => {
+            await settle(fixture);
+
+            expect(gridById(fixture, 'blank-header').style.getPropertyValue('--ims-grid-template'))
+                .toContain(' 5rem var(--ims-grid-column-gap) minmax(12rem, 1fr) ');
+        });
+
         it('navigates grid rows with the keyboard', async () => {
             host.interactive.set(true);
             await settle(fixture);
@@ -510,66 +487,6 @@ describe('ImsTableDirective', () => {
             (gridRow(fixture, 'b').querySelector('ims-grid-cell') as HTMLElement).click();
 
             expect(host.clicks).toEqual(['b']);
-        });
-    });
-
-    // jsdom does not load the stylesheet, so these check the class that takes a
-    // header out of the layout rather than its height.
-    describe('on an ims-grid with a blank header', () => {
-        let fixture: ComponentFixture<BlankHeaderHost>;
-        let host: BlankHeaderHost;
-        const isCollapsed = (id: string) =>
-            gridById(fixture, id).querySelector('ims-grid-header')?.classList.contains('ims-grid-header--empty');
-
-        beforeEach(async () => {
-            await TestBed.configureTestingModule({imports: [BlankHeaderHost]}).compileComponents();
-            fixture = TestBed.createComponent(BlankHeaderHost);
-            host = fixture.componentInstance;
-        });
-
-        afterEach(() => fixture.destroy());
-
-        it('collapses a header without cells, or whose cells hold only whitespace', async () => {
-            await settle(fixture);
-
-            expect(isCollapsed('no-cells')).toBe(true);
-            expect(isCollapsed('bound')).toBe(true);
-        });
-
-        it('keeps a header that has text from the start', async () => {
-            host.title.set('Name');
-            await settle(fixture);
-
-            expect(isCollapsed('bound')).toBe(false);
-        });
-
-        it('follows the header text as it comes and goes', async () => {
-            await settle(fixture);
-
-            host.title.set('Name');
-            await settle(fixture);
-            expect(isCollapsed('bound')).toBe(false);
-
-            host.title.set('');
-            await settle(fixture);
-            expect(isCollapsed('bound')).toBe(true);
-        });
-
-        it('counts an element without text, such as an icon, as content', async () => {
-            await settle(fixture);
-            expect(isCollapsed('icon')).toBe(true);
-
-            host.icon.set(true);
-            await settle(fixture);
-            expect(isCollapsed('icon')).toBe(false);
-        });
-
-        it('still sizes the columns from the cells of a collapsed header', async () => {
-            await settle(fixture);
-
-            expect(isCollapsed('bound')).toBe(true);
-            expect(gridById(fixture, 'bound').style.getPropertyValue('--ims-grid-template'))
-                .toContain(' 5rem var(--ims-grid-column-gap) minmax(12rem, 1fr) ');
         });
     });
 

@@ -95,7 +95,14 @@ ims-grid {
     // A header with nothing to show takes no row, no row gap and, in a table, no
     // band. The columns keep the widths its cells declare: those reach the grid
     // through its template, not through the header's layout.
-    ims-grid-header.ims-grid-header--empty {
+    //
+    // Empty means no cells, or only cells matching `:empty`, which whitespace
+    // around a blank binding defeats. A wrapper or any other element beside the
+    // cells counts as content.
+    ims-grid-header:is(
+        :empty,
+        :has(ims-grid-cell):not(:has(ims-grid-cell:not(:empty), > :not(ims-grid-cell)))
+    ) {
         display: none;
     }
 

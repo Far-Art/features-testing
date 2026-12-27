@@ -372,7 +372,9 @@ table's do.
 An `ims-grid-header` with nothing in it takes no space: no band, no line and no
 row gap. Its cells can still be there to size the columns, with `width`,
 `minWidth` or `maxWidth`. It comes back as soon as a cell gets text or an
-element, such as an icon or a sort header.
+element, such as an icon or a sort header. Whitespace counts as text, so write a
+title that can be blank with no space around it:
+`<ims-grid-cell>{{ title }}</ims-grid-cell>`.
 
 The header and footer are sticky. The table clips with `overflow: clip`, not
 `hidden`, so they pin to whatever scrolls around the table — the page
