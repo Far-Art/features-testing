@@ -187,6 +187,7 @@ table.ims-table-new > thead > tr > :is(th, td) {
     border-block-end: 1px solid var(--ims-table-header-line, var(--ims-table-separator));
     background: var(--ims-table-header-fill);
     color: var(--ims-table-header-color);
+    font-size: 0.86em;
     font-weight: var(--ims-font-weight-semibold);
 }
 
