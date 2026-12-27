@@ -535,17 +535,49 @@ ims-grid-cell:has(> .ims-expansion-panel-toggle) {
     margin-block-end: var(--ims-expansion-panel-spacing, 1rem);
 }
 
-// In an ims-table the panels stay panels — frame, radius, shadow, the stack's
-// look — as they are outside a grid, inside the table's own frame. The grid's
-// offset rails make room for them: a panel moves its frame into the rails, so
-// it stands inside the table's frame instead of doubling it, while its content
-// still starts where the data columns do. A subgrid's margin and border are
-// added only to the items in its edge tracks, which are the rails themselves,
-// so the cells keep their columns. With no rails the frames meet the table's.
-:where(.ims-table-new) :where(.ims-expansion-panel--in-grid-row) {
-    margin-inline:
-        max(0px, calc(var(--ims-grid-offset-start, 0px) - 1px))
-        max(0px, calc(var(--ims-grid-offset-end, 0px) - 1px));
+// In an ims-table the panels stay panels — frame, shadow, the stack's look — as
+// they are outside a grid, inside the table's own frame, whose lines their outer
+// edges share rather than double.
+//
+// Both rules go by the row's role, which it takes from its nearest grid, so a
+// bare grid nested in the table keeps its panels' sides and its rounded stack.
+//
+// The sides reach past the row by the width of their border, where the frame's
+// clip, or a virtual viewport's, takes them, and the frame is the one line left.
+// A subgrid adds its margin and border to the items in its edge tracks; here
+// the two cancel out, so the cells stay exactly on the header's columns.
+:where(ims-grid-row[role='row'] > .ims-expansion-panel--in-grid-row) {
+    margin-inline: -1px;
+}
+
+// A closed panel is square on every corner, the stack's outer ones included: the
+// stack ends against the header's line and the table's frame, not in the open.
+// An open one still rounds its own.
+:where(ims-grid-row[role='row'] > .ims-expansion-panel--in-grid-row:not(.ims-expansion-panel--expanded)) {
+    border-radius: 0;
+}
+
+// The stack's top and bottom: the first panel's top border goes under the
+// header's line, and the last one's bottom border under the footer's, or past
+// the frame's clip.
+//
+// The overlap is on the grid's own child — the row, or the accordion or
+// viewport around the rows — rather than on the panel. In a virtual viewport no
+// row's height then depends on being first or last, and a list too short to
+// fill the viewport keeps the bottom border of its last panel, which meets no
+// line there. It is the same open or closed, so nothing moves as a panel opens.
+:where(ims-grid.ims-table-new > :is(:first-child, ims-grid-header + *):is(
+    ims-grid-row:has(> .ims-expansion-panel--in-grid-row),
+    :is(ims-accordion, cdk-virtual-scroll-viewport):has(ims-grid-row > .ims-expansion-panel--in-grid-row)
+)) {
+    margin-block-start: -1px;
+}
+
+:where(ims-grid.ims-table-new > :is(:last-child, :has(+ ims-grid-footer)):is(
+    ims-grid-row:has(> .ims-expansion-panel--in-grid-row),
+    :is(ims-accordion, cdk-virtual-scroll-viewport):has(ims-grid-row > .ims-expansion-panel--in-grid-row)
+)) {
+    margin-block-end: -1px;
 }
 
 // The row holding the panel is only its slot: the panel paints the band, the

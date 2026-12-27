@@ -278,13 +278,14 @@
             כל שורה ב-<code>ims-grid</code> מחזיקה <code>ims-expansion-panel</code>: התאים בכותרת שלו והשורות המקוננות
             בגוף שלו יושבים על העמודות של הגריד, מתחת לכותרות. 400 פוליסות ב-<code>cdk-virtual-scroll-viewport</code>
             עם <code>imsVirtualScrollAutosize</code>, שמודד כל שורה, כך ששורה פתוחה יכולה להיות גבוהה מהאחרות.
-            הפוליסה הפתוחה נשמרת בדף, כי הגלילה הורסת פאנל שיוצא מהתצוגה. הפאנלים נראים כמו מחוץ לגריד, עם מסגרת,
-            פינות מעוגלות וצל, בתוך המסגרת של הטבלה: <code>offsetStart</code> ו-<code>offsetEnd</code> של הגריד נותנים
-            להם מקום. השורות המקוננות נבנות רק כשהפוליסה נפתחת בפעם הראשונה, דרך <code>imsExpansionPanelContent</code>.
+            הפוליסה הפתוחה נשמרת בדף, כי הגלילה הורסת פאנל שיוצא מהתצוגה. הפאנלים נראים כמו מחוץ לגריד, עם מסגרת
+            וצל, בתוך המסגרת של הטבלה. פאנל סגור הוא ישר פינות, ופאנל פתוח מעוגל; הגבולות החיצוניים של הפאנלים, למעלה,
+            למטה ובצדדים, מתמזגים עם קווי הטבלה.
+            השורות המקוננות נבנות רק כשהפוליסה נפתחת בפעם הראשונה, דרך <code>imsExpansionPanelContent</code>.
         </p>
     </div>
 
-    <ims-grid ims-table offsetStart="0.5rem" offsetEnd="0.5rem" aria-label="פוליסות ותביעות">
+    <ims-grid ims-table aria-label="פוליסות ותביעות">
         <ims-grid-header>
             <ims-grid-cell width="3rem"><span class="expansion-panel-demo__visually-hidden">פרטים</span></ims-grid-cell>
             <ims-grid-cell width="9rem">מספר</ims-grid-cell>

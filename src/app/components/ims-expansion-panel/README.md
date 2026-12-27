@@ -255,15 +255,18 @@ cell's content and keeps its ordinary layout.
 - **Toggle.** It goes in a cell, as in an expandable row; the header renders
   none of its own here. Give the toggle column a header cell, as above.
 - **Look in an `ims-table`.** The panels look as they do outside a grid —
-  frame, corners, shadow, stacked like an accordion's, an open one parted
-  from its neighbours — inside the table's own frame. Give the grid
-  `offsetStart` and `offsetEnd` (0.5rem in the demo): each panel moves its
-  frame into those rails, so it stands inside the table's frame instead of
-  doubling it, and its content still starts where the data columns do; the
-  header's cells move in by the rail too, so the columns line up. Without
-  rails the panels' frames meet the table's. On the row holding a panel the
-  table's row fill, separator and height step aside; the nested rows are table
-  rows, with fill, separators and hover.
+  frame, shadow, stacked like an accordion's, an open one rounded and parted
+  from its neighbours — inside the table's own frame. A closed panel is square
+  on every corner, the first and last ones included, and the stack's outer
+  edges share the table's lines: the first panel's top border goes under the
+  header's line, the last one's bottom border under the footer's line or the
+  table's frame, and every panel's side borders under the frame. The grid needs
+  no `offsetStart` or `offsetEnd` for this; given, they inset the header's
+  cells and the panels' alike, and the panels still reach the frame. Beside a
+  virtual viewport's scrollbar a panel ends at the scrollbar, as a table row
+  does. On the row holding a panel the table's row fill, separator and
+  height step aside; the nested rows are table rows, with fill, separators and
+  hover.
 - **Look in a bare `ims-grid`.** The panels keep their frame and stack like an
   accordion's: one border between neighbours, the stack's outer corners
   rounded, an open panel parting from the rows on both sides of it. A bare
@@ -337,9 +340,9 @@ never shows another item's state, or animates into it, as it scrolls in.
   repeats the grid's template (`ims-grid-adapters.scss`). Columns line up when
   their widths do not depend on content — fixed widths, or `minmax(…, 1fr)`.
   An `auto` column is sized separately inside and outside the viewport.
-- In a virtual viewport the stack's rounded corners go on the first and last
-  rows *rendered*. Those sit in the buffer, out of sight, unless the list is
-  scrolled to an end.
+- In a virtual viewport of a bare `ims-grid`, the stack's rounded corners go on
+  the first and last rows *rendered*. Those sit in the buffer, out of sight,
+  unless the list is scrolled to an end.
 - In an `ims-table`, the row holding a panel is a `row` and its nested rows are
   `row`s inside it, as nested rows elsewhere in `ims-grid` are. The body takes
   no role.
@@ -661,10 +664,15 @@ now logs.
 - Keep the grid push in block margins. An inline margin on the grid-row panel,
   a subgrid, is added to its edge items and pushes the row's fill past its first
   and last cells.
-- In an `ims-table`, keep a panel inside a grid row a panel — frame, radius,
-  shadow — and its inline margin read from the grid's rails, less its border.
-  A margin wider than the rail would move the panel's frame over the first
-  and last columns' cells, which a subgrid's margin does not move.
+- In an `ims-table`, keep a panel inside a grid row a panel — frame, shadow,
+  and a radius while open — and its inline margin at minus its border's width.
+  That puts its side borders under the table's frame, and, since a subgrid adds
+  both to its edge items, keeps the cells on the header's columns.
+- In an `ims-table`, keep the 1px overlap with the header's line and the frame
+  on the grid's own child (the row, accordion or viewport), not on the first and
+  last panels. On the panels it would make a virtual row's height depend on its
+  place, and take the bottom border off the last panel of a list too short to
+  fill its viewport.
 - In a panel inside a grid row, keep the header's and the body's inline padding
   at 0 and the header content's `column-gap` at 0, and keep the divider at
   `grid-column: 1 / -1`. On a subgrid, inline padding and gaps move the edge
