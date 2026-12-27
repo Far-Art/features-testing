@@ -100,8 +100,9 @@ $variations: '.ims-table-new--dark, .ims-table-new--dark-gradient, .ims-table-ne
     --ims-table-cell-padding-inline: 0.625rem;
     --ims-table-radius: 0.5rem;
     // How far inside the scrollport's top and bottom edges the header and the
-    // footer pin. Raise them to clear a sticky page header or action bar.
-    --ims-table-sticky-offset: 0px;
+    // footer pin. Raise them to clear a sticky page header or action bar. The
+    // top one follows the `--ims-sticky-offset-top` set around the table.
+    --ims-table-sticky-offset: var(--ims-sticky-offset-top, 0px);
     --ims-table-sticky-offset-end: 0px;
 }
 

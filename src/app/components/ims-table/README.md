@@ -350,7 +350,7 @@ rows, bind `aria-selected`.
 | `--ims-table-cell-padding-inline` | `0.625rem` | |
 | `--ims-table-numeric-align` | `end` | Edge numeric cells line up on: `end` or `right`. |
 | `--ims-table-radius` | `0.5rem` | Frame radius. |
-| `--ims-table-sticky-offset` | `0px` | How far below the scrollport's top the header pins. |
+| `--ims-table-sticky-offset` | `--ims-sticky-offset-top`, or `0px` where that is unset | How far below the scrollport's top the header pins. |
 | `--ims-table-sticky-offset-end` | `0px` | How far above the scrollport's bottom the footer pins. |
 
 In an `ims-grid`, cells pad themselves and the column gutter is `0`. An
