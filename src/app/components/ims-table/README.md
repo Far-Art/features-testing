@@ -369,6 +369,11 @@ overflows its container, which should scroll it, rather than cutting columns off
 at its frame. Its text columns then stop at their longest word, as a native
 table's do.
 
+An `ims-grid-header` with nothing in it takes no space: no band, no line and no
+row gap. Its cells can still be there to size the columns, with `width`,
+`minWidth` or `maxWidth`. It comes back as soon as a cell gets text or an
+element, such as an icon or a sort header.
+
 The header and footer are sticky. The table clips with `overflow: clip`, not
 `hidden`, so they pin to whatever scrolls around the table — the page
 included, where a footer sits at the window's bottom edge while the table's

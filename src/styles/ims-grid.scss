@@ -92,6 +92,13 @@ ims-grid {
         }
     }
 
+    // A header with nothing to show takes no row, no row gap and, in a table, no
+    // band. The columns keep the widths its cells declare: those reach the grid
+    // through its template, not through the header's layout.
+    ims-grid-header.ims-grid-header--empty {
+        display: none;
+    }
+
     ims-grid-cell {
         display: flex;
         align-items: center;
