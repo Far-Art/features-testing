@@ -12,7 +12,8 @@
         <p>
             <code>[(expanded)]</code> קשור לסיגנל בדף, <code>disabled</code> נועל את הכפתור ו-<code>hideToggle</code> מסתיר אותו. לחיצה על תיבת הסימון
             בכותרת אינה פותחת את הפאנל. בפאנל השני הכפתור מוסתר ב-<code>hideToggle</code>, והפאנל נפתח מכפתור חיצוני
-            דרך <code>#panel="imsExpansionPanel"</code>.
+            דרך <code>#panel="imsExpansionPanel"</code>. בגוף של הפאנל הראשון יש פאנלים מקוננים: הם נפתחים בנפרד ממנו,
+            והכפתור שלהם קטן מעט.
         </p>
     </div>
 
@@ -42,8 +43,24 @@
                 <ims-checkbox [formControl]="includeCancelled">כלול חיובים שבוטלו</ims-checkbox>
             </ims-expansion-panel-header>
             <ims-expansion-panel-body>
-                <p>מספר פוליסה 41-220-8873, בתוקף עד 31.12.2026.</p>
-                <p>בעל הפוליסה: דנה כהן, תל אביב. סוכן מטפל: מיכאל לוי.</p>
+                <div class="expansion-panel-demo__stack">
+                    <div>
+                        <p>מספר פוליסה 41-220-8873, בתוקף עד 31.12.2026.</p>
+                        <p>בעל הפוליסה: דנה כהן, תל אביב. סוכן מטפל: מיכאל לוי.</p>
+                    </div>
+                    <ims-expansion-panel expanded>
+                        <ims-expansion-panel-header>
+                            <h4 class="expansion-panel-demo__title">כיסויים</h4>
+                        </ims-expansion-panel-header>
+                        <ims-expansion-panel-body>מקיף, צד ג׳ וגרירה.</ims-expansion-panel-body>
+                    </ims-expansion-panel>
+                    <ims-expansion-panel variation="secondary">
+                        <ims-expansion-panel-header>
+                            <h4 class="expansion-panel-demo__title">נהגים מורשים</h4>
+                        </ims-expansion-panel-header>
+                        <ims-expansion-panel-body>כל נהג מעל גיל 24 עם ותק של שנתיים לפחות.</ims-expansion-panel-body>
+                    </ims-expansion-panel>
+                </div>
             </ims-expansion-panel-body>
         </ims-expansion-panel>
 

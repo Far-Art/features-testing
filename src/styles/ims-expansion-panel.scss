@@ -33,8 +33,9 @@
 // --ims-expansion-panel-padding (the header's inline padding and the body's
 // padding, so their text shares an edge), and --ims-expansion-panel-spacing
 // (the space an open panel opens above and below itself, in an accordion or in
-// a grid). The toggle is an imsExpandCollapseButton, 18px by default;
-// --ims-expand-collapse-button-size resizes it from the panel or any ancestor.
+// a grid). The toggle is an imsExpandCollapseButton, 18px by default and 16px in
+// a panel nested in another; --ims-expand-collapse-button-size resizes it from
+// the panel or any ancestor.
 
 // Severity: which voice the panel speaks in, in the colours ims-panel gives the
 // same word. Each block repoints the values below and does nothing else. They
@@ -237,6 +238,19 @@
     display: inline-flex;
     flex: 0 0 auto;
     vertical-align: middle;
+}
+
+// A panel nested in another has a slightly smaller toggle, so it reads as the
+// lesser of the two. Only the default changes: the toggle resolves the button's
+// size variable, which a call site may have set on any ancestor, and hands the
+// result to the button. In two steps, since a variable that falls back to itself
+// on one element is a cycle, and is dropped.
+:where(.ims-expansion-panel .ims-expansion-panel .ims-expansion-panel-toggle) {
+    --ims-expansion-panel-nested-toggle-size: var(--ims-expand-collapse-button-size, 16px);
+}
+
+:where(.ims-expansion-panel .ims-expansion-panel .ims-expansion-panel-toggle__button) {
+    --ims-expand-collapse-button-size: var(--ims-expansion-panel-nested-toggle-size);
 }
 
 // An ims-grid cell clips its content, which cuts a long text off at the
