@@ -8,7 +8,7 @@ export type ImsGridAppearance = 'default';
  * What an `ims-grid` is to assistive technology.
  *
  * `null` is a bare grid used for layout, such as a form; `table` and `grid` are
- * what `ims-table` makes it, without and with `interactive`.
+ * what `ims-table` makes it, without and with `imsTableInteractive`.
  */
 export type ImsGridSemantics = 'table' | 'grid' | null;
 

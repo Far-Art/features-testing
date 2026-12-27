@@ -5,7 +5,7 @@
         במקומן בכל הרמות, ורק תוכן העמודה הראשונה מוזח.
     </p>
     <div class="tree-rows-demo__variation">
-        <span id="tree-rows-demo-variation">מראה הטבלאות בעמוד (<code dir="ltr">variation</code>)</span>
+        <span id="tree-rows-demo-variation">מראה הטבלאות בעמוד (<code dir="ltr">imsTableVariation</code>)</span>
         <ims-radio-group layout="inline" aria-labelledby="tree-rows-demo-variation" [value]="variation()" (valueChange)="onVariationChange($event)">
             @for (option of variations; track option.value) {
                 <ims-radio [value]="option.value">{{ option.label }}</ims-radio>
@@ -24,11 +24,11 @@
     <div class="tree-rows-demo__toolbar">
         <label class="tree-rows-demo__option" for="tree-rows-demo-zebra">
             <input id="tree-rows-demo-zebra" type="checkbox" [checked]="zebra()" (change)="onZebraChange($event)">
-            <span>פסי זברה בכל הטבלאות (<code>zebra</code>)</span>
+            <span>פסי זברה בכל הטבלאות (<code>imsTableZebra</code>)</span>
         </label>
         <label class="tree-rows-demo__option" for="tree-rows-demo-interactive">
             <input id="tree-rows-demo-interactive" type="checkbox" [checked]="interactive()" (change)="onInteractiveChange($event)">
-            <span>שורות אינטראקטיביות (<code>interactive</code>)</span>
+            <span>שורות אינטראקטיביות (<code>imsTableInteractive</code>)</span>
         </label>
         <label class="tree-rows-demo__option" for="tree-rows-demo-connector-lines">
             <input id="tree-rows-demo-connector-lines" type="checkbox" [checked]="connectorLines()" (change)="onConnectorLinesChange($event)">
@@ -37,7 +37,7 @@
     </div>
 
     <div class="tree-rows-demo__scroll">
-        <ims-grid ims-table imsGridSort [variation]="variation()" [zebra]="zebra()" [interactive]="interactive()" aria-label="קבצים">
+        <ims-grid ims-table imsGridSort [imsTableVariation]="variation()" [imsTableZebra]="zebra()" [imsTableInteractive]="interactive()" aria-label="קבצים">
             <ims-grid-header>
                 <ims-grid-cell minWidth="16rem" maxWidth="1fr">
                     <ims-grid-sort-header field="name">שם</ims-grid-sort-header>

@@ -130,7 +130,7 @@ Write an `ims-grid-row` directly in the panel, in place of the header, and put
 an `ims-expansion-panel-toggle` in one of its cells:
 
 ```html
-<ims-grid ims-table interactive imsAccordion>
+<ims-grid ims-table imsTableInteractive imsAccordion>
     <ims-grid-header>
         <ims-grid-cell width="3rem"><span class="visually-hidden">פרטים</span></ims-grid-cell>
         <ims-grid-cell width="9rem">מספר תביעה</ims-grid-cell>
@@ -178,7 +178,7 @@ an `ims-expansion-panel-toggle` in one of its cells:
 - The push is in the block direction only. An inline margin on a subgrid shifts
   the items at its edges, which would push the row's fill past its first and
   last cells.
-- With `interactive`, the toggle is one of the row's controls: Tab from the
+- With `imsTableInteractive`, the toggle is one of the row's controls: Tab from the
   focused row reaches it. Bind `(rowDblclick)="panel.toggle()"` to let Enter
   open the row too.
 - A row with nothing to show takes `[hideToggle]` and `[disabled]` together:

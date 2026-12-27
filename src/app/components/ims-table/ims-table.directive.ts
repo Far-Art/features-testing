@@ -62,17 +62,17 @@ interface ImsTableVirtualDomain extends ImsTableRowDomain {
     ],
     host: {
         'class': 'ims-table-new',
-        '[class.ims-table-new--interactive]': 'interactive()',
-        '[class.ims-table-new--zebra]': 'zebra()',
-        '[class.ims-table-new--dark]': 'variation() === "dark"',
-        '[class.ims-table-new--dark-gradient]': 'variation() === "dark-gradient"',
-        '[class.ims-table-new--light]': 'variation() === "light"',
+        '[class.ims-table-new--interactive]': 'imsTableInteractive()',
+        '[class.ims-table-new--zebra]': 'imsTableZebra()',
+        '[class.ims-table-new--dark]': 'imsTableVariation() === "dark"',
+        '[class.ims-table-new--dark-gradient]': 'imsTableVariation() === "dark-gradient"',
+        '[class.ims-table-new--light]': 'imsTableVariation() === "light"',
         '[attr.role]': 'role()'
     }
 })
 /**
  * Opts a native `table` or an `ims-grid` into the IMS table look, and with
- * `interactive` into row focus, keyboard navigation and row click outputs.
+ * `imsTableInteractive` into row focus, keyboard navigation and row click outputs.
  *
  * The host gets `.ims-table-new`; all presentation lives in
  * `src/styles/ims-table.scss`. The class is not `.ims-table` because that name
@@ -90,15 +90,15 @@ interface ImsTableVirtualDomain extends ImsTableRowDomain {
  */
 export class ImsTableDirective implements ImsTableContext {
     /** Makes rows focusable, keyboard navigable, and emit `rowClick` and `rowDblclick`. */
-    readonly interactive = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
+    readonly imsTableInteractive = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
     /** Stripes every other body row, so the eye keeps to one line across a wide table. */
-    readonly zebra = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
+    readonly imsTableZebra = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
     /**
      * Colours of the header, the footer and the lines. Those besides
      * `default` also line numeric cells up on the right, so that decimals meet
      * in a right-to-left table, and tint a hovered row with its own accent.
      */
-    readonly variation = input<ImsTableVariation>('default');
+    readonly imsTableVariation = input<ImsTableVariation>('default');
 
     private readonly hostElement: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
     private readonly isGridHost = this.hostElement.tagName === 'IMS-GRID';
@@ -109,7 +109,7 @@ export class ImsTableDirective implements ImsTableContext {
      * keeps its implicit role; an `ims-grid` has none and needs it said.
      */
     readonly role = computed(() => {
-        if (this.interactive()) {
+        if (this.imsTableInteractive()) {
             return 'grid';
         }
 
@@ -136,7 +136,7 @@ export class ImsTableDirective implements ImsTableContext {
 
     constructor() {
         effect(() => {
-            this.interactive();
+            this.imsTableInteractive();
             this.markTabStopsDirty();
         });
 
@@ -156,7 +156,7 @@ export class ImsTableDirective implements ImsTableContext {
         // A control that appears inside a row after the row was synced — an @if
         // that turns true — would otherwise land back in the tab order.
         effect((onCleanup) => {
-            if (!this.interactive()) {
+            if (!this.imsTableInteractive()) {
                 return;
             }
 
@@ -190,7 +190,7 @@ export class ImsTableDirective implements ImsTableContext {
     }
 
     navigate(row: ImsTableRowRef, event: KeyboardEvent): boolean {
-        if (!this.interactive() || !NAVIGATION_KEYS.has(event.key)) {
+        if (!this.imsTableInteractive() || !NAVIGATION_KEYS.has(event.key)) {
             return false;
         }
 
@@ -374,7 +374,7 @@ export class ImsTableDirective implements ImsTableContext {
             this.syncVirtualRowIndexes(viewport);
         }
 
-        if (!this.interactive()) {
+        if (!this.imsTableInteractive()) {
             for (const row of rows) {
                 row.setTabIndex(null);
                 row.setContentTabbable(true);

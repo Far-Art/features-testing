@@ -1,7 +1,7 @@
 # IMS Table Implementation Guide
 
 `ims-table` gives a native `table` and an `ims-grid` one look, and with
-`interactive` one keyboard model and one pair of row outputs. Treat the
+`imsTableInteractive` one keyboard model and one pair of row outputs. Treat the
 behavior documented here as part of the component contract unless a requested
 change explicitly replaces it.
 
@@ -55,11 +55,11 @@ the old class, or both styles apply.
 ## Variations
 
 ```html
-<table ims-table variation="dark">…</table>
-<ims-grid ims-table [variation]="look()">…</ims-grid>
+<table ims-table imsTableVariation="dark">…</table>
+<ims-grid ims-table [imsTableVariation]="look()">…</ims-grid>
 ```
 
-| `variation` | Look |
+| `imsTableVariation` | Look |
 | --- | --- |
 | `default` | Grey header and footer bands. |
 | `dark` | Solid brand header with white text, pale blue footer, blue-tinted stripes. |
@@ -87,11 +87,11 @@ cells' place, where painted per cell it would start over in every column.
 ## Zebra
 
 ```html
-<table ims-table zebra>…</table>
-<ims-grid ims-table [zebra]="striped()">…</ims-grid>
+<table ims-table imsTableZebra>…</table>
+<ims-grid ims-table [imsTableZebra]="striped()">…</ims-grid>
 ```
 
-`zebra` (off by default) stripes every second body row. The stripe is a
+`imsTableZebra` (off by default) stripes every second body row. The stripe is a
 translucent layer like hover and selection, drawn beneath both, so it shows on
 a recolored or preset row too, and a hovered stripe still darkens. Rows are
 counted among their siblings, the header not included.
@@ -133,7 +133,7 @@ An `ims-grid` without `ims-table` stays a bare layout grid, as forms use it.
 ## Interactive Rows
 
 ```html
-<table ims-table interactive>
+<table ims-table imsTableInteractive>
     <tbody>
         @for (policy of policies; track policy.id) {
             <tr
@@ -148,8 +148,8 @@ An `ims-grid` without `ims-table` stays a bare layout grid, as forms use it.
 </table>
 ```
 
-`interactive` turns on, together: the pointer cursor, row focus, the keyboard,
-and the two outputs. Without it rows are static and the outputs never fire, so
+`imsTableInteractive` turns on, together: the pointer cursor, row focus,
+the keyboard, and the two outputs. Without it rows are static and the outputs never fire, so
 a table cannot answer the mouse while ignoring the keyboard.
 
 Only rows that carry `ims-table-row` take part. A row without it — an
@@ -217,7 +217,7 @@ through `IMS_GRID_CONTEXT`; each row and cell takes them from its nearest grid.
 ## Virtual Scrolling
 
 ```html
-<ims-grid ims-table interactive>
+<ims-grid ims-table imsTableInteractive>
     <ims-grid-header>…</ims-grid-header>
     <cdk-virtual-scroll-viewport itemSize="32">
         <ims-grid-row
@@ -262,7 +262,7 @@ so any rule on the table wins.
 | `--ims-table-row-color` | `--ims-color-on-surface` | Row text |
 | `--ims-table-row-accent` | `--ims-color-interactive` | Selection bar, selected and active tints, focus ring |
 | `--ims-table-hover-layer` | neutral-600 at 7% | Hover layer |
-| `--ims-table-stripe-layer` | neutral-600 at 4% | Stripe layer of a `zebra` table |
+| `--ims-table-stripe-layer` | neutral-600 at 4% | Stripe layer of an `imsTableZebra` table |
 | `--ims-table-header-fill` | `--ims-color-surface-subtle` | Header band |
 | `--ims-table-header-color` | `--ims-color-on-surface` | Header text |
 | `--ims-table-header-sorted-color` | `--ims-color-interactive-strong` | Text of the sorted column's header |

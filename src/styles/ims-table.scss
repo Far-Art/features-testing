@@ -65,8 +65,8 @@ $variations: '.ims-table-new--dark, .ims-table-new--dark-gradient, .ims-table-ne
     // Translucent, so it darkens whatever fill it lands on. Over white it comes
     // out within a shade of --ims-color-surface-subtle, the hover-row token.
     --ims-table-hover-layer: color-mix(in srgb, var(--ims-color-neutral-600) 7%, transparent);
-    // The stripe on every other row of a `zebra` table. Lighter than the hover
-    // layer, and drawn beneath it, so a hovered stripe still darkens.
+    // The stripe on every other row of an `imsTableZebra` table. Lighter than the
+    // hover layer, and drawn beneath it, so a hovered stripe still darkens.
     --ims-table-stripe-layer: color-mix(in srgb, var(--ims-color-neutral-600) 4%, transparent);
     --ims-table-header-fill: var(--ims-color-surface-subtle);
     --ims-table-header-color: var(--ims-color-on-surface);

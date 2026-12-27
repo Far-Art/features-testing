@@ -23,7 +23,7 @@ export interface ImsTreeNodeRef {
 
 /** The tree contract injected by each node. */
 export interface ImsTreeContext {
-    /** Whether the node's row takes the second stripe of a `zebra` table, counted over the rows showing now. */
+    /** Whether the node's row takes the second stripe of an `imsTableZebra` table, counted over the rows showing now. */
     isAlternate(node: ImsTreeNodeRef): boolean;
 }
 

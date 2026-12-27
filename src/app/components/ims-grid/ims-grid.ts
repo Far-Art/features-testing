@@ -102,7 +102,7 @@ export class ImsGrid implements ImsGridContext {
             return null;
         }
 
-        return this.table.interactive() ? 'grid' : 'table';
+        return this.table.imsTableInteractive() ? 'grid' : 'table';
     });
     /** Maximum logical column count across header rows, falling back to body rows. */
     readonly columnCount: Signal<number> = computed(() => {

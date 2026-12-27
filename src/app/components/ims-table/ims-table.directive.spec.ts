@@ -10,7 +10,7 @@ import {ImsTableRowDirective} from './ims-table-row.directive';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <button id="before" type="button">Before</button>
-        <table ims-table class="ims-table" [interactive]="interactive()" [zebra]="zebra()" [variation]="variation()">
+        <table ims-table class="ims-table" [imsTableInteractive]="interactive()" [imsTableZebra]="zebra()" [imsTableVariation]="variation()">
             <thead>
                 <tr><th>Name</th><th>Action</th></tr>
             </thead>
@@ -52,7 +52,7 @@ class NativeTableHost {
     imports: [ImsGrid, ImsGridCell, ImsGridRow, ImsTableDirective, ImsTableRowDirective],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <ims-grid id="table" ims-table [interactive]="interactive()" [variation]="variation()">
+        <ims-grid id="table" ims-table [imsTableInteractive]="interactive()" [imsTableVariation]="variation()">
             <ims-grid-header>
                 <ims-grid-cell>Name</ims-grid-cell>
                 <ims-grid-cell>Value</ims-grid-cell>
@@ -87,7 +87,7 @@ class NativeTableHost {
             </ims-grid-row>
         </ims-grid>
 
-        <ims-grid id="fixed" ims-table variation="light">
+        <ims-grid id="fixed" ims-table imsTableVariation="light">
             <ims-grid-header>
                 <ims-grid-cell width="5rem">Id</ims-grid-cell>
                 <ims-grid-cell width="8rem">Premium</ims-grid-cell>
@@ -113,7 +113,7 @@ class GridTableHost {
     imports: [ImsGrid, ImsGridCell, ImsGridRow, ImsTableDirective, ImsTableRowDirective, ScrollingModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <ims-grid ims-table interactive>
+        <ims-grid ims-table imsTableInteractive>
             <ims-grid-header>
                 <ims-grid-cell width="5rem">#</ims-grid-cell>
             </ims-grid-header>

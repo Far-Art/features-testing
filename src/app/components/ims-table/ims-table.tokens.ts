@@ -24,7 +24,7 @@ export interface ImsTableRowRef {
 /** The table contract injected by `ims-table-row` and by an `ims-grid` that carries `ims-table`. */
 export interface ImsTableContext {
     /** Whether rows take focus, answer the keyboard, and emit their click outputs. */
-    readonly interactive: Signal<boolean>;
+    readonly imsTableInteractive: Signal<boolean>;
 
     /** Adds a row to keyboard navigation. */
     registerRow(row: ImsTableRowRef): void;

@@ -74,8 +74,8 @@ export type ImsTableRowTrigger = MouseEvent | KeyboardEvent;
     }
 })
 /**
- * A row of an `ims-table`. In an `interactive` table it takes part in keyboard
- * navigation and emits `rowClick` and `rowDblclick`.
+ * A row of an `ims-table`. In an `imsTableInteractive` table it takes part
+ * in keyboard navigation and emits `rowClick` and `rowDblclick`.
  *
  * Native `click` and `dblclick` are not enough for a row: Enter and Space on a
  * focused row fire neither, a click on a button or input in a cell bubbles up
@@ -109,7 +109,7 @@ export class ImsTableRowDirective implements ImsTableRowRef {
     readonly element: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
     private readonly table = inject(IMS_TABLE_CONTEXT, {optional: true});
     /** Whether the owning table is interactive. A row outside any table never is. */
-    readonly interactive = computed(() => this.table?.interactive() ?? false);
+    readonly interactive = computed(() => this.table?.imsTableInteractive() ?? false);
     /**
      * Whether the bound item index is odd: the second, fourth, sixth item. A
      * zebra table stripes a virtual viewport's rows by this, since a row's

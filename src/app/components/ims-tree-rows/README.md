@@ -185,7 +185,7 @@ form's groups go on the nodes, so names only have to be unique within a group:
   its controls either way.
 - With `*imsTreeRow` bind `[formControl]`, or names that are unique across the
   tree: its rows cannot nest groups.
-- Leave `interactive` off the table, as with any grid of fields.
+- Leave `imsTableInteractive` off the table, as with any grid of fields.
 
 ## File Map
 
@@ -206,15 +206,15 @@ content a row draws at the start of its first cell, ahead of the call site's.
 - The button is in the first cell, and takes its accessible name from that
   cell's text. A row with nothing nested in it gets the same space without a
   button, so the text of one level lines up.
-- Only the button opens and closes a row. In an `interactive` table a click on
-  the row still emits `rowClick`, and the arrow keys pass over closed rows.
+- Only the button opens and closes a row. In an `imsTableInteractive` table a
+  click on the row still emits `rowClick`, and the arrow keys pass over closed rows.
 - What is open inside a row is as it was when the row opens again.
 - `*imsTreeRow` creates nested rows the first time their row opens and keeps them
   from then on. Plain nodes are created with the rest of the template.
 - Nested rows never widen a column: the header and the top-level rows size them.
   Opening a row therefore cannot move the columns. Give the column with the
   button a `minWidth`, since nested names have the indentation to fit as well.
-- `zebra` counts the rows showing, so stripes shift below a row that opens.
+- `imsTableZebra` counts the rows showing, so stripes shift below a row that opens.
 - With `prefers-reduced-motion`, rows open and close without the animation.
 
 ## Layout
