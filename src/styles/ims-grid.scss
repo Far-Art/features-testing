@@ -14,6 +14,9 @@ ims-grid {
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
+    // Keeps the z-indexes used inside a grid, such as a table's sticky header,
+    // from competing with whatever is around it.
+    isolation: isolate;
 
     // Every box between `ims-grid` and its cells is a subgrid, which is how the
     // header's column tracks reach the body rows. A subgrid that establishes its
