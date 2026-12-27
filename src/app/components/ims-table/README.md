@@ -257,7 +257,7 @@ so any rule on the table wins.
 | --- | --- | --- |
 | `--ims-table-row-fill` | `--ims-color-surface-panel` | Row background |
 | `--ims-table-row-color` | `--ims-color-on-surface` | Row text |
-| `--ims-table-row-accent` | `--ims-color-interactive` | Selection bar, selected and active tints, focus ring |
+| `--ims-table-row-accent` | `--ims-color-interactive` | Selection bar, selected, active and focused tints, focus lines |
 | `--ims-table-hover-layer` | neutral-600 at 7% | Hover layer |
 | `--ims-table-stripe-layer` | neutral-600 at 4% | Stripe layer of an `imsTableZebra` table |
 | `--ims-table-header-fill` | `--ims-color-surface-subtle` | Header band. A color or a gradient. |
@@ -325,7 +325,7 @@ background, gradients included, on a native table and on an `ims-grid`:
 | Hover | `:hover` | `--ims-table-hover-layer`, on every row as a reading aid |
 | Selected | `aria-selected="true"` or `.ims-selected` | Accent at 10%, plus a 3px bar on the start edge |
 | Active | `.ims-active` | Accent at 20%, no bar. Emphasis the call site asks for, with no ARIA meaning. |
-| Focused | `:focus-visible` | 2px accent ring drawn inside the row |
+| Focused | `:focus-visible` | Accent at 8%, a 1px accent line along the top and bottom edges, and a 3px bar half the row's height. On a selected or active row the tints add up, and a selected row keeps its full bar. |
 
 Selected and active together take the stronger tint and the bar.
 `aria-selected` belongs on rows of an interactive table, whose role is `grid`.

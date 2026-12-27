@@ -24,6 +24,12 @@
     initial-value: transparent;
 }
 
+@property --ims-table-row-focus-paint {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: transparent;
+}
+
 @property --ims-table-row-state-paint {
     syntax: '<color>';
     inherits: false;
@@ -65,9 +71,9 @@ $variations: '.ims-table-new--dark, .ims-table-new--dark-gradient, .ims-table-ne
     // the same whether the table sits on a white dialog or a grey panel.
     --ims-table-row-fill: var(--ims-color-surface-panel);
     --ims-table-row-color: var(--ims-color-on-surface);
-    // The selection bar, the selected and active tints, and the focus ring. A
-    // row repainted in another hue sets this too, so its selection speaks that
-    // hue rather than blue over orange.
+    // The selection bar, and the selected, active and focused tints. A row
+    // repainted in another hue sets this too, so its selection speaks that hue
+    // rather than blue over orange.
     --ims-table-row-accent: var(--ims-color-interactive);
     // Translucent, so it darkens whatever fill it lands on. Over white it comes
     // out within a shade of --ims-color-surface-subtle, the hover-row token.
@@ -347,6 +353,7 @@ ims-grid-row[role='row'] {
     background-color: var(--ims-table-row-fill);
     background-image:
         linear-gradient(var(--ims-table-row-hover-paint), var(--ims-table-row-hover-paint)),
+        linear-gradient(var(--ims-table-row-focus-paint), var(--ims-table-row-focus-paint)),
         linear-gradient(var(--ims-table-row-state-paint), var(--ims-table-row-state-paint)),
         linear-gradient(var(--ims-table-row-stripe-paint), var(--ims-table-row-stripe-paint));
     color: var(--ims-table-row-color);
@@ -408,14 +415,35 @@ ims-grid-row[role='row'].ims-active {
     --ims-table-row-state-paint: color-mix(in srgb, var(--ims-table-row-accent) 20%, transparent);
 }
 
+// Focused from the keyboard: the selected look, a little lighter. On a layer of
+// its own, so a row that is selected or active as well comes out deeper than its
+// neighbours in the same state.
+table.ims-table-new > tbody > tr.ims-table-new__row--interactive:focus-visible,
+ims-grid-row[role='row'].ims-table-new__row--interactive:focus-visible {
+    --ims-table-row-focus-paint: color-mix(in srgb, var(--ims-table-row-accent) 8%, transparent);
+}
+
+// And a line along its top and bottom edges. A native row's are on its cells,
+// whose bottom border would cover a line on the row itself. A grid row's border
+// is its own, so its lines sit inside it.
+table.ims-table-new > tbody > tr.ims-table-new__row--interactive:focus-visible > :is(th, td),
+ims-grid-row[role='row'].ims-table-new__row--interactive:focus-visible {
+    box-shadow:
+        inset 0 1px var(--ims-table-row-accent),
+        inset 0 -1px var(--ims-table-row-accent);
+}
+
 // The selection bar on the row's start edge. A shape as well as a tint, so a
-// selected row still reads as one on a row already filled with colour.
+// selected row still reads as one on a row already filled with colour. A focused
+// row has it too.
 table.ims-table-new > tbody > tr > :first-child {
     position: relative;
 }
 
 table.ims-table-new > tbody > tr:is([aria-selected='true'], .ims-selected) > :first-child::before,
-ims-grid-row[role='row']:is([aria-selected='true'], .ims-selected)::before {
+table.ims-table-new > tbody > tr.ims-table-new__row--interactive:focus-visible > :first-child::before,
+ims-grid-row[role='row']:is([aria-selected='true'], .ims-selected)::before,
+ims-grid-row[role='row'].ims-table-new__row--interactive:focus-visible::before {
     content: '';
     position: absolute;
     inset-block: 0;
@@ -425,6 +453,16 @@ ims-grid-row[role='row']:is([aria-selected='true'], .ims-selected)::before {
     pointer-events: none;
 }
 
+// Shorter while the row is only focused. Arrow keys move focus and leave the
+// selection where it was, so the two rows are often side by side.
+table.ims-table-new
+    > tbody
+    > tr.ims-table-new__row--interactive:focus-visible:not([aria-selected='true'], .ims-selected)
+    > :first-child::before,
+ims-grid-row[role='row'].ims-table-new__row--interactive:focus-visible:not([aria-selected='true'], .ims-selected)::before {
+    inset-block: 25%;
+}
+
 // Interactive rows.
 .ims-table-new__row--interactive {
     cursor: pointer;
@@ -432,10 +470,12 @@ ims-grid-row[role='row']:is([aria-selected='true'], .ims-selected)::before {
     // under it.
     scroll-margin-block-start: calc(var(--ims-table-row-height) + 1px);
 
+    // Focus is painted above, like selection and with lines at the top and bottom
+    // only: a full ring runs down the start edge in the bar's own colour and
+    // swallows it. The outline stays, transparent, for forced colours, which drop
+    // tints and shadows but paint every outline.
     &:focus-visible {
-        // Drawn inside the row: an outer ring would be covered by the next row
-        // and clipped by the frame.
-        outline: 2px solid var(--ims-table-row-accent);
+        outline: 2px solid transparent;
         outline-offset: -2px;
     }
 }
