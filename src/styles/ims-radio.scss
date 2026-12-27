@@ -154,7 +154,7 @@
     // changes its color and never the layout.
     outline: 3px solid transparent;
     outline-offset: 0;
-    background: transparent;
+    background: var(--ims-color-surface-input);
     // The check mark strokes with currentColor, so this is the mark color.
     color: transparent;
     // The circle is positioned after the native input, so it paints above it and
