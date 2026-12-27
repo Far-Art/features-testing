@@ -44,6 +44,13 @@
     initial-value: transparent;
 }
 
+// The same for one header cell, painted over the header band. `*` rather than
+// `<color>`, so it takes a gradient as well.
+@property --ims-table-header-cell-fill {
+    syntax: '*';
+    inherits: false;
+}
+
 // Every variation but the default, for the rules they share.
 $variations: '.ims-table-new--dark, .ims-table-new--dark-gradient, .ims-table-new--light';
 
@@ -180,34 +187,37 @@ table.ims-table-new > :is(thead, tbody, tfoot) > tr > :is(th, td) {
     vertical-align: middle;
 }
 
-table.ims-table-new > thead > tr > :is(th, td) {
+// The section carries the band's fill, not its cells: painted on each cell, a
+// gradient would start over in every column. So the section sticks as well — a
+// cell sticking on its own would leave the fill behind. The cells stay
+// positioned, for whatever a call site places inside them. A grid's header is one
+// element already.
+//
+// The fill is on a pseudo-element because browsers paint a section's own
+// background cell by cell, which leaves hairlines between columns of fractional
+// width. The section's `z-index` keeps it behind the cells and above the rows.
+table.ims-table-new > :is(thead, tfoot)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ims-table-header-fill);
+    pointer-events: none;
+}
+
+table.ims-table-new > thead {
     position: sticky;
     inset-block-start: var(--ims-table-sticky-offset);
     z-index: 1;
+}
+
+table.ims-table-new > thead > tr > :is(th, td) {
+    position: relative;
     border-block-end: 1px solid var(--ims-table-header-line, var(--ims-table-separator));
-    background: var(--ims-table-header-fill);
+    background: var(--ims-table-header-cell-fill, none);
     color: var(--ims-table-header-color);
     font-size: 0.86em;
     font-weight: var(--ims-font-weight-semibold);
-}
-
-// Painted on each cell, a fill that runs across the row would start over in
-// every column. There the section carries it, and sticks in the cells' place: a
-// cell sticking on its own would leave its background behind. The cells stay
-// positioned, for whatever a call site places inside them. A grid's header is one
-// element already.
-table.ims-table-new.ims-table-new--dark-gradient > thead {
-    position: sticky;
-    inset-block-start: var(--ims-table-sticky-offset);
-    z-index: 1;
-    background: var(--ims-table-header-fill);
-
-    > tr > :is(th, td) {
-        position: relative;
-        inset-block-start: auto;
-        z-index: auto;
-        background: none;
-    }
 }
 
 table.ims-table-new > tbody > tr > :is(th, td) {
@@ -218,13 +228,20 @@ table.ims-table-new > tbody > tr > :is(th, td) {
 // The footer closes the table the way the header opens it: the same band, and
 // pinned to the bottom of the scrollport, so totals stay in view beside the
 // rows they sum. It is a summary rather than a row, so it takes no hover,
-// selection or focus.
-table.ims-table-new > tfoot > tr > :is(th, td) {
+// selection or focus. The section carries the fill here too.
+table.ims-table-new > tfoot {
     position: sticky;
     inset-block-end: var(--ims-table-sticky-offset-end);
     z-index: 1;
+
+    &::before {
+        background: var(--ims-table-footer-fill, var(--ims-table-header-fill));
+    }
+}
+
+table.ims-table-new > tfoot > tr > :is(th, td) {
+    position: relative;
     border-block-start: 1px solid var(--ims-table-footer-line, var(--ims-table-separator));
-    background: var(--ims-table-footer-fill, var(--ims-table-header-fill));
     color: var(--ims-table-footer-color, var(--ims-table-header-color));
     font-weight: var(--ims-font-weight-semibold);
 }
@@ -303,8 +320,19 @@ ims-grid-cell:is([role='cell'], [role='gridcell']) {
     background-color: var(--ims-table-cell-fill);
 }
 
-// The sort underline spans the cell's text, not its padding.
+// Stretched, so a cell's own fill covers the band's full height. The colour is
+// read again on the cell, as a native table does, so the slot can be set on one
+// cell beside its fill. `:where()` leaves a call site's own class in charge.
+:where(ims-grid-cell[role='columnheader']) {
+    align-self: stretch;
+    background: var(--ims-table-header-cell-fill, none);
+    color: var(--ims-table-header-color);
+}
+
+// The sort underline spans the cell's text, not its padding, and stands clear of
+// the line under the header.
 ims-grid-cell[role='columnheader']::after {
+    inset-block-end: 2px;
     inset-inline: var(--ims-table-cell-padding-inline);
 }
 

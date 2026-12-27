@@ -96,6 +96,8 @@ export class TableDemo {
     };
 
     readonly policies = createPolicies(8);
+    /** The header background example. */
+    readonly headerDemoPolicies = this.policies.slice(0, 3);
     /** The FormArray example: rows sorted as controls, edited in place. */
     readonly policyRows = new FormArray(createPolicies(5).map(createPolicyRow));
     readonly manyPolicies = createPolicies(2000);

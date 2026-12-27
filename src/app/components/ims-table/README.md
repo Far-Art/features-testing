@@ -79,10 +79,7 @@ Hebrew too. All three also differ from `default` in three ways:
 A variation only repoints the slots below, at zero specificity, so a rule on the
 table still overrides any of them. To add one: a value in `ImsTableVariation`, a
 class binding on the directive, its class in `$variations` in `ims-table.scss`
-for what they all share, and a `:where()` block there for its own slots. One
-whose header fill runs across the row also joins `dark-gradient` in the `thead`
-rule: a native table then paints the fill on its `thead`, which sticks in the
-cells' place, where painted per cell it would start over in every column.
+for what they all share, and a `:where()` block there for its own slots.
 
 ## Zebra
 
@@ -252,8 +249,8 @@ scrollbar, and the header band still reaches the frame.
 
 ## Colors
 
-All colors are custom properties. Each one inherits, so it can be set on the
-table, on a row, or above the table, and the defaults sit at zero specificity
+All colors are custom properties. Each one inherits unless noted, so it can be
+set on the table, on a row, or above the table, and the defaults sit at zero specificity
 so any rule on the table wins.
 
 | Variable | Default | Paints |
@@ -263,11 +260,12 @@ so any rule on the table wins.
 | `--ims-table-row-accent` | `--ims-color-interactive` | Selection bar, selected and active tints, focus ring |
 | `--ims-table-hover-layer` | neutral-600 at 7% | Hover layer |
 | `--ims-table-stripe-layer` | neutral-600 at 4% | Stripe layer of an `imsTableZebra` table |
-| `--ims-table-header-fill` | `--ims-color-surface-subtle` | Header band |
+| `--ims-table-header-fill` | `--ims-color-surface-subtle` | Header band. A color or a gradient. |
+| `--ims-table-header-cell-fill` | none | One header cell's own background, over the band. A color or a gradient. Not inherited. |
 | `--ims-table-header-color` | `--ims-color-on-surface` | Header text |
 | `--ims-table-header-sorted-color` | `--ims-color-interactive-strong` | Text of the sorted column's header |
 | `--ims-table-header-line` | `--ims-table-separator` | Line under the header |
-| `--ims-table-footer-fill` | `--ims-table-header-fill` | Footer band |
+| `--ims-table-footer-fill` | `--ims-table-header-fill` | Footer band. A color or a gradient. |
 | `--ims-table-footer-color` | `--ims-table-header-color` | Footer text |
 | `--ims-table-footer-line` | `--ims-table-separator` | Line above the footer |
 | `--ims-table-border` | `--ims-color-border-subtle` | Frame |
@@ -296,6 +294,29 @@ fill is the blue a selected row is tinted with.
 
 A cell fill is painted above its row, so a highlighted cell does not show the
 row's hover or selected tint. The selection bar still does.
+
+### Header backgrounds
+
+`--ims-table-header-fill` paints the whole header, and
+`--ims-table-header-cell-fill` one header cell, over it. Both take any CSS
+background, gradients included, on a native table and on an `ims-grid`:
+
+```html
+<ims-grid ims-table style="--ims-table-header-fill: linear-gradient(to left, #001A70, #1057C8)">…</ims-grid>
+
+<th [style.--ims-table-header-cell-fill]="highlighted() ? '#FFE0B2' : null">פרמיה</th>
+<ims-grid-cell style="--ims-table-header-cell-fill: linear-gradient(to left, #FFE0B2, #FFF3E0)">פרמיה</ims-grid-cell>
+```
+
+- A gradient on the table runs once across the row, because the band is painted
+  on the `thead` or `ims-grid-header` rather than on each cell. The footer
+  follows it unless `--ims-table-footer-fill` is set.
+- CSS gradients have no writing-direction keyword: in a right-to-left table,
+  `to left` starts at the first column.
+- On a dark background set `--ims-table-header-color` in the same place, and
+  `--ims-table-header-sorted-color` if the column sorts.
+- A translucent cell fill shows the band beneath it, never the rows scrolling
+  under the header.
 
 ## Row States
 

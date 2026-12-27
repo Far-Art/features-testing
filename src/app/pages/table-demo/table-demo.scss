@@ -120,6 +120,29 @@
     padding-inline-start: 1.1rem;
 }
 
+// The whole header, on the table. The page is right to left, so `to left` starts
+// at the first column.
+.table-demo__gradient-header {
+    --ims-table-header-fill: linear-gradient(to left, var(--ims-color-surface-inverse), var(--ims-color-interactive-strong));
+    --ims-table-header-color: var(--ims-color-on-surface-inverse);
+    --ims-table-header-sorted-color: var(--ims-color-on-surface-inverse);
+    --ims-table-footer-fill: var(--ims-color-surface-subtle);
+    --ims-table-footer-color: var(--ims-color-on-surface);
+}
+
+// One header cell.
+.table-demo__header-cell--solid {
+    --ims-table-header-cell-fill: var(--ims-color-warning-100);
+    --ims-table-header-color: var(--ims-color-on-surface);
+    --ims-table-header-sorted-color: var(--ims-color-on-surface);
+}
+
+.table-demo__header-cell--gradient {
+    --ims-table-header-cell-fill: linear-gradient(to left, var(--ims-color-surface-inverse), var(--ims-color-interactive-strong));
+    --ims-table-header-color: var(--ims-color-on-surface-inverse);
+    --ims-table-header-sorted-color: var(--ims-color-on-surface-inverse);
+}
+
 // A virtual viewport needs a real height to compute its window from.
 .table-demo__viewport {
     block-size: 20rem;

@@ -81,6 +81,65 @@
 
 <section class="table-demo">
     <div class="table-demo__description">
+        <h2>רקע לכותרת</h2>
+        <p>
+            <code>--ims-table-header-fill</code> צובע את כל הכותרת, ו-<code>--ims-table-header-cell-fill</code>
+            תא כותרת אחד מעליה. שניהם מקבלים צבע או gradient, בטבלה רגילה וב-<code>ims-grid</code>.
+        </p>
+    </div>
+
+    <table ims-table [imsTableVariation]="variation()" class="table-demo__table table-demo__gradient-header">
+        <thead>
+            <tr>
+                <th scope="col">מספר פוליסה</th>
+                <th scope="col">שם לקוח</th>
+                <th scope="col">סטטוס</th>
+                <th scope="col" class="ims-table-new__cell--numeric table-demo__header-cell--solid">פרמיה חודשית</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (policy of headerDemoPolicies; track policy.id) {
+                <tr>
+                    <td><span dir="ltr">{{ policy.policyNumber }}</span></td>
+                    <td>{{ policy.customerName }}</td>
+                    <td>{{ statusLabels[policy.status] }}</td>
+                    <td class="ims-table-new__cell--numeric">₪ {{ policy.premium | number: '1.2-2' }}</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <ims-grid
+        ims-table
+        [imsTableVariation]="variation()"
+        aria-label="פוליסות עם רקע לתאי כותרת"
+        [imsGridSort]="headerDemoPolicies"
+        #headerSort="imsGridSort"
+    >
+        <ims-grid-header>
+            <ims-grid-cell>מספר פוליסה</ims-grid-cell>
+            <ims-grid-cell class="table-demo__header-cell--gradient">
+                <ims-grid-sort-header field="customerName">שם לקוח</ims-grid-sort-header>
+            </ims-grid-cell>
+            <ims-grid-cell>סטטוס</ims-grid-cell>
+            <ims-grid-cell class="ims-table-new__cell--numeric table-demo__header-cell--solid">
+                <ims-grid-sort-header field="premium" arrowPosition="before">פרמיה חודשית</ims-grid-sort-header>
+            </ims-grid-cell>
+        </ims-grid-header>
+
+        @for (policy of headerSort.sortedData(); track policy.id) {
+            <ims-grid-row>
+                <ims-grid-cell><span dir="ltr">{{ policy.policyNumber }}</span></ims-grid-cell>
+                <ims-grid-cell>{{ policy.customerName }}</ims-grid-cell>
+                <ims-grid-cell>{{ statusLabels[policy.status] }}</ims-grid-cell>
+                <ims-grid-cell class="ims-table-new__cell--numeric">₪ {{ policy.premium | number: '1.2-2' }}</ims-grid-cell>
+            </ims-grid-row>
+        }
+    </ims-grid>
+</section>
+
+<section class="table-demo">
+    <div class="table-demo__description">
         <h2>טבלה אינטראקטיבית</h2>
         <p>
             לחיצה בוחרת שורה ולחיצה כפולה פותחת אותה. הטבלה היא עצירת Tab אחת; בתוכה החצים,
