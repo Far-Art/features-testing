@@ -41,7 +41,13 @@ let nextCellId = 0;
 export class ImsGridCell {
     /** Fixed column track width consumed from the header row. */
     readonly width = input<string | number | undefined>(undefined);
-    /** Minimum column track width consumed from the header row. */
+    /**
+     * Minimum column track width consumed from the header row.
+     *
+     * Without a `maxWidth` the column grows from here into the grid's leftover
+     * width, as with `maxWidth="1fr"`. Set `maxWidth="max-content"` to stop it
+     * at its content.
+     */
     readonly minWidth = input<string | number | undefined>(undefined);
     /** Maximum column track width consumed from the header row. */
     readonly maxWidth = input<string | number | undefined>(undefined);
@@ -160,8 +166,9 @@ export class ImsGridCell {
     /**
      * CSS grid track expression contributed by this cell when it is in a header row.
      *
-     * A fixed width opts out of intrinsic sizing. Minimum-only and maximum-only
-     * constraints still allow body cells to influence the final track size.
+     * A fixed width opts out of intrinsic sizing. A minimum on its own takes a
+     * share of the leftover width, whatever the content. A maximum on its own
+     * still lets body cells influence the final track size.
      */
     get columnTrackCss(): string | null {
         const width = this.widthCss;
@@ -176,7 +183,7 @@ export class ImsGridCell {
         }
 
         if (minWidth) {
-            return `minmax(${minWidth}, max-content)`;
+            return `minmax(${minWidth}, 1fr)`;
         }
 
         if (maxWidth) {

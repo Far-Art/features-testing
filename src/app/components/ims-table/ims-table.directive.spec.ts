@@ -100,6 +100,20 @@ class NativeTableHost {
                 <ims-grid-cell width="8rem">Premium</ims-grid-cell>
             </ims-grid-header>
         </ims-grid>
+
+        <ims-grid id="min-width" ims-table>
+            <ims-grid-header>
+                <ims-grid-cell width="5rem">Id</ims-grid-cell>
+                <ims-grid-cell minWidth="12rem">Name</ims-grid-cell>
+            </ims-grid-header>
+        </ims-grid>
+
+        <ims-grid id="min-width-content" ims-table>
+            <ims-grid-header>
+                <ims-grid-cell width="5rem">Id</ims-grid-cell>
+                <ims-grid-cell minWidth="12rem" maxWidth="max-content">Name</ims-grid-cell>
+            </ims-grid-header>
+        </ims-grid>
     `
 })
 class GridTableHost {
@@ -415,6 +429,15 @@ describe('ImsTableDirective', () => {
             expect(template('fixed')).toMatch(/minmax\(var\(--ims-grid-offset-end\), 1fr\)$/);
             expect(template('fixed-layout')).toMatch(/ var\(--ims-grid-offset-end\)$/);
             expect(template('table')).toMatch(/ var\(--ims-grid-offset-end\)$/);
+        });
+
+        it('grows a column with only a minWidth into the leftover width, unless maxWidth stops it', async () => {
+            await settle(fixture);
+            const template = (id: string) => gridById(fixture, id).style.getPropertyValue('--ims-grid-template');
+
+            expect(template('min-width')).toMatch(/ minmax\(12rem, 1fr\) var\(--ims-grid-offset-end\)$/);
+            expect(template('min-width-content'))
+                .toMatch(/ minmax\(12rem, max-content\) minmax\(var\(--ims-grid-offset-end\), 1fr\)$/);
         });
 
         it('navigates grid rows with the keyboard', async () => {

@@ -355,9 +355,11 @@ rows, bind `aria-selected`.
 
 In an `ims-grid`, cells pad themselves and the column gutter is `0`. An
 explicit `columnGap` on the grid is still written inline and adds to the
-padding. When none of its columns can grow — all fixed widths, or
-`minmax(…, max-content)` — the end rail takes the leftover width, so rows, the
-header band and the separators still reach the frame. `.ims-table-new__cell--numeric` lines digits up with `tabular-nums`
+padding. A header cell with only a `minWidth` grows into the leftover width, as
+with `maxWidth="1fr"`; `maxWidth="max-content"` stops it at its content. When
+none of its columns can grow — all fixed widths, or `minmax(…, max-content)` —
+the end rail takes the leftover width, so rows, the header band and the
+separators still reach the frame. `.ims-table-new__cell--numeric` lines digits up with `tabular-nums`
 on the end edge, in a header cell too, sort header included.
 
 A control in an `ims-grid` cell fills its column unless it has a width of its
