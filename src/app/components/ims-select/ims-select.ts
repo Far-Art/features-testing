@@ -28,6 +28,7 @@ import {
 import {Directionality} from '@angular/cdk/bidi';
 import {BasicValueAccessor, provideValueAccessor} from '../../shared/basic-value-accessor';
 import {ImsTextTruncateDirective} from '../../shared/ims-text-truncate.directive';
+import {isSubmitShortcut} from '../../shared/ims-submit-shortcut';
 import {runViewTransition} from '../../shared/view-transition';
 import {ImsIcon} from '../ims-icon';
 import {ImsSelectionReadonlyPanel} from '../../shared/ims-selection/ims-selection-readonly-panel';
@@ -645,6 +646,12 @@ export class ImsSelect<T = unknown>
   }
 
   onTriggerKeydown(event: KeyboardEvent): void {
+    if (isSubmitShortcut(event)) {
+      // The trigger is a button, which would open the panel with a native click.
+      event.preventDefault();
+      return;
+    }
+
     if (this.readonlyMultipleMode()) {
       if (event.key === 'Escape' && this.open()) {
         this.closeOnEscape(event);
@@ -697,6 +704,11 @@ export class ImsSelect<T = unknown>
   }
 
   onPanelKeydown(event: KeyboardEvent): void {
+    if (isSubmitShortcut(event)) {
+      event.preventDefault();
+      return;
+    }
+
     if (this.readonlyMultipleMode()) {
       if (event.key === 'Escape') {
         this.closeOnEscape(event);

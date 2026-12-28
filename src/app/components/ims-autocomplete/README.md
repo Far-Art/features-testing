@@ -351,6 +351,8 @@ opens a menu wide enough to show them in full.
 - Home/End jump to the first/last enabled option while the panel is open,
   except when focus is in a text input (where they move the caret).
 - Enter selects the active option.
+- Ctrl+Enter (Cmd+Enter) neither opens the panel nor selects. The key is left to
+  whatever surrounds the field, such as a form that submits on it.
 - Escape closes the panel, commits the single text, and returns focus to the
   input or trigger. Tab closes and commits.
 - Keys pressed inside the toolbar are left to the toolbar, except Escape and

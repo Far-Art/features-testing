@@ -157,6 +157,47 @@ describe('ImsSelect', () => {
         expect(select('plain').open()).toBe(false);
     });
 
+    it('leaves Ctrl+Enter and Cmd+Enter on the closed trigger to what surrounds it', async () => {
+        const reached: Event[] = [];
+        fixture.nativeElement.addEventListener('keydown', (event: Event) => reached.push(event));
+
+        for (const modifier of [{ctrlKey: true}, {metaKey: true}]) {
+            const enter = pressKey(trigger('plain'), {key: 'Enter', ...modifier});
+            await settle(fixture);
+
+            expect(select('plain').open()).toBe(false);
+            // Prevented, or the browser could click the trigger, which is a button.
+            expect(enter.defaultPrevented).toBe(true);
+            expect(reached).toContain(enter);
+        }
+    });
+
+    it('treats Enter with Ctrl+Alt, which AltGr is reported as, as a plain Enter', async () => {
+        pressKey(trigger('plain'), {key: 'Enter', ctrlKey: true, altKey: true});
+        await settle(fixture);
+
+        expect(select('plain').open()).toBe(true);
+    });
+
+    it('selects the active option with Enter, but not with Ctrl+Enter', async () => {
+        pressKey(trigger('plain'), {key: 'ArrowDown', altKey: true});
+        await settle(fixture);
+
+        const listbox = document.querySelector<HTMLElement>('.cdk-overlay-container .ims-select__listbox')!;
+        pressKey(listbox, {key: 'ArrowDown'});
+        pressKey(listbox, {key: 'Enter', ctrlKey: true});
+        await settle(fixture);
+
+        expect(select('plain').open()).toBe(true);
+        expect(fixture.componentInstance.plain.value).toEqual(BAGS[1]);
+
+        pressKey(listbox, {key: 'Enter'});
+        await settle(fixture);
+
+        expect(select('plain').open()).toBe(false);
+        expect(fixture.componentInstance.plain.value).toEqual(BAGS[2]);
+    });
+
     it('marks the first enabled match active when the filter changes', async () => {
         pressKey(trigger('filtered'), {key: 'ArrowDown', altKey: true});
         await settle(fixture);
@@ -280,8 +321,10 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
     fixture.detectChanges();
 }
 
-function pressKey(target: HTMLElement, init: KeyboardEventInit): void {
-    target.dispatchEvent(new KeyboardEvent('keydown', {bubbles: true, cancelable: true, ...init}));
+function pressKey(target: HTMLElement, init: KeyboardEventInit): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', {bubbles: true, cancelable: true, ...init});
+    target.dispatchEvent(event);
+    return event;
 }
 
 /** Presses Tab on an element and returns the event, to check whether the browser's own move was left to run. */

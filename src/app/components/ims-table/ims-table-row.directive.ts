@@ -1,4 +1,5 @@
 import {computed, DestroyRef, Directive, effect, ElementRef, inject, input, numberAttribute, output} from '@angular/core';
+import {isSubmitShortcut} from '../../shared/ims-submit-shortcut';
 import {IMS_TABLE_CONTEXT, ImsTableRowRef} from './ims-table.tokens';
 
 
@@ -234,6 +235,10 @@ export class ImsTableRowDirective implements ImsTableRowRef {
         // A key pressed in a control inside the row belongs to that control: the
         // arrows move the caret in an input, Space toggles a checkbox.
         if (!this.interactive() || event.target !== this.element || event.altKey || event.metaKey || event.isComposing) {
+            return;
+        }
+
+        if (isSubmitShortcut(event)) {
             return;
         }
 

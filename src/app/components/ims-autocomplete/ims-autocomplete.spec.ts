@@ -324,6 +324,43 @@ describe('ImsAutocomplete', () => {
         expect(component.selectedLabels()).toEqual(['Blue', 'Red']);
     });
 
+    it('selects the active option with Enter, but not with Ctrl+Enter or Cmd+Enter', async () => {
+        const component = autocomplete<ImsAutocomplete<Bag>>(fixture, 'single');
+        const input = hostElement(fixture, 'single').querySelector('input')!;
+
+        input.focus();
+        await settle(fixture);
+        component.activateOption(component.visibleOptions()[1]);
+        pressKey(input, {key: 'Enter', ctrlKey: true});
+        pressKey(input, {key: 'Enter', metaKey: true});
+        await settle(fixture);
+
+        expect(component.open()).toBe(true);
+        expect(fixture.componentInstance.single.value).toBeNull();
+
+        pressKey(input, {key: 'Enter'});
+        await settle(fixture);
+
+        expect(component.open()).toBe(false);
+        expect(fixture.componentInstance.single.value).toEqual(BAGS[1]);
+    });
+
+    it('prevents a native click from Ctrl+Enter on the multiple trigger, which is a button', async () => {
+        const trigger = hostElement(fixture, 'strings-multi').querySelector('button')!;
+
+        const enter = pressKey(trigger, {key: 'Enter', ctrlKey: true});
+        await settle(fixture);
+
+        expect(enter.defaultPrevented).toBe(true);
+        expect(autocomplete<ImsAutocomplete<string>>(fixture, 'strings-multi').open()).toBe(false);
+    });
+
+    it('leaves Ctrl+Enter in a closed text input to the browser', () => {
+        const input = hostElement(fixture, 'single').querySelector('input')!;
+
+        expect(pressKey(input, {key: 'Enter', ctrlKey: true}).defaultPrevented).toBe(false);
+    });
+
     it('takes string options from an async loader', async () => {
         const component = autocomplete<ImsAutocompleteAsync<string>>(fixture, 'strings-async');
 
@@ -363,6 +400,12 @@ function autocomplete<C>(fixture: ComponentFixture<unknown>, name: string): C {
 /** Listed options only: the menu also holds hidden, role-less copies of the longest ones. */
 function overlayOptions(): HTMLElement[] {
     return Array.from(document.querySelectorAll<HTMLElement>('.cdk-overlay-container [role="option"]'));
+}
+
+function pressKey(target: HTMLElement, init: KeyboardEventInit): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', {bubbles: true, cancelable: true, ...init});
+    target.dispatchEvent(event);
+    return event;
 }
 
 function typeInto(input: HTMLInputElement, text: string): void {

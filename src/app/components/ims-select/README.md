@@ -102,6 +102,8 @@ always hold a value simply leaves the input off.
 - Open panel: the arrows move the active option and Enter selects it.
   Alt+ArrowUp selects it in a single select and closes the panel; Escape closes
   without selecting.
+- Ctrl+Enter (Cmd+Enter) neither opens the panel nor selects. The key is left to
+  whatever surrounds the select, such as a form that submits on it.
 
 ## Labels
 

@@ -209,6 +209,7 @@ press still selects text.
 | PageUp / PageDown | One visible page of rows. |
 | Space | Selects the row, then `rowClick` |
 | Enter | `rowDblclick` |
+| Ctrl+Enter / Cmd+Enter | Nothing. The key is left to whatever surrounds the table. |
 
 The table is one tab stop. The active row has `tabindex="0"`, every other row
 `-1`. Controls inside rows other than the active one are taken out of the tab

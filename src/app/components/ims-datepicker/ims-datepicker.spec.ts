@@ -416,6 +416,74 @@ describe('ImsDatepicker', () => {
         expect(document.activeElement).toBe(activeMonth);
     });
 
+    it('selects the active day with Enter, but not with Ctrl+Enter or Cmd+Enter', async () => {
+        host.control.setValue(utcMillis(2028, 2, 5));
+        fixture.detectChanges();
+
+        const datepicker = fixture.debugElement.query(By.directive(ImsDatepicker))
+            .componentInstance as ImsDatepicker;
+        datepicker.openPicker();
+        fixture.detectChanges();
+        await vi.advanceTimersByTimeAsync(16);
+
+        const pressOnActiveCell = async (init: KeyboardEventInit) => {
+            const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+            overlayContainer.getContainerElement()
+                .querySelector<HTMLButtonElement>('.ims-datepicker__cell--active')!
+                .dispatchEvent(event);
+            fixture.detectChanges();
+            await vi.advanceTimersByTimeAsync(16);
+            return event;
+        };
+
+        await pressOnActiveCell({ key: 'ArrowDown' });
+        for (const modifier of [{ ctrlKey: true }, { metaKey: true }]) {
+            const enter = await pressOnActiveCell({ key: 'Enter', ...modifier });
+
+            // Prevented, or the browser could click the cell, which is a button.
+            expect(enter.defaultPrevented).toBe(true);
+            expect(datepicker.open()).toBe(true);
+            expect(host.control.value).toBe(utcMillis(2028, 2, 5));
+        }
+
+        await pressOnActiveCell({ key: 'Enter' });
+        expect(datepicker.open()).toBe(false);
+        expect(host.control.value).toBe(utcMillis(2028, 2, 12));
+    });
+
+    it('prevents a native click from Ctrl+Enter on a header button', async () => {
+        const datepicker = fixture.debugElement.query(By.directive(ImsDatepicker))
+            .componentInstance as ImsDatepicker;
+        datepicker.openPicker();
+        fixture.detectChanges();
+        await vi.advanceTimersByTimeAsync(16);
+
+        const enter = new KeyboardEvent('keydown', {
+            key: 'Enter',
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true
+        });
+        overlayContainer.getContainerElement()
+            .querySelector<HTMLButtonElement>('.ims-datepicker__view-button')!
+            .dispatchEvent(enter);
+
+        expect(enter.defaultPrevented).toBe(true);
+    });
+
+    it('commits typed text on Ctrl+Enter, so a submit it triggers reads the typed date', () => {
+        input.value = '05/02/2028';
+        input.dispatchEvent(new Event('input'));
+        input.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Enter',
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true
+        }));
+
+        expect(host.control.value).toBe(utcMillis(2028, 2, 5));
+    });
+
     it('focuses the active cell when empty grid space is clicked', async () => {
         host.control.setValue(utcMillis(2028, 2, 5));
         fixture.detectChanges();

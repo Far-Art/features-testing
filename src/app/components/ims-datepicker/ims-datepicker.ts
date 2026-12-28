@@ -25,6 +25,7 @@ import {
     Validator
 } from '@angular/forms';
 import {BasicValueAccessor, provideValueAccessor} from '../../shared/basic-value-accessor';
+import {isSubmitShortcut} from '../../shared/ims-submit-shortcut';
 import {runScopedViewTransition} from '../../shared/view-transition';
 import {ImsButtonIcon} from '../ims-button';
 import {ImsIcon} from '../ims-icon';
@@ -632,6 +633,7 @@ export class ImsDatepicker
     onInputKeydown(event: KeyboardEvent): void {
         if (this.interactionDisabled()) return;
 
+        // Ctrl+Enter commits too, so a submit it triggers reads the typed date.
         if (event.key === 'Enter') {
             event.preventDefault();
             if (this.hasUncommittedText()) this.commitText();
@@ -718,6 +720,11 @@ export class ImsDatepicker
     }
 
     onHeaderKeydown(event: KeyboardEvent): void {
+        if (isSubmitShortcut(event)) {
+            event.preventDefault();
+            return;
+        }
+
         switch (event.key) {
             case 'ArrowLeft':
             case 'ArrowRight':
@@ -741,6 +748,11 @@ export class ImsDatepicker
     }
 
     onCalendarKeydown(event: KeyboardEvent): void {
+        if (isSubmitShortcut(event)) {
+            event.preventDefault();
+            return;
+        }
+
         const active = this.cursor();
         let target: ImsDatepickerDate | null;
         const horizontalDirection = this.horizontalDirection(event.key);

@@ -7,6 +7,7 @@ import {
     inject,
     input
 } from '@angular/core';
+import {isSubmitShortcut} from './shared/ims-submit-shortcut';
 
 const DEFAULT_HOLD_MS = 500;
 
@@ -163,6 +164,12 @@ export class ImsLongPressDirective {
 
         if (!this.isActivationKey(event)) return;
         if (this.shouldIgnoreInteraction(event.target)) return;
+
+        if (isSubmitShortcut(event)) {
+            // Prevents the native click, but lets the key through to the form.
+            event.preventDefault();
+            return;
+        }
 
         event.preventDefault();
         event.stopImmediatePropagation();

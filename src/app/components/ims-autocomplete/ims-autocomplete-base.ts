@@ -29,6 +29,7 @@ import {
 } from '@angular/core';
 import {BasicValueAccessor} from '../../shared/basic-value-accessor';
 import {ImsTextTruncateDirective} from '../../shared/ims-text-truncate.directive';
+import {isSubmitShortcut} from '../../shared/ims-submit-shortcut';
 import {runViewTransition} from '../../shared/view-transition';
 import {ImsSelectionReadonlyPanel} from '../../shared/ims-selection/ims-selection-readonly-panel';
 import {ImsSelectionToolbar} from '../../shared/ims-selection/ims-selection-toolbar';
@@ -735,6 +736,13 @@ export abstract class ImsAutocompleteBase<T = unknown>
     }
 
     onKeydown(event: KeyboardEvent): void {
+        if (isSubmitShortcut(event)) {
+            // The multiple trigger is a button, which would open the panel with a
+            // native click. A closed text input keeps its native Enter.
+            if (this.open() || this.multiple()) event.preventDefault();
+            return;
+        }
+
         if (this.readonlyMultipleMode()) {
             if (event.key === 'Escape' && this.open()) {
                 this.closeOnEscape(event, false);

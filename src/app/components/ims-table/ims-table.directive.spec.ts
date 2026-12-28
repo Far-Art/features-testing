@@ -325,6 +325,17 @@ describe('ImsTableDirective', () => {
             expect(host.dblclicks).toEqual(['b:keydown']);
         });
 
+        it('emits nothing for Ctrl+Enter or Cmd+Enter on the focused row', async () => {
+            await settle(fixture);
+            row(fixture, 'b').focus();
+
+            pressKey('Enter', {ctrlKey: true});
+            pressKey('Enter', {metaKey: true});
+
+            expect(host.clicks).toEqual([]);
+            expect(host.dblclicks).toEqual([]);
+        });
+
         it('leaves keys pressed in a control inside the row to that control', async () => {
             await settle(fixture);
             const action = actionButton(fixture, 'a');

@@ -272,7 +272,8 @@ full-date precision include:
 - `5/2/2028` -> 5 February 2028.
 - Compact six- and eight-digit date forms are also supported.
 
-Typed text is committed on blur, on Enter, or when the calendar opens, and only
+Typed text is committed on blur, on Enter (Ctrl+Enter included, so a submit it
+triggers reads the typed date), or when the calendar opens, and only
 when it was edited since the last commit. Focusing and leaving the field without
 typing leaves the form value, its dirty state, and `dateChange` untouched.
 
@@ -432,6 +433,7 @@ Grid keys:
 | `PageUp` / `PageDown` | Move one month/year/page depending on the view. |
 | `Alt+PageUp` / `Alt+PageDown` | Use the larger page step. |
 | `Enter` / `Space` | Select the active cell. |
+| `Ctrl+Enter` / `Cmd+Enter` | Nothing. The key is left to whatever surrounds the overlay. |
 | `Escape` | Close the overlay and return focus to the text input. |
 
 Arrow keys cross into the neighbouring month, year, or year page instead of

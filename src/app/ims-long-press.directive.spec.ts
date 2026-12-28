@@ -132,6 +132,25 @@ describe('ImsLongPressDirective', () => {
         expect(fixture.componentInstance.releaseClicks).toBe(1);
     });
 
+    it('leaves Ctrl+Enter and Cmd+Enter to what surrounds the button, without starting a hold', () => {
+        const reached: Event[] = [];
+        fixture.nativeElement.addEventListener('keydown', (event: Event) => reached.push(event));
+
+        for (const modifier of [{ ctrlKey: true }, { metaKey: true }]) {
+            const enter = new KeyboardEvent('keydown', {
+                key: 'Enter',
+                bubbles: true,
+                cancelable: true,
+                ...modifier
+            });
+            releaseButton.dispatchEvent(enter);
+
+            expect(releaseButton.classList.contains('ims-long-press--holding')).toBe(false);
+            expect(enter.defaultPrevented).toBe(true);
+            expect(reached).toContain(enter);
+        }
+    });
+
     function completeHold(): void {
         const callback = frameCallbacks.at(-1);
         expect(callback).toBeDefined();
