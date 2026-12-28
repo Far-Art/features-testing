@@ -12,7 +12,8 @@ import {
     input,
     isDevMode,
     model,
-    NgZone
+    NgZone,
+    signal
 } from '@angular/core';
 import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
 import {IMS_TABLE_ROW_ELEMENTS} from './ims-table-row.directive';
@@ -96,8 +97,11 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
     /** Makes rows focusable, keyboard navigable, and emit `rowClick` and `rowDblclick`. */
     readonly imsTableInteractive = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
     /**
-     * The `imsTableRowValue` of the selected row, or `null` when none is. A click
-     * or Space on an interactive row that has a value writes it here.
+     * The `imsTableRowValue` of the selected row, or `null` when none is or the
+     * selected row has no value. A click or Space on an interactive row writes it.
+     *
+     * Optional: rows are marked as selected without it. Bind it to read the
+     * selection, or to set it.
      */
     readonly imsTableSelected = model<TSelected | null>(null);
     /** Stripes every other body row, so the eye keeps to one line across a wide table. */
@@ -131,6 +135,12 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
         this.viewports().find((viewport) => this.ownsElement(viewport.elementRef.nativeElement)) ?? null
     );
 
+    /**
+     * The selected row when it has no `imsTableRowValue`: its item index in a
+     * virtual viewport, where row elements are recycled, else the row itself.
+     * Counts only while `imsTableSelected` is `null`.
+     */
+    private readonly selectedRowKey = signal<ImsTableRowRef | number | null>(null);
     private readonly rows = new Map<HTMLElement, ImsTableRowRef>();
     private readonly ngZone = inject(NgZone);
     private readonly injector = inject(Injector);
@@ -191,6 +201,9 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
         if (this.activeRow === row) {
             this.activeRow = null;
         }
+        if (this.selectedRowKey() === row) {
+            this.selectedRowKey.set(null);
+        }
         this.markTabStopsDirty();
     }
 
@@ -200,9 +213,17 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
         this.syncTabStops();
     }
 
-    selectValue(value: unknown): void {
+    isRowSelected(row: ImsTableRowRef): boolean {
+        const selected = this.imsTableSelected() ?? null;
+        const value = row.imsTableRowValue() ?? null;
+        return value === null ? selected === null && this.selectedRowKey() === rowKey(row) : selected === value;
+    }
+
+    selectRow(row: ImsTableRowRef): void {
+        const value = row.imsTableRowValue() ?? null;
+        this.selectedRowKey.set(value === null ? rowKey(row) : null);
         // A row cannot name its table's `TSelected`, so its value arrives untyped.
-        this.imsTableSelected.set(value as TSelected);
+        this.imsTableSelected.set(value as TSelected | null);
     }
 
     navigate(row: ImsTableRowRef, event: KeyboardEvent): boolean {
@@ -538,12 +559,17 @@ function warnMissingRowIndex(): void {
     console.warn(
         'ims-table: rows in a virtual viewport should bind their item index, as in ' +
         '<ims-grid-row [ims-table-row]="i" *cdkVirtualFor="let item of items; let i = index">. ' +
-        'Without it, keyboard focus can land on the wrong row while the viewport re-renders.'
+        'Without it, keyboard focus and the selected mark can land on the wrong row while the viewport re-renders.'
     );
 }
 
 function clamp(value: number, min: number, max: number): number {
     return Math.min(Math.max(value, min), max);
+}
+
+/** What identifies a row that has no `imsTableRowValue`. */
+function rowKey(row: ImsTableRowRef): ImsTableRowRef | number {
+    return row.index() ?? row;
 }
 
 /** Selected by either hook the stylesheet paints: the ARIA attribute or the class. */

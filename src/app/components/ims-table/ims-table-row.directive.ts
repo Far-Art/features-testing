@@ -67,6 +67,8 @@ export type ImsTableRowTrigger = MouseEvent | KeyboardEvent;
         'class': 'ims-table-new__row',
         '[class.ims-table-new__row--interactive]': 'interactive()',
         '[class.ims-table-new__row--alternate]': 'alternate()',
+        // `undefined`, not `false`, which would strip an `ims-selected` the template wrote.
+        '[class.ims-selected]': 'selected() || undefined',
         '(click)': 'onClick($event)',
         '(dblclick)': 'onDblclick($event)',
         '(mousedown)': 'onMousedown($event)',
@@ -89,8 +91,9 @@ export type ImsTableRowTrigger = MouseEvent | KeyboardEvent;
  * second click — that would slow every single click — so it should select,
  * which is harmless twice, rather than toggle.
  *
- * With `imsTableRowValue` the row selects itself: the same click or Space puts
- * its value in the table's `imsTableSelected`, just before `rowClick`.
+ * The same click or Space selects the row, just before `rowClick`: it gets
+ * `ims-selected` and `aria-selected`, and the row selected before loses them.
+ * A row whose template binds `aria-selected` is left to that binding.
  *
  * Inside a virtual viewport, bind the item's index to the attribute itself —
  * `[ims-table-row]="i"` with `let i = index` from `*cdkVirtualFor` — so the
@@ -107,8 +110,8 @@ export class ImsTableRowDirective implements ImsTableRowRef {
     });
     /**
      * What identifies this row in the table's `imsTableSelected`, usually its
-     * item's id. Compared with `===`. A row with no value, or `null`, cannot be
-     * selected this way, and its `aria-selected` is left to the template.
+     * item's id. Compared with `===`. Optional: a row without one, or with
+     * `null`, is still marked when clicked, and `imsTableSelected` is then `null`.
      */
     readonly imsTableRowValue = input<unknown>(null);
     /** Primary click on the row, or Space while the row has focus. */
@@ -129,25 +132,29 @@ export class ImsTableRowDirective implements ImsTableRowRef {
         const index = this.index();
         return index !== null && index % 2 === 1;
     });
-    /** Whether the row is the selected one, or `null` when it cannot be selected through the table. */
-    private readonly selected = computed(() => {
-        const table = this.table;
-        const value = this.imsTableRowValue() ?? null;
-        return table && value !== null && this.interactive() ? table.imsTableSelected() === value : null;
-    });
+    /** Whether the row is its interactive table's selected one. */
+    protected readonly selected = computed(() => this.interactive() && (this.table?.isRowSelected(this) ?? false));
+    /** Whether the row's `aria-selected` was written here rather than by the template. */
+    private ownsAriaSelected = false;
     private contentTabbable = true;
 
     constructor() {
         // Not a host binding: that would also clear the `aria-selected` a
-        // template binds on a row without a value.
+        // template binds. Without a value only the selected row gets one, since
+        // the rows of a table that never selects should not announce that they can be.
         effect((onCleanup) => {
             const selected = this.selected();
-            if (selected === null) {
+            const selectable = this.interactive() && (this.imsTableRowValue() ?? null) !== null;
+            if (!selected && !selectable) {
                 return;
             }
 
             this.element.setAttribute('aria-selected', String(selected));
-            onCleanup(() => this.element.removeAttribute('aria-selected'));
+            this.ownsAriaSelected = true;
+            onCleanup(() => {
+                this.element.removeAttribute('aria-selected');
+                this.ownsAriaSelected = false;
+            });
         });
 
         const table = this.table;
@@ -270,8 +277,9 @@ export class ImsTableRowDirective implements ImsTableRowRef {
 
     /** Selects before emitting, so a `rowClick` handler already reads the new selection. */
     private selectAndEmit(event: ImsTableRowTrigger): void {
-        if (this.selected() !== null) {
-            this.table?.selectValue(this.imsTableRowValue());
+        // A template that binds `aria-selected` runs a selection of its own.
+        if (this.ownsAriaSelected || !this.element.hasAttribute('aria-selected')) {
+            this.table?.selectRow(this);
         }
 
         this.rowClick.emit(event);

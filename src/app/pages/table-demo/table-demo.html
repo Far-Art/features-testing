@@ -142,8 +142,8 @@
     <div class="table-demo__description">
         <h2>טבלה אינטראקטיבית</h2>
         <p>
-            לחיצה בוחרת שורה ולחיצה כפולה פותחת אותה. הבחירה נשמרת ב-<code dir="ltr">[(imsTableSelected)]</code>
-            לפי ה-<code>imsTableRowValue</code> של כל שורה. הטבלה היא עצירת Tab אחת; בתוכה החצים,
+            לחיצה בוחרת שורה ולחיצה כפולה פותחת אותה. הטבלה מסמנת את השורה
+            שנלחצה במחלקה <code>ims-selected</code> בעצמה, בלי קוד בדף. הטבלה היא עצירת Tab אחת; בתוכה החצים,
             Home/End ו-PageUp/PageDown עוברים בין שורות, רווח בוחר ו-Enter פותח. לחיצה על כפתור
             הפרטים שייכת לכפתור בלבד, וגרירה שבוחרת טקסט אינה בוחרת שורה.
         </p>
@@ -154,7 +154,6 @@
             ims-table
             [imsTableVariation]="variation()"
             imsTableInteractive
-            [(imsTableSelected)]="nativeSelectedId"
             class="table-demo__table"
             aria-label="פוליסות"
         >
@@ -171,7 +170,6 @@
                 @for (policy of policies; track policy.id) {
                     <tr
                         ims-table-row
-                        [imsTableRowValue]="policy.id"
                         [class.ims-active]="policy.id === nativeOpenedId()"
                         (rowClick)="onRowClick(policy, $event)"
                         (rowDblclick)="open('native', policy, $event)"
@@ -222,7 +220,8 @@
         <h2>ims-grid אינטראקטיבי עם מיון</h2>
         <p>
             אותו מראה ואותה מקלדת על <code>ims-grid</code>. כותרות המיון נשארות עצירות Tab משלהן
-            לפני השורות; מיון לא מזיז את עצירת ה-Tab מהשורה שהייתה פעילה.
+            לפני השורות; מיון לא מזיז את עצירת ה-Tab מהשורה שהייתה פעילה. כאן שורה אחת נבחרה מראש:
+            <code dir="ltr">[(imsTableSelected)]</code> מחזיק את ה-<code>imsTableRowValue</code> של השורה שנבחרה.
         </p>
     </div>
 
@@ -362,10 +361,7 @@
             {{ manyPolicies.length | number }} שורות, מתוכן רק החלון הנראה קיים ב-DOM. מעבר עם החצים
             מעבר לקצה החלון, End או PageDown גוללים את ה-viewport וממקדים את השורה אחרי שהיא מוצגת.
             פסי הזברה נקבעים לפי האינדקס של הפריט ולא לפי המקום בחלון, ולכן אינם מתחלפים בזמן גלילה.
-            לחיצה בוחרת שורה דרך <code>imsTableSelected</code>, והבחירה נשארת על הפריט גם כשהשורה שלו
-            יוצאת מהחלון. השורה של
-            {{ manyPolicies[virtualMarkedId - 1].customerName }} (מספר {{ virtualMarkedId }}) מסומנת
-            כנבחרת במחלקה <code>ims-selected</code>.
+            לחיצה בוחרת שורה, והבחירה נשארת על הפריט גם כשהשורה שלו יוצאת מהחלון.
         </p>
     </div>
 
@@ -373,7 +369,6 @@
         ims-table
         [imsTableVariation]="variation()"
         imsTableInteractive
-        [(imsTableSelected)]="virtualSelectedId"
         imsTableZebra
         aria-label="פוליסות, גלילה וירטואלית"
     >
@@ -389,8 +384,6 @@
             <ims-grid-row
                 [ims-table-row]="index"
                 *cdkVirtualFor="let policy of manyPolicies; let index = index; trackBy: trackPolicy"
-                [imsTableRowValue]="policy.id"
-                [class.ims-selected]="policy.id === virtualMarkedId"
                 [class.ims-active]="policy.id === virtualOpenedId()"
                 [class.ims-danger]="policy.status === 'cancelled'"
                 (rowClick)="onRowClick(policy, $event)"

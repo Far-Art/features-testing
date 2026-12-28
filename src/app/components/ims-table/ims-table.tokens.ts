@@ -7,6 +7,8 @@ export interface ImsTableRowRef {
     readonly element: HTMLElement;
     /** The row's item index in a virtual viewport, when the template binds it. */
     readonly index: Signal<number | null>;
+    /** What identifies the row in `imsTableSelected`, when the template binds it. */
+    readonly imsTableRowValue: Signal<unknown>;
 
     /** Makes the row the table's tab stop (`0`), focusable by script only (`-1`), or not focusable (`null`). */
     setTabIndex(tabIndex: number | null): void;
@@ -25,8 +27,6 @@ export interface ImsTableRowRef {
 export interface ImsTableContext {
     /** Whether rows take focus, answer the keyboard, and emit their click outputs. */
     readonly imsTableInteractive: Signal<boolean>;
-    /** The `imsTableRowValue` of the selected row, or `null` when none is. */
-    readonly imsTableSelected: Signal<unknown>;
 
     /** Adds a row to keyboard navigation. */
     registerRow(row: ImsTableRowRef): void;
@@ -37,8 +37,11 @@ export interface ImsTableContext {
     /** Records that focus moved into `row`, making it the table's tab stop. */
     activateRow(row: ImsTableRowRef): void;
 
-    /** Selects the row whose `imsTableRowValue` is `value`, in place of the one selected before. */
-    selectValue(value: unknown): void;
+    /** Whether `row` is the selected one. Reads signals, so a `computed` can follow it. */
+    isRowSelected(row: ImsTableRowRef): boolean;
+
+    /** Selects `row` in place of the one selected before. */
+    selectRow(row: ImsTableRowRef): void;
 
     /** Moves focus for a navigation key pressed on `row`. Returns whether the key was handled. */
     navigate(row: ImsTableRowRef, event: KeyboardEvent): boolean;

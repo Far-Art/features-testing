@@ -123,14 +123,10 @@ export class TableDemo {
     ];
     readonly variation = signal<ImsTableVariation>('default');
 
-    readonly nativeSelectedId = signal<number | null>(null);
     readonly nativeOpenedId = signal<number | null>(null);
     readonly gridSelectedId = signal<number | null>(3);
     readonly gridOpenedId = signal<number | null>(null);
-    readonly virtualSelectedId = signal<number | null>(null);
     readonly virtualOpenedId = signal<number | null>(null);
-    /** The virtual row marked as selected by class, whatever `virtualSelectedId` is. */
-    readonly virtualMarkedId = 3;
 
     /** The resizable example: the container's height, in px, dragged by the handle under it. */
     readonly resizableMinHeight = 128;

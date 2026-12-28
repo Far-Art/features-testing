@@ -10,7 +10,7 @@ change explicitly replaces it.
 | File | Purpose |
 | --- | --- |
 | `ims-table.directive.ts` | `ImsTableDirective` on `table[ims-table]` and `ims-grid[ims-table]`: the host class, roles, tab stops, selection, keyboard navigation, virtual-viewport support. |
-| `ims-table-row.directive.ts` | `ImsTableRowDirective` on `tr[ims-table-row]` and `ims-grid-row[ims-table-row]`: `rowClick`, `rowDblclick`, `aria-selected`, click filtering, Enter and Space. |
+| `ims-table-row.directive.ts` | `ImsTableRowDirective` on `tr[ims-table-row]` and `ims-grid-row[ims-table-row]`: `rowClick`, `rowDblclick`, the selected mark, click filtering, Enter and Space. |
 | `ims-table.tokens.ts` | `IMS_TABLE_CONTEXT`, and the contracts between the table, its rows, and `ims-grid`. |
 | `index.ts` | Public API barrel. |
 | `ims-table.directive.spec.ts` | Specs for both directives, on both hosts, with and without a virtual viewport. |
@@ -130,12 +130,11 @@ An `ims-grid` without `ims-table` stays a bare layout grid, as forms use it.
 ## Interactive Rows
 
 ```html
-<table ims-table imsTableInteractive [(imsTableSelected)]="selectedId">
+<table ims-table imsTableInteractive>
     <tbody>
         @for (policy of policies; track policy.id) {
             <tr
                 ims-table-row
-                [imsTableRowValue]="policy.id"
                 [class.ims-active]="policy.id === openId()"
                 (rowDblclick)="open(policy)"
             >…</tr>
@@ -145,7 +144,7 @@ An `ims-grid` without `ims-table` stays a bare layout grid, as forms use it.
 ```
 
 `imsTableInteractive` turns on, together: the pointer cursor, row focus,
-the keyboard, and the two outputs. Without it rows are static and the outputs never fire, so
+the keyboard, selection, and the two outputs. Without it rows are static and the outputs never fire, so
 a table cannot answer the mouse while ignoring the keyboard.
 
 Only rows that carry `ims-table-row` take part. A row without it — an
@@ -153,30 +152,42 @@ empty-state row, a group heading — is passed over by the keyboard.
 
 ### Selection
 
-```ts
-readonly selectedId = signal<number | null>(null);
+A click or Space on a row selects it, with nothing to bind. The row gets
+`ims-selected` and `aria-selected="true"`, the row selected before loses them,
+and then `rowClick` fires. One row is selected at a time. Clicking it again
+keeps it selected, since a double-click emits `rowClick` twice. Arrow keys move
+focus, not the selection.
+
+Bind the selection when the page has to read it, preselect a row, or clear it:
+
+```html
+<table ims-table imsTableInteractive [(imsTableSelected)]="selectedId">
+    …
+    <tr ims-table-row [imsTableRowValue]="policy.id">…</tr>
 ```
 
-`[(imsTableSelected)]` on the table holds the `imsTableRowValue` of the
-selected row, or `null`. A click or Space on a row writes its value there, then
-emits `rowClick`, so a handler already reads the new selection. The table
-writes `aria-selected` on every row that has a value; do not bind it as well.
-
-- One row at a time. Clicking the selected row keeps it selected, since a
-  double-click emits `rowClick` twice. Set the signal to `null` to clear it.
+- `imsTableSelected` holds the `imsTableRowValue` of the selected row. It is
+  already updated when `rowClick` fires. Set it to `null` to clear.
+- Give every row a value. A clicked row without one, or with `null`, is still
+  marked, but `imsTableSelected` is `null` then and cannot clear the mark.
 - Values are compared with `===`. Use an id rather than the item, so the
   selection survives a reload that builds new objects.
-- The selection belongs to the value, not the element: it stays with its item
-  through sorting and virtual scrolling, and while no row shows it.
-- A row whose value is `null` or unset cannot be selected. It still emits
-  `rowClick` and leaves the selection as it was.
-- It needs `imsTableInteractive`. Without it no row gets `aria-selected`, and
-  the bound value is left alone.
-- Arrow keys move focus, not the selection.
 
-Leave both inputs out where a click does something other than select. To run
-the selection yourself, for several rows at once or a rule of your own, leave
-them out too, bind `[attr.aria-selected]` and set it from `(rowClick)`.
+What the selection stays with:
+
+| Rows | Stays with |
+| --- | --- |
+| With `imsTableRowValue` | The value, through sorting, reloading and scrolling, and while no row shows it. |
+| Without, in `@for` | The row element, so the item `track` keeps it for. |
+| Without, in a virtual viewport | The bound item index. Bind values if the items can be sorted or filtered. |
+
+A row whose template binds `[attr.aria-selected]` is left to that binding: a
+click emits `rowClick` and marks nothing. Bind it to a boolean on every row to
+run a selection of your own, such as several rows at once. Do not bind it
+together with `imsTableRowValue`.
+
+Without `imsTableInteractive` nothing is marked, and a bound
+`imsTableSelected` is left alone.
 
 ### Why outputs, not native events
 
@@ -350,23 +361,24 @@ background, gradients included, on a native table and on an `ims-grid`:
 | State | Hook | Look |
 | --- | --- | --- |
 | Hover | `:hover` | `--ims-table-hover-layer`, on every row as a reading aid |
-| Selected | `aria-selected="true"` or `.ims-selected` | Accent at 10%, plus a 3px bar on the start edge |
+| Selected | `aria-selected="true"` or `.ims-selected`; a clicked row gets both | Accent at 10%, plus a 3px bar on the start edge |
 | Active | `.ims-active` | Accent at 20%, no bar. Emphasis the call site asks for, with no ARIA meaning. |
 | Focused | `:focus-visible` | Accent at 8%, a 1px accent line along the top and bottom edges, and a 3px bar half the row's height. On a selected or active row the tints add up, and a selected row keeps its full bar. |
 
 Selected and active together take the stronger tint and the bar.
 `aria-selected` belongs on rows of an interactive table, whose role is `grid`.
 
-`.ims-selected` marks a row as selected with a class alone, in
-an interactive table or not:
+A template can write `.ims-selected` too, to mark a row in a table that is not
+interactive:
 
 ```html
 <ims-grid-row [class.ims-selected]="policy.id === markedId">…</ims-grid-row>
 ```
 
-It looks the same as `aria-selected="true"`, and Tab enters the table at such a
-row too, but it announces nothing to assistive technology. Where the user picks
-rows, use [`imsTableSelected`](#selection).
+It looks the same as `aria-selected="true"` but announces nothing to assistive
+technology. In an interactive table leave the class to the table: a
+`[class.ims-selected]` in the template wins over the table's own. To choose the
+selected row there, use [`imsTableSelected`](#selection).
 
 ## Layout
 

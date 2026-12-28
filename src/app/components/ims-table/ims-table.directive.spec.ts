@@ -157,6 +157,30 @@ class VirtualTableHost {
     imports: [ImsTableDirective, ImsTableRowDirective],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
+        <table ims-table [imsTableInteractive]="interactive()">
+            <tbody>
+                @for (item of items(); track item) {
+                    @if (item === marked()) {
+                        <tr ims-table-row class="ims-selected" [attr.data-row]="item"><td class="name">{{ item }}</td></tr>
+                    } @else {
+                        <tr ims-table-row [attr.data-row]="item"><td class="name">{{ item }}</td></tr>
+                    }
+                }
+            </tbody>
+        </table>
+    `
+})
+class UnboundTableHost {
+    readonly interactive = signal(true);
+    readonly items = signal<readonly string[]>(['a', 'b', 'c']);
+    /** The row the template marks with the class itself. */
+    readonly marked = signal<string | null>(null);
+}
+
+@Component({
+    imports: [ImsTableDirective, ImsTableRowDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
         <table ims-table [imsTableInteractive]="interactive()" [(imsTableSelected)]="selected">
             <tbody>
                 @for (item of items(); track $index) {
@@ -336,6 +360,17 @@ describe('ImsTableDirective', () => {
             expect(host.dblclicks).toEqual([]);
         });
 
+        it('leaves selection to a template that binds aria-selected', async () => {
+            await settle(fixture);
+
+            cell(fixture, 'a').click();
+            await settle(fixture);
+
+            expect(host.clicks).toEqual(['a:click']);
+            expect(ariaSelected(fixture)).toEqual(['false', 'false', 'false', 'false']);
+            expect(selectedRows(fixture)).toEqual([]);
+        });
+
         it('leaves keys pressed in a control inside the row to that control', async () => {
             await settle(fixture);
             const action = actionButton(fixture, 'a');
@@ -415,6 +450,69 @@ describe('ImsTableDirective', () => {
         });
     });
 
+    describe('without selection bindings', () => {
+        let fixture: ComponentFixture<UnboundTableHost>;
+        let host: UnboundTableHost;
+
+        beforeEach(async () => {
+            await TestBed.configureTestingModule({imports: [UnboundTableHost]}).compileComponents();
+            fixture = TestBed.createComponent(UnboundTableHost);
+            host = fixture.componentInstance;
+            document.body.append(fixture.nativeElement);
+            await settle(fixture);
+        });
+
+        afterEach(() => fixture.destroy());
+
+        it('marks the clicked row with ims-selected and aria-selected, one row at a time', async () => {
+            expect(selectedRows(fixture)).toEqual([]);
+
+            cell(fixture, 'a').click();
+            await settle(fixture);
+            cell(fixture, 'b').click();
+            await settle(fixture);
+
+            expect(selectedRows(fixture)).toEqual(['b']);
+            expect(ariaSelected(fixture)).toEqual([null, 'true', null]);
+        });
+
+        it('marks the focused row for Space', async () => {
+            row(fixture, 'c').focus();
+            pressKey(' ');
+            await settle(fixture);
+
+            expect(selectedRows(fixture)).toEqual(['c']);
+        });
+
+        it('keeps the mark on the item when the rows are reordered', async () => {
+            cell(fixture, 'a').click();
+            host.items.set(['c', 'b', 'a']);
+            await settle(fixture);
+
+            expect(selectedRows(fixture)).toEqual(['a']);
+        });
+
+        it('marks nothing while the table is not interactive', async () => {
+            host.interactive.set(false);
+            await settle(fixture);
+
+            cell(fixture, 'a').click();
+            await settle(fixture);
+
+            expect(selectedRows(fixture)).toEqual([]);
+        });
+
+        it('leaves an ims-selected written in the template in place', async () => {
+            host.marked.set('c');
+            await settle(fixture);
+
+            cell(fixture, 'a').click();
+            await settle(fixture);
+
+            expect(selectedRows(fixture)).toEqual(['a', 'c']);
+        });
+    });
+
     describe('with imsTableSelected', () => {
         let fixture: ComponentFixture<SelectableTableHost>;
         let host: SelectableTableHost;
@@ -451,16 +549,29 @@ describe('ImsTableDirective', () => {
             expect(host.selected()).toBe(1);
         });
 
-        it('leaves the selection alone for a click on a control or on a row without a value', async () => {
+        it('leaves the selection alone for a click on a control', async () => {
             host.selected.set(0);
             await settle(fixture);
 
             actionButton(fixture, 'b').click();
-            cell(fixture, 'new').click();
             await settle(fixture);
 
-            expect(ariaSelected(fixture)).toEqual(['true', 'false', null]);
-            expect(host.selectedOnClick).toEqual([0]);
+            expect(selectedRows(fixture)).toEqual(['a']);
+            expect(host.selected()).toBe(0);
+        });
+
+        it('marks a clicked row that has no value, holding null, until a value is selected', async () => {
+            host.selected.set(0);
+            await settle(fixture);
+
+            cell(fixture, 'new').click();
+            await settle(fixture);
+            expect(host.selected()).toBeNull();
+            expect(selectedRows(fixture)).toEqual(['new']);
+
+            host.selected.set(1);
+            await settle(fixture);
+            expect(selectedRows(fixture)).toEqual(['b']);
         });
 
         it('follows the bound value, and moves the tab stop to it', async () => {
@@ -669,6 +780,21 @@ describe('ImsTableDirective', () => {
             expect(document.activeElement?.getAttribute('tabindex')).toBe('0');
         });
 
+        it('keeps the selected mark on its item when row elements are reused', async () => {
+            gridRow(fixture, '0').querySelector<HTMLElement>('ims-grid-cell')?.click();
+            await settle(fixture);
+            expect(selectedRows(fixture)).toEqual(['0']);
+
+            gridRow(fixture, '0').focus();
+            pressKey('End');
+            await settle(fixture);
+            expect(selectedRows(fixture)).toEqual([]);
+
+            pressKey('Home');
+            await settle(fixture);
+            expect(selectedRows(fixture)).toEqual(['0']);
+        });
+
         it('keeps the active row by index when its element is reused for another item', async () => {
             gridRow(fixture, '0').focus();
             pressKey('End');
@@ -709,6 +835,14 @@ function table(fixture: ComponentFixture<unknown>): HTMLTableElement {
 
 function rows(fixture: ComponentFixture<unknown>): HTMLElement[] {
     return Array.from(table(fixture).querySelectorAll<HTMLElement>('tbody > tr'));
+}
+
+/** Names of the rows that carry `ims-selected`. */
+function selectedRows(fixture: ComponentFixture<unknown>): (string | undefined)[] {
+    return Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.ims-selected'),
+        (element) => element.dataset['row']
+    );
 }
 
 function ariaSelected(fixture: ComponentFixture<unknown>): (string | null)[] {
