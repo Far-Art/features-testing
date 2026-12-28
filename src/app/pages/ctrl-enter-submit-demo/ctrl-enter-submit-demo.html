@@ -1,0 +1,73 @@
+<section class="ctrl-enter-submit-demo">
+    <header class="page-heading">
+        <h1>imsCtrlEnterSubmit · שליחת טופס מכל שדה</h1>
+        <p>
+            <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, או <kbd>Cmd</kbd>+<kbd>Enter</kbd> במק, שולח את הטופס מכל שדה, גם משדה ש־<kbd>Enter</kbd> עושה בו פעולה אחרת.
+            הדירקטיבה לוחצת על כפתור השליחה, ולכן כפתור מושבת חוסם גם אותה.
+        </p>
+    </header>
+
+    <form
+        class="ctrl-enter-submit-demo__card"
+        [formGroup]="form"
+        (ngSubmit)="save()"
+        imsCtrlEnterSubmit
+    >
+        <p>
+            השם מתעדכן רק ביציאה מהשדה, והכפתור מושבת עד שיש שם. חיפוש היישובים אורך יותר משנייה, והשליחה ממתינה לו.
+        </p>
+
+        <ims-form-field-grid>
+            <ims-form-field>
+                <label for="submit-demo-name">שם מלא</label>
+                <input imsInput id="submit-demo-name" formControlName="name">
+            </ims-form-field>
+
+            <ims-form-field>
+                <label for="submit-demo-branch">סניף</label>
+                <ims-select [id]="'submit-demo-branch'" ariaLabel="סניף" formControlName="branch">
+                    <ims-option value="north">צפון</ims-option>
+                    <ims-option value="center">מרכז</ims-option>
+                    <ims-option value="south">דרום</ims-option>
+                </ims-select>
+            </ims-form-field>
+
+            <ims-form-field>
+                <label for="submit-demo-city">יישוב</label>
+                <ims-autocomplete-async [id]="'submit-demo-city'" strict ariaLabel="יישוב" [loadOptions]="loadCities" formControlName="city"/>
+            </ims-form-field>
+
+            <ims-form-field>
+                <label for="submit-demo-start">תאריך התחלה</label>
+                <ims-datepicker [id]="'submit-demo-start'" ariaLabel="תאריך התחלה" formControlName="startDate"/>
+            </ims-form-field>
+
+            <ims-form-field>
+                <label for="submit-demo-notes">הערות</label>
+                <textarea imsInput id="submit-demo-notes" rows="3" formControlName="notes"></textarea>
+            </ims-form-field>
+        </ims-form-field-grid>
+
+        <div class="ctrl-enter-submit-demo__actions">
+            <button
+                ims-button
+                ims-button-variation="primary"
+                type="submit"
+                imsTooltip="Ctrl+Enter"
+                aria-keyshortcuts="Control+Enter"
+                [disabled]="form.invalid"
+            >
+                שמירה
+            </button>
+            <button ims-button type="button" (click)="clear()">ניקוי</button>
+        </div>
+    </form>
+
+    <section class="ctrl-enter-submit-demo__card" aria-labelledby="ctrl-enter-submit-result-title">
+        <h2 id="ctrl-enter-submit-result-title">מה נשלח</h2>
+        <output>נשלח {{ submitCount() }} פעמים</output>
+        @if (submitted(); as value) {
+            <pre dir="ltr">{{ value | json }}</pre>
+        }
+    </section>
+</section>

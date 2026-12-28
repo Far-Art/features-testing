@@ -95,6 +95,13 @@ export const routes: Routes = [
             import('./pages/pattern-demo/pattern-demo').then((module) => module.PatternDemo)
     },
     {
+        path: 'ctrl-enter-submit',
+        loadComponent: () =>
+            import('./pages/ctrl-enter-submit-demo/ctrl-enter-submit-demo').then(
+                (module) => module.CtrlEnterSubmitDemo
+            )
+    },
+    {
         path: 'format',
         loadComponent: () =>
             import('./pages/format-demo/format-demo').then((module) => module.FormatDemo)

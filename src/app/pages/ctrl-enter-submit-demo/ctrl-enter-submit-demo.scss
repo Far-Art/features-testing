@@ -1,0 +1,43 @@
+.ctrl-enter-submit-demo {
+    display: grid;
+    gap: 1.5rem;
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    color: var(--ims-color-on-surface);
+}
+
+.page-heading h1,
+.page-heading p,
+.ctrl-enter-submit-demo h2,
+.ctrl-enter-submit-demo p,
+.ctrl-enter-submit-demo pre {
+    margin: 0;
+}
+
+.page-heading p,
+.ctrl-enter-submit-demo__card p {
+    color: var(--ims-color-on-surface-muted);
+    line-height: 1.6;
+}
+
+.page-heading p {
+    margin-block-start: 0.5rem;
+}
+
+.ctrl-enter-submit-demo h2 {
+    font-size: 1.25rem;
+}
+
+.ctrl-enter-submit-demo__card {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--ims-color-border);
+    border-radius: 0.75rem;
+    background: var(--ims-color-surface-panel);
+}
+
+.ctrl-enter-submit-demo__actions {
+    display: flex;
+    gap: 0.5rem;
+}

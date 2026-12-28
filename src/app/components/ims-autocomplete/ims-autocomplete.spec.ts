@@ -3,6 +3,7 @@ import {ApplicationRef, ChangeDetectionStrategy, Component} from '@angular/core'
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {By} from '@angular/platform-browser';
+import {submitReady} from '../../shared/ims-submit-shortcut';
 import {ImsAutocomplete} from './ims-autocomplete';
 import {ImsAutocompleteAsync} from './ims-autocomplete-async';
 import {ImsAutocompleteOption, ImsAutocompleteOptionsLoader} from './ims-autocomplete.types';
@@ -331,12 +332,18 @@ describe('ImsAutocomplete', () => {
         input.focus();
         await settle(fixture);
         component.activateOption(component.visibleOptions()[1]);
-        pressKey(input, {key: 'Enter', ctrlKey: true});
-        pressKey(input, {key: 'Enter', metaKey: true});
-        await settle(fixture);
+        for (const modifier of [{ctrlKey: true}, {metaKey: true}]) {
+            pressKey(input, {key: 'Enter', ...modifier});
+            await settle(fixture);
 
-        expect(component.open()).toBe(true);
-        expect(fixture.componentInstance.single.value).toBeNull();
+            // Closed with the typed text committed, as Tab does. Nothing was typed.
+            expect(component.open()).toBe(false);
+            expect(fixture.componentInstance.single.value).toBe('');
+
+            component.openPanel();
+            await settle(fixture);
+            component.activateOption(component.visibleOptions()[1]);
+        }
 
         pressKey(input, {key: 'Enter'});
         await settle(fixture);
@@ -355,10 +362,57 @@ describe('ImsAutocomplete', () => {
         expect(autocomplete<ImsAutocomplete<string>>(fixture, 'strings-multi').open()).toBe(false);
     });
 
-    it('leaves Ctrl+Enter in a closed text input to the browser', () => {
+    it('keeps a closed text input closed on Ctrl+Enter', async () => {
         const input = hostElement(fixture, 'single').querySelector('input')!;
 
-        expect(pressKey(input, {key: 'Enter', ctrlKey: true}).defaultPrevented).toBe(false);
+        const enter = pressKey(input, {key: 'Enter', ctrlKey: true});
+        await settle(fixture);
+
+        expect(enter.defaultPrevented).toBe(true);
+        expect(autocomplete<ImsAutocomplete<Bag>>(fixture, 'single').open()).toBe(false);
+        expect(fixture.componentInstance.single.value).toBeNull();
+    });
+
+    it('commits the typed text of a strict field on Ctrl+Enter, with nothing to wait for', async () => {
+        const input = hostElement(fixture, 'strings').querySelector('input')!;
+        input.focus();
+        typeInto(input, 'green');
+        await settle(fixture);
+
+        const enter = pressKey(input, {key: 'Enter', ctrlKey: true});
+
+        expect(fixture.componentInstance.color.value).toBe('Green');
+        await expect(submitReady(enter)).resolves.toBe(true);
+    });
+
+    it('holds a Ctrl+Enter submit until a strict async commit has its results', async () => {
+        const input = hostElement(fixture, 'async-strict').querySelector('input')!;
+        input.focus();
+        typeInto(input, 'Receipts');
+        // Pressed at once: settle() would wait for the loader too.
+        const enter = pressKey(input, {key: 'Enter', ctrlKey: true});
+        let ready: boolean | undefined;
+        void submitReady(enter).then((value) => ready = value);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(ready).toBeUndefined();
+        expect(fixture.componentInstance.asyncStrict.value).toBeNull();
+
+        await settle(fixture, 60);
+        await settle(fixture);
+        expect(ready).toBe(true);
+        expect(fixture.componentInstance.asyncStrict.value).toEqual(BAGS[1]);
+    });
+
+    it('drops a held Ctrl+Enter submit when the panel opens again', async () => {
+        const component = autocomplete<ImsAutocompleteAsync<Bag>>(fixture, 'async-strict');
+        const input = hostElement(fixture, 'async-strict').querySelector('input')!;
+        input.focus();
+        typeInto(input, 'Receipts');
+        // Pressed at once: settle() would wait for the loader too.
+        const enter = pressKey(input, {key: 'Enter', ctrlKey: true});
+        component.openPanel();
+
+        await expect(submitReady(enter)).resolves.toBe(false);
     });
 
     it('takes string options from an async loader', async () => {

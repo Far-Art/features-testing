@@ -352,7 +352,10 @@ opens a menu wide enough to show them in full.
   except when focus is in a text input (where they move the caret).
 - Enter selects the active option.
 - Ctrl+Enter (Cmd+Enter) neither opens the panel nor selects. The key is left to
-  whatever surrounds the field, such as a form that submits on it.
+  whatever surrounds the field, such as a form with `imsCtrlEnterSubmit`. In a
+  single field it closes the panel and commits the typed text, as Tab does. When
+  a strict async field still has to load results for that text, the submit waits
+  for them, and is dropped if the panel opens again first.
 - Escape closes the panel, commits the single text, and returns focus to the
   input or trigger. Tab closes and commits.
 - Keys pressed inside the toolbar are left to the toolbar, except Escape and

@@ -29,7 +29,7 @@ import {
 } from '@angular/core';
 import {BasicValueAccessor} from '../../shared/basic-value-accessor';
 import {ImsTextTruncateDirective} from '../../shared/ims-text-truncate.directive';
-import {isSubmitShortcut} from '../../shared/ims-submit-shortcut';
+import {delaySubmit, isSubmitShortcut} from '../../shared/ims-submit-shortcut';
 import {runViewTransition} from '../../shared/view-transition';
 import {ImsSelectionReadonlyPanel} from '../../shared/ims-selection/ims-selection-readonly-panel';
 import {ImsSelectionToolbar} from '../../shared/ims-selection/ims-selection-toolbar';
@@ -355,6 +355,9 @@ export abstract class ImsAutocompleteBase<T = unknown>
      */
     private readonly pendingStrictCommit = signal(false);
 
+    /** Tells a submit waiting for the pending strict commit whether it went through. */
+    private settleStrictCommit: ((committed: boolean) => void) | null = null;
+
     /** True once the source options answer the current query; see `sourceMatchesQuery()`. */
     private readonly sourceCurrent = computed(() => this.sourceMatchesQuery());
 
@@ -528,9 +531,11 @@ export abstract class ImsAutocompleteBase<T = unknown>
 
             untracked(() => {
                 this.pendingStrictCommit.set(false);
-                if (!this.open() && !this.interactionDisabled()) {
+                const commit = !this.open() && !this.interactionDisabled();
+                if (commit) {
                     this.commitSingleInput();
                 }
+                this.settleStrictCommit?.(commit);
             });
         }, {allowSignalWrites: true});
     }
@@ -556,6 +561,7 @@ export abstract class ImsAutocompleteBase<T = unknown>
     openPanel(): void {
         if ((this.interactionDisabled() && !this.readonlyMultipleMode()) || this.open()) return;
         this.pendingStrictCommit.set(false);
+        this.settleStrictCommit?.(false);
         this.overlaySide = undefined;
         this.updatePanelGeometry();
         if (!this.readonlyMultipleMode()) {
@@ -738,8 +744,9 @@ export abstract class ImsAutocompleteBase<T = unknown>
     onKeydown(event: KeyboardEvent): void {
         if (isSubmitShortcut(event)) {
             // The multiple trigger is a button, which would open the panel with a
-            // native click. A closed text input keeps its native Enter.
-            if (this.open() || this.multiple()) event.preventDefault();
+            // native click.
+            event.preventDefault();
+            if (!this.multiple()) this.commitForSubmit(event);
             return;
         }
 
@@ -999,6 +1006,17 @@ export abstract class ImsAutocompleteBase<T = unknown>
         if (changed) {
             this.selectionChange.emit(value);
         }
+    }
+
+    /** Commits the typed text as Tab does, and holds the submit while a strict commit waits for results. */
+    private commitForSubmit(event: KeyboardEvent): void {
+        this.closePanel(true);
+        if (!this.pendingStrictCommit()) return;
+
+        delaySubmit(event, new Promise((resolve) => {
+            this.settleStrictCommit?.(false);
+            this.settleStrictCommit = resolve;
+        }));
     }
 
     private commitSingleInput(): void {

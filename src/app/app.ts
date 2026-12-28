@@ -10,6 +10,7 @@ const DEMO_LINKS: readonly DemoLink[] = [
     {path: '/buttons', label: 'כפתורים'},
     {path: '/checkbox', label: 'תיבות סימון'},
     {path: '/component-states', label: 'מצבי רכיבים'},
+    {path: '/ctrl-enter-submit', label: 'שליחה במקלדת'},
     {path: '/datepicker', label: 'תאריכים'},
     {path: '/dialog', label: 'דיאלוגים'},
     {path: '/dock', label: 'סרגל הפעלה'},
