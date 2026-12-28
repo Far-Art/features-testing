@@ -347,6 +347,34 @@ ims-grid-cell[role='columnheader']:has(.mat-sort-header-sorted) {
     color: var(--ims-table-header-sorted-color, var(--ims-color-interactive-strong));
 }
 
+// Room for the rows a short page does not have (`imsTableMinRows`), below the
+// rows and above the footer. Boxes of the stylesheet's own rather than empty
+// rows, which would be counted, striped and announced.
+table.ims-table-new--short > tbody:last-of-type::after {
+    content: '';
+    display: table-row;
+    block-size: var(--ims-table-missing-rows-height);
+}
+
+ims-grid.ims-table-new--short {
+    &::after {
+        content: '';
+        grid-column: 1 / -1;
+        block-size: var(--ims-table-missing-rows-height);
+    }
+
+    > ims-grid-footer {
+        order: 1;
+    }
+}
+
+// The last row is not at the frame or the footer then, so it keeps its line.
+table.ims-table-new.ims-table-new--short > tbody:last-of-type > tr:last-child > :is(th, td),
+ims-grid.ims-table-new--short > ims-grid-row[role='row'],
+ims-grid.ims-table-new--short > ims-tree-rows > .ims-tree-node > ims-grid-row[role='row'] {
+    border-block-end-color: var(--ims-table-separator);
+}
+
 // Rows: one paint rule for both hosts. Every state below only repoints a layer.
 table.ims-table-new > tbody > tr,
 ims-grid-row[role='row'] {

@@ -353,6 +353,9 @@ for the slots, the interactive mode and virtual scrolling.
 For rows that expand to show nested rows, put `ims-tree-rows` inside the
 `ims-grid`. See `src/app/components/ims-tree-rows/README.md`.
 
+For a list in pages, put `ims-pagination` after either host. See
+`src/app/components/ims-pagination/README.md`.
+
 ## Selectors and Sass nesting
 
 Use Sass nesting only for actual descendants, pseudo-classes, pseudo-elements,

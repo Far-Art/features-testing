@@ -210,6 +210,53 @@ class SelectableTableHost {
     readonly selectedOnClick: (number | null)[] = [];
 }
 
+@Component({
+    imports: [ImsGrid, ImsGridCell, ImsGridRow, ImsTableDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        <table ims-table [imsTableMinRows]="minRows()">
+            <tbody>
+                @for (item of items(); track item) {
+                    <tr [attr.data-height]="rowHeight()">
+                        <td><table><tbody><tr><td>nested</td></tr></tbody></table></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <ims-grid ims-table rowGap="4" [imsTableMinRows]="minRows()">
+            <ims-grid-header><ims-grid-cell>Name</ims-grid-cell></ims-grid-header>
+            @for (item of items(); track item) {
+                <ims-grid-row [attr.data-height]="rowHeight()">
+                    <ims-grid-cell><ims-grid-row><ims-grid-cell>nested</ims-grid-cell></ims-grid-row></ims-grid-cell>
+                </ims-grid-row>
+            }
+            <ims-grid-footer><ims-grid-cell>Total</ims-grid-cell></ims-grid-footer>
+        </ims-grid>
+    `
+})
+class MinRowsHost {
+    readonly minRows = signal(5);
+    readonly items = signal<readonly string[]>(['a', 'b']);
+    /** What `getBoundingClientRect()` is made to report for a row, which jsdom does not lay out. */
+    readonly rowHeight = signal(40);
+}
+
+@Component({
+    imports: [ImsGrid, ImsGridCell, ImsGridRow, ImsTableDirective, ScrollingModule],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        <ims-grid ims-table imsTableMinRows="5">
+            <cdk-virtual-scroll-viewport itemSize="32">
+                <ims-grid-row *cdkVirtualFor="let item of items"><ims-grid-cell>{{ item }}</ims-grid-cell></ims-grid-row>
+            </cdk-virtual-scroll-viewport>
+        </ims-grid>
+    `
+})
+class MinRowsVirtualHost {
+    readonly items = ['a'];
+}
+
 /** Every variation but the default, which has no class of its own. */
 const VARIATIONS: readonly ImsTableVariation[] = ['dark', 'dark-gradient', 'light'];
 
@@ -608,6 +655,110 @@ describe('ImsTableDirective', () => {
         });
     });
 
+    describe('with imsTableMinRows', () => {
+        let fixture: ComponentFixture<MinRowsHost>;
+        let host: MinRowsHost;
+        /** What to call for each observer that is watching a row. */
+        let resizeCallbacks: Set<() => void>;
+
+        /** A browser reports the size of a row once when it starts being observed, then on every change. */
+        const reportRowSizes = (): void => resizeCallbacks.forEach((callback) => callback());
+
+        beforeEach(async () => {
+            resizeCallbacks = new Set();
+            vi.stubGlobal('ResizeObserver', class {
+                constructor(private readonly callback: () => void) {}
+
+                observe = () => resizeCallbacks.add(this.callback);
+                unobserve = () => undefined;
+                disconnect = () => resizeCallbacks.delete(this.callback);
+            });
+            vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+                return new DOMRect(0, 0, 100, Number(this.dataset['height'] ?? 0));
+            });
+            await TestBed.configureTestingModule({imports: [MinRowsHost, MinRowsVirtualHost]}).compileComponents();
+            fixture = TestBed.createComponent(MinRowsHost);
+            host = fixture.componentInstance;
+        });
+
+        afterEach(() => {
+            fixture.destroy();
+            vi.restoreAllMocks();
+            vi.unstubAllGlobals();
+        });
+
+        it('keeps room for the missing rows, at the height of those showing', async () => {
+            await settle(fixture);
+            reportRowSizes();
+
+            // Nested rows, the header and the footer are not rows of the list.
+            expect(missingRoom(table(fixture))).toBe('calc(3 * 40px + 0px)');
+            // Three missing rows have two gaps between them.
+            expect(missingRoom(minRowsGrid(fixture))).toBe('calc(3 * 40px + 8px)');
+        });
+
+        it('follows the rows as they come and go', async () => {
+            await settle(fixture);
+
+            host.items.set(['a', 'b', 'c', 'd']);
+            await settle(fixture);
+            expect(missingRoom(table(fixture))).toBe('calc(1 * 40px + 0px)');
+            expect(missingRoom(minRowsGrid(fixture))).toBe('calc(1 * 40px + 0px)');
+
+            host.items.set(['a', 'b', 'c', 'd', 'e', 'f']);
+            await settle(fixture);
+            expect(missingRoom(table(fixture))).toBeNull();
+            expect(missingRoom(minRowsGrid(fixture))).toBeNull();
+        });
+
+        it('remembers the row height once every row is gone', async () => {
+            await settle(fixture);
+            reportRowSizes();
+            host.items.set([]);
+            await settle(fixture);
+
+            expect(missingRoom(table(fixture))).toBe('calc(5 * 40px + 0px)');
+        });
+
+        it('takes the stylesheet\'s row height before there is a row to measure', async () => {
+            host.items.set([]);
+            await settle(fixture);
+
+            expect(missingRoom(table(fixture))).toBe('calc(5 * var(--ims-table-row-height) + 0px)');
+        });
+
+        it('measures again when a row changes size, as when a closed panel opens', async () => {
+            host.rowHeight.set(0);
+            await settle(fixture);
+            expect(missingRoom(table(fixture))).toBe('calc(3 * var(--ims-table-row-height) + 0px)');
+
+            host.rowHeight.set(48);
+            await settle(fixture);
+            reportRowSizes();
+            expect(missingRoom(table(fixture))).toBe('calc(3 * 48px + 0px)');
+        });
+
+        it('follows a new number of rows, and keeps no room for 0', async () => {
+            await settle(fixture);
+            host.minRows.set(10);
+            await settle(fixture);
+            expect(missingRoom(table(fixture))).toBe('calc(8 * 40px + 0px)');
+
+            host.minRows.set(0);
+            await settle(fixture);
+            expect(missingRoom(table(fixture))).toBeNull();
+            expect(table(fixture).style.getPropertyValue('--ims-table-missing-rows-height')).toBe('');
+        });
+
+        it('keeps no room around a virtual viewport', async () => {
+            const virtualFixture = TestBed.createComponent(MinRowsVirtualHost);
+            await settle(virtualFixture);
+
+            expect(missingRoom(minRowsGrid(virtualFixture))).toBeNull();
+            virtualFixture.destroy();
+        });
+    });
+
     describe('on an ims-grid', () => {
         let fixture: ComponentFixture<GridTableHost>;
         let host: GridTableHost;
@@ -870,6 +1021,17 @@ function variationClasses(element: HTMLElement): string[] {
     return VARIATIONS.map((variation) => `ims-table-new--${variation}`).filter((name) =>
         element.classList.contains(name)
     );
+}
+
+function minRowsGrid(fixture: ComponentFixture<unknown>): HTMLElement {
+    return fixture.nativeElement.querySelector('ims-grid');
+}
+
+/** The room a table keeps for rows it does not have, or `null` when it keeps none. */
+function missingRoom(element: HTMLElement): string | null {
+    return element.classList.contains('ims-table-new--short')
+        ? element.style.getPropertyValue('--ims-table-missing-rows-height')
+        : null;
 }
 
 function gridById(fixture: ComponentFixture<unknown>, id: string): HTMLElement {

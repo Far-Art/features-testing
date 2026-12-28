@@ -21,6 +21,7 @@ const DEMO_LINKS: readonly DemoLink[] = [
     {path: '/format', label: 'פורמט מספרים'},
     {path: '/forms', label: 'טפסים וטבלה'},
     {path: '/icons', label: 'אייקונים'},
+    {path: '/pagination', label: 'עימוד'},
     {path: '/panel', label: 'פאנלים'},
     {path: '/pattern', label: 'תבניות קלט'},
     {path: '/process-toolbar', label: 'סרגל תהליך'},

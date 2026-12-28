@@ -1,0 +1,187 @@
+<header class="page-heading">
+    <h1>עימוד</h1>
+    <p>
+        <code>ims-pagination</code> מוצב מתחת ל-<code>ims-grid</code> או לטבלה רגילה. ה-pipe <code>imsPage</code>
+        חותך מתוך הרשימה המלאה את השורות של העמוד הנוכחי.
+    </p>
+</header>
+
+<section class="pagination-demo">
+    <div class="pagination-demo__description">
+        <h2>ims-grid עם מיון וסינון</h2>
+        <p>
+            המיון והסינון פועלים על כל הרשימה, ורק אחריהם היא נחתכת לעמודים. שינוי של כל אחד מהם מחזיר לעמוד הראשון.
+            שינוי מספר השורות בעמוד משאיר את השורה הראשונה המוצגת על המסך.
+        </p>
+    </div>
+
+    <label class="pagination-demo__filter">
+        <span>סינון לפי שם או מספר</span>
+        <input imsInput type="search" class="field-m" [value]="filter()" (input)="onFilterInput($event)">
+    </label>
+
+    <div class="pagination-demo__table">
+        <ims-grid
+            ims-table
+            imsTableInteractive
+            [(imsTableSelected)]="selectedId"
+            [imsTableMinRows]="gridPageSize()"
+            aria-label="פוליסות"
+            [imsGridSort]="filteredPolicies()"
+            #gridSort="imsGridSort"
+            (matSortChange)="gridPageIndex.set(0)"
+        >
+            <ims-grid-header>
+                <ims-grid-cell width="10rem">
+                    <ims-grid-sort-header field="policyNumber">מספר פוליסה</ims-grid-sort-header>
+                </ims-grid-cell>
+                <ims-grid-cell minWidth="10rem">
+                    <ims-grid-sort-header field="customerName">שם לקוח</ims-grid-sort-header>
+                </ims-grid-cell>
+                <ims-grid-cell width="8rem">
+                    <ims-grid-sort-header field="validUntil">תוקף</ims-grid-sort-header>
+                </ims-grid-cell>
+                <ims-grid-cell width="9rem" class="ims-table-new__cell--numeric">
+                    <ims-grid-sort-header field="premium" arrowPosition="before">פרמיה חודשית</ims-grid-sort-header>
+                </ims-grid-cell>
+            </ims-grid-header>
+
+            @for (policy of gridSort.sortedData() | imsPage: gridPageIndex() : gridPageSize(); track policy.id) {
+                <ims-grid-row ims-table-row [imsTableRowValue]="policy.id">
+                    <ims-grid-cell><span dir="ltr">{{ policy.policyNumber }}</span></ims-grid-cell>
+                    <ims-grid-cell>{{ policy.customerName }}</ims-grid-cell>
+                    <ims-grid-cell><span dir="ltr">{{ policy.validUntil | date: 'dd/MM/yyyy' : 'UTC' }}</span></ims-grid-cell>
+                    <ims-grid-cell class="ims-table-new__cell--numeric">₪ {{ policy.premium | number: '1.2-2' }}</ims-grid-cell>
+                </ims-grid-row>
+            }
+        </ims-grid>
+
+        <ims-pagination
+            [length]="filteredPolicies().length"
+            [pageSizeOptions]="gridPageSizes"
+            [(pageIndex)]="gridPageIndex"
+            [(pageSize)]="gridPageSize"
+        />
+    </div>
+</section>
+
+<section class="pagination-demo">
+    <div class="pagination-demo__description">
+        <h2>טבלה רגילה</h2>
+        <p>מחיקת השורה האחרונה בעמוד האחרון מעבירה לעמוד שלפניו, כך שלא נשארת טבלה ריקה.
+            <code>imsTableMinRows</code> שומר על גובה של עמוד מלא גם כשיש פחות שורות, כך שהעימוד לא זז.</p>
+    </div>
+
+    <div>
+        <button type="button" ims-button ims-button-variation="outline" (click)="resetTablePolicies()">שחזור השורות</button>
+    </div>
+
+    <div class="pagination-demo__table">
+        <table ims-table [imsTableMinRows]="tableMinRows()" class="pagination-demo__native" aria-label="פוליסות למחיקה">
+            <thead>
+                <tr>
+                    <th>מספר פוליסה</th>
+                    <th>שם לקוח</th>
+                    <th><span class="pagination-demo__visually-hidden">פעולות</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (policy of tablePolicies() | imsPage: tablePageIndex() : tablePageSize(); track policy.id) {
+                    <tr>
+                        <td><span dir="ltr">{{ policy.policyNumber }}</span></td>
+                        <td>{{ policy.customerName }}</td>
+                        <td>
+                            <button type="button" ims-button [attr.aria-label]="'מחיקת ' + policy.policyNumber" (click)="removeTablePolicy(policy.id)">
+                                מחיקה
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <ims-pagination
+            [length]="tablePolicies().length"
+            [pageSizeOptions]="tablePageSizes"
+            [(pageIndex)]="tablePageIndex"
+            [(pageSize)]="tablePageSize"
+            [labels]="{navigation: 'עמודי הטבלה הרגילה'}"
+        />
+    </div>
+</section>
+
+<section class="pagination-demo">
+    <div class="pagination-demo__description">
+        <h2>עמודים מהשרת</h2>
+        <p>
+            בלי <code>imsPage</code>: כל שינוי טוען את העמוד המבוקש, ו-<code>length</code> הוא הסך הכול שהשרת מחזיר.
+            העמוד הקודם נשאר עד שהחדש מגיע, ואפשר לדפדף הלאה גם באמצע טעינה. כאן גודל העמוד קבוע: בלי
+            <code>pageSizeOptions</code> אין בורר.
+        </p>
+    </div>
+
+    <div class="pagination-demo__table">
+        <ims-grid
+            ims-table
+            [imsTableMinRows]="serverPageSize"
+            aria-label="פוליסות מהשרת"
+            class="pagination-demo__server"
+            [class.pagination-demo__server--loading]="serverLoading()"
+            [attr.aria-busy]="serverLoading()"
+        >
+            <ims-grid-header>
+                <ims-grid-cell width="5rem">#</ims-grid-cell>
+                <ims-grid-cell width="10rem">מספר פוליסה</ims-grid-cell>
+                <ims-grid-cell minWidth="10rem">שם לקוח</ims-grid-cell>
+            </ims-grid-header>
+            @for (policy of serverPage()?.rows; track policy.id) {
+                <ims-grid-row>
+                    <ims-grid-cell>{{ policy.id }}</ims-grid-cell>
+                    <ims-grid-cell><span dir="ltr">{{ policy.policyNumber }}</span></ims-grid-cell>
+                    <ims-grid-cell>{{ policy.customerName }}</ims-grid-cell>
+                </ims-grid-row>
+            }
+        </ims-grid>
+
+        <ims-pagination
+            [length]="serverPage()?.total ?? null"
+            [(pageIndex)]="serverPageIndex"
+            [labels]="{navigation: 'עמודי הפוליסות מהשרת'}"
+        />
+    </div>
+</section>
+
+<section class="pagination-demo">
+    <div class="pagination-demo__description">
+        <h2>FormArray במיכל צר</h2>
+        <p>
+            השורות בעמודים האחרים נשארות בטופס עם הערכים שלהן. במיכל צר מספרי העמודים מתחלפים בטקסט, ובתוך
+            <code>ims-readonly</code> הדפדוף ממשיך לעבוד.
+        </p>
+    </div>
+
+    <ims-checkbox [checked]="formReadonly()" (checkedChange)="formReadonly.set($event)">Readonly</ims-checkbox>
+
+    <div class="pagination-demo__table pagination-demo__table--narrow" [ims-readonly]="formReadonly()">
+        <ims-grid ims-table [imsTableMinRows]="formPageSize()" aria-label="פוליסות לעריכה" [imsGridSort]="policyRows" #formSort="imsGridSort">
+            <ims-grid-header>
+                <ims-grid-cell width="8rem">מספר פוליסה</ims-grid-cell>
+                <ims-grid-cell minWidth="8rem">שם לקוח</ims-grid-cell>
+            </ims-grid-header>
+            @for (row of formSort.sortedData() | imsPage: formPageIndex() : formPageSize(); track row) {
+                <ims-grid-row [formGroup]="row">
+                    <ims-grid-cell><input imsInput formControlName="policyNumber" dir="ltr" aria-label="מספר פוליסה"></ims-grid-cell>
+                    <ims-grid-cell><input imsInput formControlName="customerName" aria-label="שם לקוח"></ims-grid-cell>
+                </ims-grid-row>
+            }
+        </ims-grid>
+
+        <ims-pagination
+            [length]="policyRows.length"
+            [pageSizeOptions]="tablePageSizes"
+            [(pageIndex)]="formPageIndex"
+            [(pageSize)]="formPageSize"
+            [labels]="{navigation: 'עמודי הטופס'}"
+        />
+    </div>
+</section>

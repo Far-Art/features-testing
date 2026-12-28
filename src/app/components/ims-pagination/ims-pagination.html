@@ -1,0 +1,68 @@
+<nav class="ims-pagination__bar" [attr.aria-label]="effectiveLabels().navigation" [style.--ims-pagination-digits]="pageDigits()">
+    <div class="ims-pagination__pages">
+        <button
+            type="button"
+            class="ims-button ims-button--default ims-button-icon ims-pagination__step ims-pagination__step--previous"
+            [class.ims-button--disabled]="previousDisabled()"
+            [attr.aria-label]="effectiveLabels().previous"
+            [attr.aria-disabled]="previousDisabled() ? 'true' : null"
+            [imsTooltip]="previousTooltip()"
+            (click)="previous()"
+        >
+            <ims-icon>chevron_left</ims-icon>
+        </button>
+
+        <ul
+            #list
+            class="ims-pagination__list"
+            [class.ims-pagination__list--disabled]="disabled()"
+            [style.--ims-pagination-slots]="view().slots.length"
+            [style.--ims-pagination-current-slot]="view().currentSlot"
+        >
+            @for (slot of view().slots; track slot.key) {
+                <li class="ims-pagination__slot">
+                    @if (slot.pageIndex === null) {
+                        <span class="ims-pagination__gap" aria-hidden="true">…</span>
+                    } @else {
+                        <button
+                            type="button"
+                            class="ims-button ims-button--default ims-button-icon ims-pagination__page"
+                            [class.ims-pagination__page--current]="slot.pageIndex === currentIndex()"
+                            [class.ims-button--disabled]="disabled()"
+                            [attr.aria-label]="pageLabel(slot.pageIndex)"
+                            [attr.aria-current]="slot.pageIndex === currentIndex() ? 'page' : null"
+                            [attr.aria-disabled]="disabled() ? 'true' : null"
+                            (click)="goTo(slot.pageIndex)"
+                        ><span class="ims-pagination__number">{{ formatNumber(slot.pageIndex + 1) }}</span></button>
+                    }
+                </li>
+            }
+        </ul>
+        <span class="ims-pagination__compact">{{ pageOfCountText() }}</span>
+
+        <button
+            type="button"
+            class="ims-button ims-button--default ims-button-icon ims-pagination__step ims-pagination__step--next"
+            [class.ims-button--disabled]="nextDisabled()"
+            [attr.aria-label]="effectiveLabels().next"
+            [attr.aria-disabled]="nextDisabled() ? 'true' : null"
+            [imsTooltip]="nextTooltip()"
+            (click)="next()"
+        >
+            <ims-icon>chevron_right</ims-icon>
+        </button>
+    </div>
+
+    @if (sizeOptions().length > 0) {
+        <label class="ims-pagination__size">
+            <span>{{ effectiveLabels().pageSize }}</span>
+            <select ims-select class="ims-pagination__size-select" [disabled]="disabled()" (change)="onPageSizeChange($event)">
+                @for (size of sizeOptions(); track size) {
+                    <option [value]="size" [selected]="size === effectivePageSize()">{{ formatNumber(size) }}</option>
+                }
+            </select>
+        </label>
+    }
+
+    <span class="ims-pagination__range" role="status">{{ rangeText() }}</span>
+</nav>

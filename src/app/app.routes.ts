@@ -129,6 +129,11 @@ export const routes: Routes = [
             import('./pages/tree-rows-demo/tree-rows-demo').then((module) => module.TreeRowsDemo)
     },
     {
+        path: 'pagination',
+        loadComponent: () =>
+            import('./pages/pagination-demo/pagination-demo').then((module) => module.PaginationDemo)
+    },
+    {
         path: 'panel',
         loadComponent: () =>
             import('./pages/panel-demo/panel-demo').then((module) => module.PanelDemo)

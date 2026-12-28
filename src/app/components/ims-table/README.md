@@ -11,6 +11,7 @@ change explicitly replaces it.
 | --- | --- |
 | `ims-table.directive.ts` | `ImsTableDirective` on `table[ims-table]` and `ims-grid[ims-table]`: the host class, roles, tab stops, selection, keyboard navigation, virtual-viewport support. |
 | `ims-table-row.directive.ts` | `ImsTableRowDirective` on `tr[ims-table-row]` and `ims-grid-row[ims-table-row]`: `rowClick`, `rowDblclick`, the selected mark, click filtering, Enter and Space. |
+| `ims-table-min-rows.ts` | Measures the room `imsTableMinRows` keeps. |
 | `ims-table.tokens.ts` | `IMS_TABLE_CONTEXT`, and the contracts between the table, its rows, and `ims-grid`. |
 | `index.ts` | Public API barrel. |
 | `ims-table.directive.spec.ts` | Specs for both directives, on both hosts, with and without a virtual viewport. |
@@ -248,6 +249,32 @@ through `IMS_GRID_CONTEXT`; each row and cell takes them from its nearest grid.
 
 `ims-tree-rows` adds rows that expand and collapse, to any depth, inside an
 `<ims-grid ims-table>`. See `../ims-tree-rows/README.md`.
+
+## Pagination
+
+Put an `ims-pagination` after the table, on either host, and cut the rows with
+the `imsPage` pipe. See `../ims-pagination/README.md`. Use it or a virtual
+viewport for a table, not both.
+
+### Keeping the height
+
+```html
+<ims-grid ims-table [imsTableMinRows]="pageSize()">…</ims-grid>
+```
+
+`imsTableMinRows` keeps room for that many rows when the table shows fewer, so
+nothing below it moves on a short last page, under a filter, or before the
+first rows load. `0`, the default, keeps none.
+
+- The room is inside the frame, below the rows and above a footer. It is drawn
+  by the stylesheet, not with empty rows, so it is not striped, counted, focused
+  or announced.
+- A missing row counts as tall as the average of those showing, or
+  `--ims-table-row-height` before there are any. With rows of different heights
+  the result is close rather than exact.
+- In `ims-tree-rows` only top-level rows count. Opening one still makes the
+  table taller.
+- It has no effect with a virtual viewport.
 
 ## Virtual Scrolling
 

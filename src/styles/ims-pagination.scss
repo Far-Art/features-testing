@@ -1,0 +1,161 @@
+// Page navigation below a table: the rows showing, the page-size picker, and
+// the pages. See ImsPagination.
+//
+// The host is a size container, so the bar answers to the room it has rather
+// than to the window: a table in a dialog or a side panel gets the narrow bar
+// on a wide screen too. A size container has no width of its own from its
+// content, hence the explicit one.
+.ims-pagination {
+    container-type: inline-size;
+    display: block;
+    inline-size: 100%;
+    color: var(--ims-color-on-surface-muted);
+    font-size: 0.875rem;
+}
+
+.ims-pagination__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    min-block-size: var(--field-height);
+}
+
+.ims-pagination__range {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ims-pagination__size {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+}
+
+.ims-pagination__size-select.ims-native-select {
+    inline-size: 4.5rem;
+}
+
+.ims-pagination__pages {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    // The pages keep the start edge, where reading starts, and push what follows
+    // to the end edge, the picker included or not.
+    margin-inline-end: auto;
+}
+
+.ims-pagination__list {
+    --ims-pagination-gap: 0.25rem;
+    // From one slot's start to the next one's. All slots are equally wide.
+    --ims-pagination-pitch: calc((100% + var(--ims-pagination-gap)) / var(--ims-pagination-slots));
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    gap: var(--ims-pagination-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// The square on the current page. Its own box rather than that button's fill,
+// so the numbers can slide into it while it stays put. See ImsPaginationMotion.
+.ims-pagination__list::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: calc(var(--ims-pagination-current-slot) * var(--ims-pagination-pitch));
+    inline-size: calc(var(--ims-pagination-pitch) - var(--ims-pagination-gap));
+    border-radius: 0.5rem;
+    background-color: var(--ims-color-interactive-alt);
+}
+
+// Dimmed as the buttons are.
+.ims-pagination__list--disabled::before {
+    filter: grayscale(55%);
+    opacity: 0.55;
+}
+
+// Every slot is as wide as the largest page number needs, a gap included, so
+// the buttons stay where they are as the numbers in them change.
+.ims-pagination__slot {
+    display: grid;
+    min-inline-size: max(var(--field-height), calc(var(--ims-pagination-digits, 1) * 1ch + 0.75rem));
+    font-variant-numeric: tabular-nums;
+}
+
+.ims-pagination__gap {
+    place-self: center;
+}
+
+// Two classes, to outrank the button styles, which load later.
+//
+// A number slides in from another slot, so its button must not clip it. Nor
+// hold a stacking context of its own: hover plates then lie under every number
+// rather than only their own, and one sliding past a hovered slot stays visible.
+.ims-button.ims-pagination__page {
+    isolation: auto;
+    overflow: visible;
+    inline-size: 100%;
+    aspect-ratio: auto;
+}
+
+.ims-button.ims-pagination__page--current {
+    --ims-button-color: var(--ims-color-on-interactive);
+    --ims-button-color-active: var(--ims-color-on-interactive);
+
+    font-weight: var(--ims-font-weight-semibold);
+    // It leads nowhere, so nothing about it says it can be clicked: no hand, no
+    // flash on a touch screen, and no hover plate below.
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+}
+
+// The slide sets a number's colour by where it is on the way to the square. The
+// button's own colour fade would run beside it. Three classes, to outrank the
+// transitions of the button's own states.
+.ims-button.ims-button-icon.ims-pagination__page {
+    transition: none;
+}
+
+// Nor may the hover plate fade on its way out: it belongs to the button that
+// was clicked, which is in another slot by then, and would shrink away there.
+.ims-button.ims-button-icon.ims-pagination__page:not(:hover)::before {
+    transition: none;
+}
+
+// No hover plate on the current page.
+.ims-button.ims-button-icon.ims-pagination__page--current::before {
+    content: none;
+}
+
+// The arrows point along the reading direction: back at its start, on at its end.
+.ims-pagination__step:dir(rtl) .ims-icon {
+    transform: scaleX(-1);
+}
+
+.ims-pagination__compact {
+    display: none;
+    padding-inline: 0.25rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+// Too narrow for everything on one line: the page buttons give way to the
+// current page's number.
+@container (max-width: 38rem) {
+    .ims-pagination__bar {
+        column-gap: 0.75rem;
+    }
+
+    .ims-pagination__list {
+        display: none;
+    }
+
+    .ims-pagination__compact {
+        display: inline;
+    }
+}

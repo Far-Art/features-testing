@@ -13,9 +13,11 @@ import {
     isDevMode,
     model,
     NgZone,
+    numberAttribute,
     signal
 } from '@angular/core';
 import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
+import {keepRoomForRows} from './ims-table-min-rows';
 import {IMS_TABLE_ROW_ELEMENTS} from './ims-table-row.directive';
 import {IMS_TABLE_CONTEXT, ImsTableContext, ImsTableRowRef} from './ims-table.tokens';
 
@@ -107,6 +109,14 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
     /** Stripes every other body row, so the eye keeps to one line across a wide table. */
     readonly imsTableZebra = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
     /**
+     * Rows the table keeps room for when it shows fewer, usually the page size,
+     * so that what is below it does not move on a page with fewer rows. `0`
+     * keeps no room. Not for a virtual viewport, which has a height of its own.
+     */
+    readonly imsTableMinRows = input<number, number | string | null | undefined>(0, {
+        transform: (value) => numberAttribute(value, 0)
+    });
+    /**
      * Colours of the header, the footer and the lines. Those besides
      * `default` also line numeric cells up on the right, so that decimals meet
      * in a right-to-left table, and tint a hovered row with its own accent.
@@ -172,6 +182,13 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
 
             const subscription = viewport.renderedRangeStream.subscribe(() => this.markTabStopsDirty());
             onCleanup(() => subscription.unsubscribe());
+        });
+
+        effect((onCleanup) => {
+            const minRows = this.imsTableMinRows();
+            if (minRows > 0 && !this.viewport()) {
+                onCleanup(this.ngZone.runOutsideAngular(() => keepRoomForRows(this.hostElement, minRows)));
+            }
         });
 
         // A control that appears inside a row after the row was synced — an @if
