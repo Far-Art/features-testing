@@ -153,6 +153,39 @@ class VirtualTableHost {
     readonly items = Array.from({length: 100}, (_, index) => index);
 }
 
+@Component({
+    imports: [ImsTableDirective, ImsTableRowDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        <table ims-table [imsTableInteractive]="interactive()" [(imsTableSelected)]="selected">
+            <tbody>
+                @for (item of items(); track $index) {
+                    <tr
+                        ims-table-row
+                        [imsTableRowValue]="item.id"
+                        [attr.data-row]="item.name"
+                        (rowClick)="selectedOnClick.push(selected())"
+                    >
+                        <td class="name">{{ item.name }}</td>
+                        <td><button type="button" class="action">Open</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    `
+})
+class SelectableTableHost {
+    readonly interactive = signal(true);
+    readonly selected = signal<number | null>(null);
+    readonly items = signal<readonly {readonly id: number | null; readonly name: string}[]>([
+        {id: 0, name: 'a'},
+        {id: 1, name: 'b'},
+        {id: null, name: 'new'}
+    ]);
+    /** What `selected` held each time `rowClick` fired. */
+    readonly selectedOnClick: (number | null)[] = [];
+}
+
 /** Every variation but the default, which has no class of its own. */
 const VARIATIONS: readonly ImsTableVariation[] = ['dark', 'dark-gradient', 'light'];
 
@@ -371,6 +404,88 @@ describe('ImsTableDirective', () => {
         });
     });
 
+    describe('with imsTableSelected', () => {
+        let fixture: ComponentFixture<SelectableTableHost>;
+        let host: SelectableTableHost;
+
+        beforeEach(async () => {
+            await TestBed.configureTestingModule({imports: [SelectableTableHost]}).compileComponents();
+            fixture = TestBed.createComponent(SelectableTableHost);
+            host = fixture.componentInstance;
+            document.body.append(fixture.nativeElement);
+            await settle(fixture);
+        });
+
+        afterEach(() => fixture.destroy());
+
+        it('selects the clicked row before rowClick, and keeps it on a second click', async () => {
+            cell(fixture, 'b').click();
+            await settle(fixture);
+            expect(ariaSelected(fixture)).toEqual(['false', 'true', null]);
+
+            cell(fixture, 'b').click();
+            await settle(fixture);
+
+            expect(host.selected()).toBe(1);
+            expect(host.selectedOnClick).toEqual([1, 1]);
+        });
+
+        it('selects the focused row with Space, but not with the arrow keys', async () => {
+            row(fixture, 'a').focus();
+
+            pressKey('ArrowDown');
+            expect(host.selected()).toBeNull();
+
+            pressKey(' ');
+            expect(host.selected()).toBe(1);
+        });
+
+        it('leaves the selection alone for a click on a control or on a row without a value', async () => {
+            host.selected.set(0);
+            await settle(fixture);
+
+            actionButton(fixture, 'b').click();
+            cell(fixture, 'new').click();
+            await settle(fixture);
+
+            expect(ariaSelected(fixture)).toEqual(['true', 'false', null]);
+            expect(host.selectedOnClick).toEqual([0]);
+        });
+
+        it('follows the bound value, and moves the tab stop to it', async () => {
+            host.selected.set(1);
+            await settle(fixture);
+            expect(ariaSelected(fixture)).toEqual(['false', 'true', null]);
+            expect(rows(fixture).map((element) => element.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
+
+            host.selected.set(null);
+            await settle(fixture);
+            expect(ariaSelected(fixture)).toEqual(['false', 'false', null]);
+        });
+
+        it('keeps the selection on the item when its row element shows another one', async () => {
+            host.selected.set(0);
+            await settle(fixture);
+
+            // Tracked by index, so the row elements stay and their items swap.
+            host.items.update(([first, second, ...rest]) => [second, first, ...rest]);
+            await settle(fixture);
+
+            expect(ariaSelected(fixture)).toEqual(['false', 'true', null]);
+        });
+
+        it('shows and changes no selection while the table is not interactive', async () => {
+            host.selected.set(0);
+            host.interactive.set(false);
+            await settle(fixture);
+
+            cell(fixture, 'b').click();
+
+            expect(ariaSelected(fixture)).toEqual([null, null, null]);
+            expect(host.selected()).toBe(0);
+        });
+    });
+
     describe('on an ims-grid', () => {
         let fixture: ComponentFixture<GridTableHost>;
         let host: GridTableHost;
@@ -583,6 +698,10 @@ function table(fixture: ComponentFixture<unknown>): HTMLTableElement {
 
 function rows(fixture: ComponentFixture<unknown>): HTMLElement[] {
     return Array.from(table(fixture).querySelectorAll<HTMLElement>('tbody > tr'));
+}
+
+function ariaSelected(fixture: ComponentFixture<unknown>): (string | null)[] {
+    return rows(fixture).map((element) => element.getAttribute('aria-selected'));
 }
 
 function row(fixture: ComponentFixture<unknown>, name: string): HTMLElement {

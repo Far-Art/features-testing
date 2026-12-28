@@ -129,7 +129,7 @@ export class TableDemo {
     readonly gridOpenedId = signal<number | null>(null);
     readonly virtualSelectedId = signal<number | null>(null);
     readonly virtualOpenedId = signal<number | null>(null);
-    /** The virtual row marked as selected by class rather than by `aria-selected`. */
+    /** The virtual row marked as selected by class, whatever `virtualSelectedId` is. */
     readonly virtualMarkedId = 3;
 
     /** The resizable example: the container's height, in px, dragged by the handle under it. */
@@ -218,8 +218,7 @@ export class TableDemo {
         this.customFill.set((event.target as HTMLInputElement).value);
     }
 
-    select(target: 'native' | 'grid' | 'virtual', policy: DemoPolicy, trigger: ImsTableRowTrigger): void {
-        this.selectedSignal(target).set(policy.id);
+    onRowClick(policy: DemoPolicy, trigger: ImsTableRowTrigger): void {
         this.log(`rowClick · ${policy.customerName} · ${describeTrigger(trigger)}`);
     }
 
@@ -230,10 +229,6 @@ export class TableDemo {
 
     onDetailsButton(policy: DemoPolicy): void {
         this.log(`כפתור פרטים · ${policy.customerName} · השורה לא קיבלה את הלחיצה`);
-    }
-
-    private selectedSignal(target: 'native' | 'grid' | 'virtual') {
-        return target === 'native' ? this.nativeSelectedId : target === 'grid' ? this.gridSelectedId : this.virtualSelectedId;
     }
 
     private openedSignal(target: 'native' | 'grid' | 'virtual') {

@@ -1,4 +1,4 @@
-import {computed, DestroyRef, Directive, ElementRef, inject, input, numberAttribute, output} from '@angular/core';
+import {computed, DestroyRef, Directive, effect, ElementRef, inject, input, numberAttribute, output} from '@angular/core';
 import {IMS_TABLE_CONTEXT, ImsTableRowRef} from './ims-table.tokens';
 
 
@@ -88,6 +88,9 @@ export type ImsTableRowTrigger = MouseEvent | KeyboardEvent;
  * second click — that would slow every single click — so it should select,
  * which is harmless twice, rather than toggle.
  *
+ * With `imsTableRowValue` the row selects itself: the same click or Space puts
+ * its value in the table's `imsTableSelected`, just before `rowClick`.
+ *
  * Inside a virtual viewport, bind the item's index to the attribute itself —
  * `[ims-table-row]="i"` with `let i = index` from `*cdkVirtualFor` — so the
  * table knows which item each recycled row element is showing.
@@ -101,6 +104,12 @@ export class ImsTableRowDirective implements ImsTableRowRef {
         alias: 'ims-table-row',
         transform: toRowIndex
     });
+    /**
+     * What identifies this row in the table's `imsTableSelected`, usually its
+     * item's id. Compared with `===`. A row with no value, or `null`, cannot be
+     * selected this way, and its `aria-selected` is left to the template.
+     */
+    readonly imsTableRowValue = input<unknown>(null);
     /** Primary click on the row, or Space while the row has focus. */
     readonly rowClick = output<ImsTableRowTrigger>();
     /** Double-click on the row, or Enter while the row has focus. */
@@ -119,9 +128,27 @@ export class ImsTableRowDirective implements ImsTableRowRef {
         const index = this.index();
         return index !== null && index % 2 === 1;
     });
+    /** Whether the row is the selected one, or `null` when it cannot be selected through the table. */
+    private readonly selected = computed(() => {
+        const table = this.table;
+        const value = this.imsTableRowValue() ?? null;
+        return table && value !== null && this.interactive() ? table.imsTableSelected() === value : null;
+    });
     private contentTabbable = true;
 
     constructor() {
+        // Not a host binding: that would also clear the `aria-selected` a
+        // template binds on a row without a value.
+        effect((onCleanup) => {
+            const selected = this.selected();
+            if (selected === null) {
+                return;
+            }
+
+            this.element.setAttribute('aria-selected', String(selected));
+            onCleanup(() => this.element.removeAttribute('aria-selected'));
+        });
+
         const table = this.table;
         if (!table) {
             return;
@@ -181,7 +208,7 @@ export class ImsTableRowDirective implements ImsTableRowRef {
             return;
         }
 
-        this.rowClick.emit(event);
+        this.selectAndEmit(event);
     }
 
     protected onDblclick(event: MouseEvent): void {
@@ -219,7 +246,7 @@ export class ImsTableRowDirective implements ImsTableRowRef {
             if (event.key === 'Enter') {
                 this.rowDblclick.emit(event);
             } else {
-                this.rowClick.emit(event);
+                this.selectAndEmit(event);
             }
             return;
         }
@@ -234,6 +261,15 @@ export class ImsTableRowDirective implements ImsTableRowRef {
         if (this.interactive()) {
             this.table?.activateRow(this);
         }
+    }
+
+    /** Selects before emitting, so a `rowClick` handler already reads the new selection. */
+    private selectAndEmit(event: ImsTableRowTrigger): void {
+        if (this.selected() !== null) {
+            this.table?.selectValue(this.imsTableRowValue());
+        }
+
+        this.rowClick.emit(event);
     }
 
     /** Whether the event happened on this row itself rather than in a control or a nested row inside it. */

@@ -25,6 +25,8 @@ export interface ImsTableRowRef {
 export interface ImsTableContext {
     /** Whether rows take focus, answer the keyboard, and emit their click outputs. */
     readonly imsTableInteractive: Signal<boolean>;
+    /** The `imsTableRowValue` of the selected row, or `null` when none is. */
+    readonly imsTableSelected: Signal<unknown>;
 
     /** Adds a row to keyboard navigation. */
     registerRow(row: ImsTableRowRef): void;
@@ -34,6 +36,9 @@ export interface ImsTableContext {
 
     /** Records that focus moved into `row`, making it the table's tab stop. */
     activateRow(row: ImsTableRowRef): void;
+
+    /** Selects the row whose `imsTableRowValue` is `value`, in place of the one selected before. */
+    selectValue(value: unknown): void;
 
     /** Moves focus for a navigation key pressed on `row`. Returns whether the key was handled. */
     navigate(row: ImsTableRowRef, event: KeyboardEvent): boolean;

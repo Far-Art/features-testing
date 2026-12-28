@@ -11,6 +11,7 @@ import {
     Injector,
     input,
     isDevMode,
+    model,
     NgZone
 } from '@angular/core';
 import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
@@ -87,10 +88,18 @@ interface ImsTableVirtualDomain extends ImsTableRowDomain {
  * supported: the active row is tracked by its data index, and moving past the
  * rendered window scrolls the viewport and focuses the row once it renders.
  * Every item in that viewport must be exactly one `ims-table-row`.
+ *
+ * `TSelected` is the type of the rows' `imsTableRowValue`, taken from what
+ * `imsTableSelected` is bound to.
  */
-export class ImsTableDirective implements ImsTableContext {
+export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
     /** Makes rows focusable, keyboard navigable, and emit `rowClick` and `rowDblclick`. */
     readonly imsTableInteractive = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
+    /**
+     * The `imsTableRowValue` of the selected row, or `null` when none is. A click
+     * or Space on an interactive row that has a value writes it here.
+     */
+    readonly imsTableSelected = model<TSelected | null>(null);
     /** Stripes every other body row, so the eye keeps to one line across a wide table. */
     readonly imsTableZebra = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
     /**
@@ -137,6 +146,8 @@ export class ImsTableDirective implements ImsTableContext {
     constructor() {
         effect(() => {
             this.imsTableInteractive();
+            // Until a row has had focus, Tab enters at the selected one.
+            this.imsTableSelected();
             this.markTabStopsDirty();
         });
 
@@ -187,6 +198,11 @@ export class ImsTableDirective implements ImsTableContext {
         this.pendingFocusIndex = null;
         this.setActiveRow(row);
         this.syncTabStops();
+    }
+
+    selectValue(value: unknown): void {
+        // A row cannot name its table's `TSelected`, so its value arrives untyped.
+        this.imsTableSelected.set(value as TSelected);
     }
 
     navigate(row: ImsTableRowRef, event: KeyboardEvent): boolean {

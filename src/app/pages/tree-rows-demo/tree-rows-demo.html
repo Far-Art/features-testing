@@ -37,7 +37,15 @@
     </div>
 
     <div class="tree-rows-demo__scroll">
-        <ims-grid ims-table imsGridSort [imsTableVariation]="variation()" [imsTableZebra]="zebra()" [imsTableInteractive]="interactive()" aria-label="קבצים">
+        <ims-grid
+            ims-table
+            imsGridSort
+            [imsTableVariation]="variation()"
+            [imsTableZebra]="zebra()"
+            [imsTableInteractive]="interactive()"
+            [(imsTableSelected)]="selectedPath"
+            aria-label="קבצים"
+        >
             <ims-grid-header>
                 <ims-grid-cell minWidth="16rem" maxWidth="1fr">
                     <ims-grid-sort-header field="name">שם</ims-grid-sort-header>
@@ -57,8 +65,7 @@
                 <ims-grid-row
                     *imsTreeRow="let file of files; let expanded = expanded"
                     ims-table-row
-                    [attr.aria-selected]="interactive() ? file.path === selectedPath() : null"
-                    (rowClick)="selectedPath.set(file.path)"
+                    [imsTableRowValue]="file.path"
                 >
                     <ims-grid-cell>
                         <ims-icon class="tree-rows-demo__file-icon" [filled]="!!file.children">

@@ -9,8 +9,8 @@ change explicitly replaces it.
 
 | File | Purpose |
 | --- | --- |
-| `ims-table.directive.ts` | `ImsTableDirective` on `table[ims-table]` and `ims-grid[ims-table]`: the host class, roles, tab stops, keyboard navigation, virtual-viewport support. |
-| `ims-table-row.directive.ts` | `ImsTableRowDirective` on `tr[ims-table-row]` and `ims-grid-row[ims-table-row]`: `rowClick`, `rowDblclick`, click filtering, Enter and Space. |
+| `ims-table.directive.ts` | `ImsTableDirective` on `table[ims-table]` and `ims-grid[ims-table]`: the host class, roles, tab stops, selection, keyboard navigation, virtual-viewport support. |
+| `ims-table-row.directive.ts` | `ImsTableRowDirective` on `tr[ims-table-row]` and `ims-grid-row[ims-table-row]`: `rowClick`, `rowDblclick`, `aria-selected`, click filtering, Enter and Space. |
 | `ims-table.tokens.ts` | `IMS_TABLE_CONTEXT`, and the contracts between the table, its rows, and `ims-grid`. |
 | `index.ts` | Public API barrel. |
 | `ims-table.directive.spec.ts` | Specs for both directives, on both hosts, with and without a virtual viewport. |
@@ -130,14 +130,13 @@ An `ims-grid` without `ims-table` stays a bare layout grid, as forms use it.
 ## Interactive Rows
 
 ```html
-<table ims-table imsTableInteractive>
+<table ims-table imsTableInteractive [(imsTableSelected)]="selectedId">
     <tbody>
         @for (policy of policies; track policy.id) {
             <tr
                 ims-table-row
-                [attr.aria-selected]="policy.id === selectedId()"
+                [imsTableRowValue]="policy.id"
                 [class.ims-active]="policy.id === openId()"
-                (rowClick)="selectedId.set(policy.id)"
                 (rowDblclick)="open(policy)"
             >…</tr>
         }
@@ -151,6 +150,33 @@ a table cannot answer the mouse while ignoring the keyboard.
 
 Only rows that carry `ims-table-row` take part. A row without it — an
 empty-state row, a group heading — is passed over by the keyboard.
+
+### Selection
+
+```ts
+readonly selectedId = signal<number | null>(null);
+```
+
+`[(imsTableSelected)]` on the table holds the `imsTableRowValue` of the
+selected row, or `null`. A click or Space on a row writes its value there, then
+emits `rowClick`, so a handler already reads the new selection. The table
+writes `aria-selected` on every row that has a value; do not bind it as well.
+
+- One row at a time. Clicking the selected row keeps it selected, since a
+  double-click emits `rowClick` twice. Set the signal to `null` to clear it.
+- Values are compared with `===`. Use an id rather than the item, so the
+  selection survives a reload that builds new objects.
+- The selection belongs to the value, not the element: it stays with its item
+  through sorting and virtual scrolling, and while no row shows it.
+- A row whose value is `null` or unset cannot be selected. It still emits
+  `rowClick` and leaves the selection as it was.
+- It needs `imsTableInteractive`. Without it no row gets `aria-selected`, and
+  the bound value is left alone.
+- Arrow keys move focus, not the selection.
+
+Leave both inputs out where a click does something other than select. To run
+the selection yourself, for several rows at once or a rule of your own, leave
+them out too, bind `[attr.aria-selected]` and set it from `(rowClick)`.
 
 ### Why outputs, not native events
 
@@ -168,7 +194,7 @@ comes from the template, as in `open(policy)`.
 
 A double-click emits `rowClick`, `rowClick`, then `rowDblclick`, in the order
 the browser fires them. `rowClick` is not delayed to wait for a second click,
-so it should select (harmless twice), not toggle. The second press of a
+so a handler should do what is harmless twice, not toggle. The second press of a
 double-click is cancelled so it does not highlight a word; a drag from a single
 press still selects text.
 
@@ -181,7 +207,7 @@ press still selects text.
 | ↑ / ↓ | Previous or next row. Stops at either end. |
 | Home / End | First or last row. |
 | PageUp / PageDown | One visible page of rows. |
-| Space | `rowClick` |
+| Space | Selects the row, then `rowClick` |
 | Enter | `rowDblclick` |
 
 The table is one tab stop. The active row has `tabindex="0"`, every other row
@@ -339,7 +365,7 @@ an interactive table or not:
 
 It looks the same as `aria-selected="true"`, and Tab enters the table at such a
 row too, but it announces nothing to assistive technology. Where the user picks
-rows, bind `aria-selected`.
+rows, use [`imsTableSelected`](#selection).
 
 ## Layout
 

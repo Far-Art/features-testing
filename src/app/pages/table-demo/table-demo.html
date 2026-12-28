@@ -142,14 +142,22 @@
     <div class="table-demo__description">
         <h2>טבלה אינטראקטיבית</h2>
         <p>
-            לחיצה בוחרת שורה ולחיצה כפולה פותחת אותה. הטבלה היא עצירת Tab אחת; בתוכה החצים,
+            לחיצה בוחרת שורה ולחיצה כפולה פותחת אותה. הבחירה נשמרת ב-<code dir="ltr">[(imsTableSelected)]</code>
+            לפי ה-<code>imsTableRowValue</code> של כל שורה. הטבלה היא עצירת Tab אחת; בתוכה החצים,
             Home/End ו-PageUp/PageDown עוברים בין שורות, רווח בוחר ו-Enter פותח. לחיצה על כפתור
             הפרטים שייכת לכפתור בלבד, וגרירה שבוחרת טקסט אינה בוחרת שורה.
         </p>
     </div>
 
     <div class="table-demo__split">
-        <table ims-table [imsTableVariation]="variation()" imsTableInteractive class="table-demo__table" aria-label="פוליסות">
+        <table
+            ims-table
+            [imsTableVariation]="variation()"
+            imsTableInteractive
+            [(imsTableSelected)]="nativeSelectedId"
+            class="table-demo__table"
+            aria-label="פוליסות"
+        >
             <thead>
                 <tr>
                     <th scope="col">מספר פוליסה</th>
@@ -163,9 +171,9 @@
                 @for (policy of policies; track policy.id) {
                     <tr
                         ims-table-row
-                        [attr.aria-selected]="policy.id === nativeSelectedId()"
+                        [imsTableRowValue]="policy.id"
                         [class.ims-active]="policy.id === nativeOpenedId()"
-                        (rowClick)="select('native', policy, $event)"
+                        (rowClick)="onRowClick(policy, $event)"
                         (rowDblclick)="open('native', policy, $event)"
                     >
                         <td><span dir="ltr">{{ policy.policyNumber }}</span></td>
@@ -222,6 +230,7 @@
         ims-table
         [imsTableVariation]="variation()"
         imsTableInteractive
+        [(imsTableSelected)]="gridSelectedId"
         aria-label="פוליסות לפי מיון"
         [imsGridSort]="policies"
         #gridSort="imsGridSort"
@@ -244,10 +253,10 @@
         @for (policy of gridSort.sortedData(); track policy.id) {
             <ims-grid-row
                 ims-table-row
-                [attr.aria-selected]="policy.id === gridSelectedId()"
+                [imsTableRowValue]="policy.id"
                 [class.ims-active]="policy.id === gridOpenedId()"
                 [class.ims-warning]="policy.status === 'pending'"
-                (rowClick)="select('grid', policy, $event)"
+                (rowClick)="onRowClick(policy, $event)"
                 (rowDblclick)="open('grid', policy, $event)"
             >
                 <ims-grid-cell><span dir="ltr">{{ policy.policyNumber }}</span></ims-grid-cell>
@@ -353,13 +362,21 @@
             {{ manyPolicies.length | number }} שורות, מתוכן רק החלון הנראה קיים ב-DOM. מעבר עם החצים
             מעבר לקצה החלון, End או PageDown גוללים את ה-viewport וממקדים את השורה אחרי שהיא מוצגת.
             פסי הזברה נקבעים לפי האינדקס של הפריט ולא לפי המקום בחלון, ולכן אינם מתחלפים בזמן גלילה.
-            לחיצה בוחרת שורה דרך <code>aria-selected</code>, והשורה של
+            לחיצה בוחרת שורה דרך <code>imsTableSelected</code>, והבחירה נשארת על הפריט גם כשהשורה שלו
+            יוצאת מהחלון. השורה של
             {{ manyPolicies[virtualMarkedId - 1].customerName }} (מספר {{ virtualMarkedId }}) מסומנת
             כנבחרת במחלקה <code>ims-selected</code>.
         </p>
     </div>
 
-    <ims-grid ims-table [imsTableVariation]="variation()" imsTableInteractive imsTableZebra aria-label="פוליסות, גלילה וירטואלית">
+    <ims-grid
+        ims-table
+        [imsTableVariation]="variation()"
+        imsTableInteractive
+        [(imsTableSelected)]="virtualSelectedId"
+        imsTableZebra
+        aria-label="פוליסות, גלילה וירטואלית"
+    >
         <ims-grid-header>
             <ims-grid-cell width="5rem" class="ims-table-new__cell--numeric">#</ims-grid-cell>
             <ims-grid-cell width="9rem">מספר פוליסה</ims-grid-cell>
@@ -372,11 +389,11 @@
             <ims-grid-row
                 [ims-table-row]="index"
                 *cdkVirtualFor="let policy of manyPolicies; let index = index; trackBy: trackPolicy"
-                [attr.aria-selected]="policy.id === virtualSelectedId()"
+                [imsTableRowValue]="policy.id"
                 [class.ims-selected]="policy.id === virtualMarkedId"
                 [class.ims-active]="policy.id === virtualOpenedId()"
                 [class.ims-danger]="policy.status === 'cancelled'"
-                (rowClick)="select('virtual', policy, $event)"
+                (rowClick)="onRowClick(policy, $event)"
                 (rowDblclick)="open('virtual', policy, $event)"
             >
                 <ims-grid-cell class="ims-table-new__cell--numeric">{{ policy.id }}</ims-grid-cell>
