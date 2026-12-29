@@ -185,6 +185,20 @@ Two more are the intended customization API:
 
 A glowing panel also takes the `--ims-glow-*` variables.
 
+A panel is flat. To raise one, add a shadow class, which works on any element
+(`src/styles/ims-shadow.scss`):
+
+```html
+<ims-panel class="ims-shadow-medium">…</ims-panel>
+<ims-panel class="ims-shadow-large" style="--ims-shadow-tint: var(--ims-color-primary-600)">…</ims-panel>
+```
+
+| Name | Purpose |
+| --- | --- |
+| `.ims-shadow-small`, `.ims-shadow-medium`, `.ims-shadow-large` | The size. Use one, with no base class. |
+| `--ims-shadow-tint` | The shadow's colour. Any CSS colour; grey by default. |
+| `--ims-shadow-opacity` | Its strength, `0` to `1`. |
+
 The header takes its colours by inheritance: it is projected into the panel, so
 it is a DOM descendant and the slots reach it. The severity classes sit on the
 panel alone, and the header never learns which severity it is in. Its four

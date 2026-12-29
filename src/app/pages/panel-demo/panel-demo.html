@@ -94,6 +94,37 @@
 
 <section class="panel-demo panel-demo--stacked">
     <div class="panel-demo__description">
+        <h2>צל</h2>
+        <p>
+            הפאנל שטוח כברירת מחדל. המחלקות <code>ims-shadow-small</code>,
+            <code>ims-shadow-medium</code> ו-<code>ims-shadow-large</code> מוסיפות צל לפאנל
+            או לכל אלמנט אחר. <code>--ims-shadow-tint</code> צובע את הצל,
+            ו-<code>--ims-shadow-opacity</code> קובע את עוצמתו.
+        </p>
+    </div>
+
+    @for (tint of shadowTints; track tint.label) {
+        <div class="panel-demo__shadow-row">
+            <ims-panel class="ims-shadow-small" [severity]="tint.severity" [style.--ims-shadow-tint]="tint.color">
+                <ims-panel-header>small</ims-panel-header>
+                <p class="panel-demo__body-text">{{ tint.label }}</p>
+            </ims-panel>
+
+            <ims-panel class="ims-shadow-medium" [severity]="tint.severity" [style.--ims-shadow-tint]="tint.color">
+                <ims-panel-header>medium</ims-panel-header>
+                <p class="panel-demo__body-text">{{ tint.label }}</p>
+            </ims-panel>
+
+            <ims-panel class="ims-shadow-large" [severity]="tint.severity" [style.--ims-shadow-tint]="tint.color">
+                <ims-panel-header>large</ims-panel-header>
+                <p class="panel-demo__body-text">{{ tint.label }}</p>
+            </ims-panel>
+        </div>
+    }
+</section>
+
+<section class="panel-demo panel-demo--stacked">
+    <div class="panel-demo__description">
         <h2>קו מפריד</h2>
         <p>
             אלמנט <code>hr</code> רגיל בגוף הפאנל נמתח עד שני הקצוות הפנימיים, מעבר לריפוד

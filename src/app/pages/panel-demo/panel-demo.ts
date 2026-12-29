@@ -17,6 +17,13 @@ interface PanelDemoViewMode {
     readonly label: string;
 }
 
+interface PanelDemoShadowTint {
+    readonly label: string;
+    readonly severity: ImsPanelSeverity;
+    // Null leaves the shadow in its default grey.
+    readonly color: string | null;
+}
+
 @Component({
     selector: 'app-panel-demo',
     imports: [
@@ -49,6 +56,14 @@ export class PanelDemo {
         warning: 'אזהרה — דורש תשומת לב',
         danger: 'שגיאה — חריגה או כשל'
     };
+
+    readonly shadowTints: readonly PanelDemoShadowTint[] = [
+        {label: 'ברירת המחדל, בלי צבע', severity: 'neutral', color: null},
+        {label: 'צל בכחול הבית', severity: 'info', color: 'var(--ims-color-primary-600)'},
+        {label: 'צל ירוק', severity: 'success', color: 'var(--ims-color-success-600)'},
+        {label: 'צל ענבר', severity: 'warning', color: 'var(--ims-color-warning-600)'},
+        {label: 'צל אדום', severity: 'danger', color: 'var(--ims-color-danger-600)'}
+    ];
 
     readonly yearOptions = signal<readonly PanelDemoYear[]>([
         {value: 2026, label: 'שנת 2026'},

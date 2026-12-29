@@ -1,0 +1,40 @@
+// A shadow for any element, in three sizes: .ims-shadow-small, .ims-shadow-medium
+// and .ims-shadow-large. Each class works on its own, with no base class beside it.
+//
+// ims components ship flat, so this is how a page raises one: put the class on
+// the panel, card or button that should stand out.
+//
+// The shadow falls below the element, as under a light from above. Its negative
+// spread pulls it in at the sides, so it doesn't ring the element like a glow.
+//
+// It has to stay lighter than the element's border where the two touch. A shadow as
+// dark as the hairline or darker swallows it, and the bottom edge looks blurred. So
+// there is no dark contact layer under the edge, and the default opacity is low.
+
+@function shadow-color() {
+    @return color-mix(in srgb, var(--ims-shadow-tint) calc(var(--ims-shadow-opacity) * 100%), transparent);
+}
+
+// The defaults are in :where(), so they weigh nothing and one class or inline
+// style on the element is enough to change them. They are declared on the element
+// itself, so a shadow inside a tinted one starts from the default colour instead
+// of inheriting the outer tint.
+:where(.ims-shadow-small, .ims-shadow-medium, .ims-shadow-large) {
+    // The shadow's colour. A mid grey rather than near-black, so the brand and status
+    // colours work as tints at the same opacity.
+    --ims-shadow-tint: var(--ims-color-neutral-500);
+    // Strength, 0 to 1. Much higher and the shadow starts to swallow a panel's border.
+    --ims-shadow-opacity: 0.22;
+}
+
+.ims-shadow-small {
+    box-shadow: 0 0.125rem 0.25rem -1px shadow-color();
+}
+
+.ims-shadow-medium {
+    box-shadow: 0 0.375rem 0.875rem -0.25rem shadow-color();
+}
+
+.ims-shadow-large {
+    box-shadow: 0 0.875rem 1.875rem -0.5rem shadow-color();
+}

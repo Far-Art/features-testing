@@ -57,6 +57,14 @@
     gap: 1rem;
 }
 
+// Wide gaps, so a large shadow fades out before it reaches the next panel.
+.panel-demo__shadow-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 2rem;
+    margin-block-end: 1rem;
+}
+
 .panel-demo__pair {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));

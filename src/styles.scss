@@ -46,6 +46,8 @@
 @use './styles/ims-long-press';
 @use './styles/ims-buttons';
 @use './styles/ims-icon';
+// After the components, so a shadow class wins over a component's own shadow.
+@use './styles/ims-shadow';
 @use './styles/tokens/sizing-tokens';
 @use './styles/tokens/font-weight-tokens';
 
