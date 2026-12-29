@@ -1,0 +1,91 @@
+<header class="page-heading">
+    <h1>זוהר</h1>
+    <p>
+        <code>imsGlow</code> מאיר את הפינה הימנית התחתונה של כל אלמנט, מעל הרקע שלו ומתחת
+        לתוכן. זה אותו זוהר של <code>ims-panel</code>.
+    </p>
+</header>
+
+<section class="glow-demo">
+    <div class="glow-demo__description">
+        <h2>על אלמנט רגיל</h2>
+        <p>
+            תכונה בלי ערך מדליקה את הזוהר, ו-<code>[imsGlow]="false"</code> מכבה אותו.
+            הפינות המעוגלות, הרקע והמסגרת נשארים של האלמנט.
+        </p>
+    </div>
+
+    <div>
+        <button ims-button type="button" (click)="glowing.set(!glowing())">
+            {{ glowing() ? 'כבה זוהר' : 'הדלק זוהר' }}
+        </button>
+    </div>
+
+    <div class="glow-demo__card glow-demo__card--tall" [imsGlow]="glowing()">
+        <h3>הצעה לחידוש הפוליסה</h3>
+        <p>ריכזנו את הכיסויים הקיימים ואת מה שכדאי לעדכן לפני החידוש.</p>
+    </div>
+</section>
+
+<section class="glow-demo">
+    <div class="glow-demo__description">
+        <h2>צבע לפי חומרה</h2>
+        <p>
+            <code>imsGlowSeverity</code> צובע את הזוהר בלבד. הרקע והמסגרת של האלמנט לא משתנים.
+        </p>
+    </div>
+
+    <div class="glow-demo__grid">
+        @for (severity of severities; track severity) {
+            <div class="glow-demo__card" imsGlow [imsGlowSeverity]="severity">
+                <h3><code>{{ severity }}</code></h3>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="glow-demo">
+    <div class="glow-demo__description">
+        <h2>על אלמנטים אחרים</h2>
+        <p>
+            הזוהר מתכווץ לגובה האלמנט. <code>--ims-glow-size</code> מגביל את גודלו,
+            <code>--ims-glow-rays-size</code> קובע את גודל הקרניים,
+            <code>--ims-glow-opacity</code> את עוצמת הזוהר
+            ו-<code>--ims-glow-rays-opacity</code> את עוצמת הקרניים.
+        </p>
+    </div>
+
+    <div class="glow-demo__grid glow-demo__grid--wide">
+        <button type="button" class="glow-demo__card glow-demo__tile" imsGlow>
+            <ims-icon>assistant</ims-icon>
+            <span>כפתור: שאל את העוזר החכם</span>
+        </button>
+
+        <aside class="glow-demo__card glow-demo__card--pill" imsGlow imsGlowSeverity="success">
+            הודעה קצרה: התשלום נקלט
+        </aside>
+
+        <div class="glow-demo__card glow-demo__card--soft" imsGlow>
+            <h3>זוהר קטן ועדין</h3>
+            <p>גודל 12rem, זוהר 0.4 וקרניים 0.1.</p>
+        </div>
+
+        <div class="glow-demo__card glow-demo__card--large-rays" imsGlow>
+            <h3>קרניים גדולות</h3>
+            <p>גודל הקרניים 75%.</p>
+        </div>
+
+        <div class="glow-demo__card glow-demo__card--dark" imsGlow>
+            <h3>רקע כהה</h3>
+            <p>זוהר 1 וקרניים 0.9. הצבעים מתערבבים גם כאן.</p>
+        </div>
+    </div>
+
+    <ims-expansion-panel imsGlow [expanded]="true">
+        <ims-expansion-panel-header>פאנל נפתח</ims-expansion-panel-header>
+        <ims-expansion-panel-body>
+            <p>הזוהר גדל וקטן יחד עם הפאנל כשפותחים וסוגרים אותו.</p>
+            <p>הכותרת מכסה אותו, והתוכן נשאר מעליו.</p>
+        </ims-expansion-panel-body>
+    </ims-expansion-panel>
+</section>

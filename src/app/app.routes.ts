@@ -134,6 +134,11 @@ export const routes: Routes = [
             import('./pages/pagination-demo/pagination-demo').then((module) => module.PaginationDemo)
     },
     {
+        path: 'glow',
+        loadComponent: () =>
+            import('./pages/glow-demo/glow-demo').then((module) => module.GlowDemo)
+    },
+    {
         path: 'panel',
         loadComponent: () =>
             import('./pages/panel-demo/panel-demo').then((module) => module.PanelDemo)

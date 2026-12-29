@@ -154,7 +154,7 @@
     // neutral "this changed" cue to a status hue.
     --ims-color-value-changed: #FEF4D7;
 
-    // The two ends of a decorative glow (`<ims-panel glow>`): purple at the light
+    // The two ends of a decorative glow (`imsGlow`, `<ims-panel glow>`): purple at the light
     // source, the house blue where it fades out. The purple is a literal because no
     // ramp has one. Decoration only: neither end carries meaning.
     --ims-color-glow-start: #8116EC;

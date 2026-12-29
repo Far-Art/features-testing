@@ -44,27 +44,12 @@
     // in any case.
     --ims-panel-header-heading-color: var(--ims-color-primary-700);
 
-    // The two ends of the glow: at the corner, and where it fades out. Painted by
-    // .ims-panel--glow alone. Info keeps the pair declared here: it is the house blue
-    // already, and the glow fades out in that same blue.
-    --ims-panel-glow-start: var(--ims-color-glow-start);
-    --ims-panel-glow-end: var(--ims-color-glow-end);
-
     // Customization API. The padding is the content box, the header's inline
     // padding and the hr's bleed distance, all three: a call site that changes it
     // keeps body text and header text on one inline edge, and keeps the divider
     // reaching the panel edges rather than stopping short or overshooting.
     --ims-panel-padding: 0.6rem;
     --ims-panel-radius: 0.75rem;
-    // Read by .ims-panel--glow alone. The size is how far the wash reaches from
-    // the corner; the sheets take up about four fifths of it. A panel too short for
-    // that scales the whole glow down with its height.
-    --ims-panel-glow-size: 30rem;
-    // Strength of the wash, and of the sheets over it. The two add up in the
-    // corner, and muted text (neutral-700) has to stay readable there. These two
-    // leave it right at AA, 4.5:1, so raising either one takes it below.
-    --ims-panel-glow-opacity: 0.74;
-    --ims-panel-glow-rays-opacity: 0.2;
 
     display: block;
     box-sizing: border-box;
@@ -85,73 +70,6 @@
 
 .ims-panel__content {
     padding: var(--ims-panel-padding);
-}
-
-// The glow: a large, soft wash from the bottom right corner, and a fan of
-// translucent sheets over it. Decoration that any severity can
-// carry, in that severity's glow colours. It paints over the body fill rather than
-// replacing it.
-//
-// Isolated so the layer's negative z-index stops at this panel: above its fill,
-// below its content and its header band. Only a glowing panel pays for the
-// stacking context.
-.ims-panel--glow {
-    position: relative;
-    isolation: isolate;
-}
-
-// Two layers, so each has a strength of its own: ::before is the wash, ::after
-// the sheets over it. Both are the same square in the same colour, and differ
-// only in mask and opacity.
-//
-// Colour and shape are kept apart. The background is the colour, one gradient
-// from the corner built from tokens; the mask is the shape, and only its alpha
-// counts. An SVG in a data URI cannot read a custom property, so drawing the
-// sheets in colour there would have put the palette out of a theme's reach.
-//
-// Physical right, not inline-end: the light comes from the bottom right in RTL
-// and LTR alike.
-.ims-panel--glow::before,
-.ims-panel--glow::after {
-    content: '';
-    position: absolute;
-    // A pixel past both edges, which the panel clips. Flush with them, a panel of
-    // fractional height rounds to a hairline of bare fill under the glow at 150%
-    // display scaling.
-    inset-block-end: -1px;
-    right: -1px;
-    z-index: -1;
-    // Past the panel's height on purpose: the wash is meant to run off the top.
-    block-size: min(150%, var(--ims-panel-glow-size));
-    aspect-ratio: 1;
-    background: radial-gradient(
-        circle farthest-side at 100% 100%,
-        var(--ims-panel-glow-start) 8%,
-        var(--ims-panel-glow-end) 50%
-    );
-    pointer-events: none;
-}
-
-.ims-panel--glow::before {
-    mask: radial-gradient(
-        circle farthest-side at 100% 100%,
-        rgb(0 0 0 / 0.3),
-        rgb(0 0 0 / 0.28) 35%,
-        rgb(0 0 0 / 0.17) 65%,
-        rgb(0 0 0 / 0.06) 85%,
-        transparent
-    );
-    opacity: var(--ims-panel-glow-opacity);
-}
-
-// #s is the sheet: one rounded rect, bright along its leading edge and clear by
-// its far one. It is drawn seven times about a point just outside the corner,
-// each turned 15deg further and 1.5% smaller than the last. The turn and the
-// shrink are steps of one sequence, so change them for all seven or for none. The
-// pivot is outside so the sheets never meet in a visible point.
-.ims-panel--glow::after {
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Cdefs%3E%3ClinearGradient id='v' x2='0' y2='1'%3E%3Cstop/%3E%3Cstop offset='.18' stop-opacity='.42'/%3E%3Cstop offset='.6' stop-opacity='.122'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3Crect id='s' x='-400' y='-6' width='620' height='385' rx='85' fill='url(%23v)'/%3E%3C/defs%3E%3Cuse href='%23s' transform='translate(520 520) rotate(20) scale(0.9)'/%3E%3Cuse href='%23s' transform='translate(520 520) rotate(35) scale(0.886)'/%3E%3Cuse href='%23s' transform='translate(520 520) rotate(50) scale(0.873)'/%3E%3Cuse href='%23s' transform='translate(520 520) rotate(65) scale(0.859)'/%3E%3Cuse href='%23s' transform='translate(520 520) rotate(80) scale(0.846)'/%3E%3Cuse href='%23s' transform='translate(520 520) rotate(95) scale(0.833)'/%3E%3Cuse href='%23s' transform='translate(520 520) rotate(110) scale(0.819)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-    opacity: var(--ims-panel-glow-rays-opacity);
 }
 
 // A bare `hr` is the section divider, and it spans the panel rather than the
@@ -279,8 +197,6 @@
     // is already only 5.4:1 against it; 750 measures 4.44:1 and 700 measures
     // 3.7:1, so there is no step up from here that still clears AA.
     --ims-panel-header-heading-color: var(--ims-color-success-800);
-    --ims-panel-glow-start: var(--ims-color-glow-success-start);
-    --ims-panel-glow-end: var(--ims-color-glow-success-end);
 }
 
 // The one severity that is not read straight across. Amber's accent step is the
@@ -299,8 +215,6 @@
     // One step up, which is as far as amber goes: 800 is the value the header
     // text already could not use, at 4.0:1.
     --ims-panel-header-heading-color: var(--ims-color-warning-850);
-    --ims-panel-glow-start: var(--ims-color-glow-warning-start);
-    --ims-panel-glow-end: var(--ims-color-glow-warning-end);
 }
 
 .ims-panel--danger {
@@ -311,6 +225,4 @@
     // Stays put, as green does: 5.0:1 on its band already, and 750 measures
     // 4.2:1.
     --ims-panel-header-heading-color: var(--ims-color-danger-800);
-    --ims-panel-glow-start: var(--ims-color-glow-danger-start);
-    --ims-panel-glow-end: var(--ims-color-glow-danger-end);
 }

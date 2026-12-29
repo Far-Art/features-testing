@@ -20,6 +20,7 @@ const DEMO_LINKS: readonly DemoLink[] = [
     {path: '/focus-mode', label: 'מצב מיקוד'},
     {path: '/format', label: 'פורמט מספרים'},
     {path: '/forms', label: 'טפסים וטבלה'},
+    {path: '/glow', label: 'זוהר'},
     {path: '/icons', label: 'אייקונים'},
     {path: '/pagination', label: 'עימוד'},
     {path: '/panel', label: 'פאנלים'},

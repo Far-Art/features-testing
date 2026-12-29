@@ -1,0 +1,135 @@
+// The glow: a large, soft wash from the bottom right corner, and a small fan of
+// overlapping rays in the corner itself. The imsGlow directive puts .ims-glow on its
+// host and appends the elements below to it; ims-panel's `glow` is that directive.
+//
+// Everything on the host is in :where(), so it weighs nothing. The host's own
+// position, overflow and colours win whatever order the stylesheets load in, and
+// one class at a call site is enough to change a variable.
+:where(.ims-glow) {
+    // The two ends of the colour: at the corner, and where it fades out. Declared
+    // on the host itself, as the rest are, so a glow inside another one
+    // starts from the defaults instead of inheriting the outer one's settings.
+    --ims-glow-start: var(--ims-color-glow-start);
+    --ims-glow-end: var(--ims-color-glow-end);
+
+    // Customization API. The size is how far the wash reaches from the corner, and
+    // the rays' size is their reach as a share of it. A host too short for the wash
+    // scales the whole glow down with its height.
+    --ims-glow-size: 35rem;
+    --ims-glow-rays-size: 50%;
+    // Strength of the wash, and of the rays over it. The two add up in the corner.
+    // At the very corner of a neutral glow these leave body text at 6.3:1 but muted
+    // text (neutral-700) at 3.9:1, under AA's 4.5:1. Where muted text can reach the
+    // corner, bring the rays down to 0.28.
+    --ims-glow-opacity: 0.5;
+    --ims-glow-rays-opacity: 0.38;
+
+    // The layer is placed against the host and cut at its edges and rounded
+    // corners. `clip` rather than `hidden`, so the host does not become a scroll
+    // container and trap what is sticky inside it.
+    position: relative;
+    overflow: clip;
+    // Stops the layer's negative z-index at this host: above its background, below
+    // its content.
+    isolation: isolate;
+}
+
+// Severity repoints the two colours and nothing else. `neutral` and `info` have no
+// block: both are the pair declared above, which fades out in the house blue.
+:where(.ims-glow--success) {
+    --ims-glow-start: var(--ims-color-glow-success-start);
+    --ims-glow-end: var(--ims-color-glow-success-end);
+}
+
+:where(.ims-glow--warning) {
+    --ims-glow-start: var(--ims-color-glow-warning-start);
+    --ims-glow-end: var(--ims-color-glow-warning-end);
+}
+
+:where(.ims-glow--danger) {
+    --ims-glow-start: var(--ims-color-glow-danger-start);
+    --ims-glow-end: var(--ims-color-glow-danger-end);
+}
+
+// The layer the directive appends to the host: a square on the corner that holds
+// the wash and the rays. An element rather than the host's pseudo-elements, which
+// leaves those free for the host and lets the rays be elements of their own.
+//
+// Physical right, not inline-end: the light comes from the bottom right in RTL
+// and LTR alike.
+.ims-glow__layer {
+    position: absolute;
+    // A pixel past both edges, which the host clips. Flush with them, a host of
+    // fractional height rounds to a hairline of bare background under the glow at
+    // 150% display scaling.
+    inset-block-end: -1px;
+    right: -1px;
+    z-index: -1;
+    // Past the host's height on purpose: the wash is meant to run off the top.
+    block-size: min(150%, var(--ims-glow-size));
+    aspect-ratio: 1;
+    pointer-events: none;
+}
+
+// The wash. The gradient is its colour and the mask is its shape, so the fade is
+// the same whatever the colours are.
+.ims-glow__layer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        circle farthest-side at 100% 100%,
+        var(--ims-glow-start) 8%,
+        var(--ims-glow-end) 50%
+    );
+    mask: radial-gradient(
+        circle farthest-side at 100% 100%,
+        rgb(0 0 0 / 0.3),
+        rgb(0 0 0 / 0.28) 35%,
+        rgb(0 0 0 / 0.17) 65%,
+        rgb(0 0 0 / 0.06) 85%,
+        transparent
+    );
+    opacity: var(--ims-glow-opacity);
+}
+
+// The rays blend with each other in here, at full strength, and the finished fan is
+// then faded as one picture. Isolated so that holds at an opacity of 1 as well,
+// where the rays would otherwise blend with the wash too.
+.ims-glow__rays {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    opacity: var(--ims-glow-rays-opacity);
+}
+
+// One ray: an oval that stands on the corner, reaching just past it, so all the rays
+// meet there and each overlap is a step deeper than the last.
+// All its lengths follow from --ims-glow-rays-size, the reach of its tip.
+//
+// `hard-light` is what mixes the colours. Plain transparency only stacks them, and
+// `multiply` greys them; this keeps the overlaps saturated on a light host and a
+// dark one.
+.ims-glow__ray {
+    position: absolute;
+    right: calc(var(--ims-glow-rays-size) * -0.375);
+    inset-block-end: calc(var(--ims-glow-rays-size) * -0.03);
+    block-size: calc(var(--ims-glow-rays-size) * 1.03);
+    inline-size: calc(var(--ims-glow-rays-size) * 0.75);
+    border-radius: 50%;
+    background: linear-gradient(
+        color-mix(in srgb, var(--ims-glow-start) 20%, transparent),
+        color-mix(in srgb, var(--ims-glow-end) 20%, transparent) 85%
+    );
+    mix-blend-mode: hard-light;
+    // The corner itself: 1 / 1.03 of the way down the oval.
+    transform-origin: 50% 97.087%;
+}
+
+// In even steps across the corner, starting and ending past the host's edges so the
+// fan has no visible first or last ray. The directive makes this many.
+@for $ray from 1 through 7 {
+    .ims-glow__ray:nth-child(#{$ray}) {
+        transform: rotate(#{30deg - ($ray - 1) * 22.5deg});
+    }
+}
