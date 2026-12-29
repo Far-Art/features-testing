@@ -464,7 +464,7 @@ Three boxes paint the panel, and each paints its own background:
 
 | Element | Paints | Variable | Default |
 | --- | --- | --- | --- |
-| `ims-expansion-panel` | The frame, and the fill behind the body | `--ims-expansion-panel-background` | The severity's subtle fill, `--ims-color-status-neutral-subtle` for `neutral` (transparent as a grid row group) |
+| `ims-expansion-panel` | The frame, and the fill behind the body | `--ims-expansion-panel-background` | The severity's surface fill, `--ims-color-status-neutral-surface` for `neutral` (transparent as a grid row group) |
 | `ims-expansion-panel-header` | The band | `--ims-expansion-panel-header-background` | The severity's band: `--ims-color-primary-100` for `neutral`, the status accent for the others; `--ims-color-surface-panel` (white) in a `secondary` panel |
 | `ims-expansion-panel-body` | The content box | `--ims-expansion-panel-body-background` | transparent |
 
@@ -502,11 +502,11 @@ agree wherever both appear:
 
 | Severity | Band | Header text | Frame and divider | Fill |
 | --- | --- | --- | --- | --- |
-| `neutral` (default) | `primary-100` | `on-status-info` | `status-neutral-border` | `status-neutral-subtle` |
-| `info` | `status-info-accent` | `on-status-info` | `status-info-border` | `status-info-subtle` |
-| `success` | `status-success-accent` | `on-status-success` | `status-success-border` | `status-success-subtle` |
-| `warning` | `status-warning-accent` | `warning-900` | `status-warning-border` | `status-warning-subtle` |
-| `danger` | `status-danger-accent` | `on-status-danger` | `status-danger-border` | `status-danger-subtle` |
+| `neutral` (default) | `primary-100` | `on-status-info` | `status-neutral-border` | `status-neutral-surface` |
+| `info` | `status-info-accent` | `on-status-info` | `status-info-border` | `status-info-surface` |
+| `success` | `status-success-accent` | `on-status-success` | `status-success-border` | `status-success-surface` |
+| `warning` | `status-warning-accent` | `warning-900` | `status-warning-border` | `status-warning-surface` |
+| `danger` | `status-danger-accent` | `on-status-danger` | `status-danger-border` | `status-danger-surface` |
 
 Amber's text is one step darker than its token, as on `ims-panel` and
 `.ims-button--warning`: read straight across, it misses AA on the amber band.

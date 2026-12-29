@@ -25,6 +25,64 @@
 
 <section class="panel-demo panel-demo--stacked">
     <div class="panel-demo__description">
+        <h2>זוהר בפינה</h2>
+        <p>
+            <code>glow</code> מאיר את הפינה הימנית התחתונה של הפאנל בסגול ובכחול. הזוהר
+            הוא קישוט בלבד, עובד עם כל חומרה, ומתכווץ בפאנל נמוך.
+            <code>--ims-panel-glow-size</code> קובע את גודלו
+            <code>--ims-panel-glow-opacity</code> את עוצמתו,
+            ו-<code>--ims-panel-glow-rays-opacity</code> את עוצמת הקרניים.
+        </p>
+    </div>
+
+    <ims-panel class="panel-demo__assistant" glow>
+        <ims-panel-header icon="assistant">פאנל רחב</ims-panel-header>
+        <p class="panel-demo__body-text">בפאנל רחב רואים את הזוהר במלוא גודלו.</p>
+    </ims-panel>
+
+    <div class="panel-demo__pair">
+        <ims-panel class="panel-demo__assistant" glow>
+            <ims-panel-header icon="assistant">עוזר חכם</ims-panel-header>
+            <p class="panel-demo__body-text">שלום דנה, במה אפשר לעזור היום?</p>
+            <p class="panel-demo__body-text">אפשר לשאול על פוליסה, חיוב או תביעה.</p>
+        </ims-panel>
+
+        <ims-panel class="panel-demo__assistant panel-demo__assistant--rays" glow>
+            <ims-panel-header icon="assistant">קרניים 0.4</ims-panel-header>
+            <p class="panel-demo__body-text">אותו זוהר, עם קרניים חזקות יותר.</p>
+        </ims-panel>
+
+        <ims-panel severity="info" glow>
+            <ims-panel-header icon="info">פאנל נמוך</ims-panel-header>
+            <p class="panel-demo__body-text">הזוהר מתכווץ לגובה הפאנל.</p>
+            <hr>
+            <p class="panel-demo__body-text">הטקסט והקו נשארים מעליו.</p>
+        </ims-panel>
+    </div>
+</section>
+
+<section class="panel-demo panel-demo--stacked">
+    <div class="panel-demo__description">
+        <h2>זוהר בכל החומרות</h2>
+        <p>
+            הזוהר מקבל את צבעי החומרה: סגול וכחול ב-<code>neutral</code> וב-<code>info</code>,
+            טורקיז וירוק ב-<code>success</code>, כתום וענבר ב-<code>warning</code>, וורוד ואדום
+            ב-<code>danger</code>.
+        </p>
+    </div>
+
+    <div class="panel-demo__severity-grid">
+        @for (severity of severities; track severity) {
+            <ims-panel class="panel-demo__glow-severity" [severity]="severity" glow>
+                <ims-panel-header icon="assistant">{{ severity }}</ims-panel-header>
+                <p class="panel-demo__body-text">{{ severityCaptions[severity] }}</p>
+            </ims-panel>
+        }
+    </div>
+</section>
+
+<section class="panel-demo panel-demo--stacked">
+    <div class="panel-demo__description">
         <h2>קו מפריד</h2>
         <p>
             אלמנט <code>hr</code> רגיל בגוף הפאנל נמתח עד שני הקצוות הפנימיים, מעבר לריפוד

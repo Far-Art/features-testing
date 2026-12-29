@@ -63,6 +63,20 @@
     gap: 1rem;
 }
 
+// Tall enough to show the glow at its full size, the way a chat panel would.
+.panel-demo__assistant {
+    min-block-size: 26rem;
+}
+
+// Shorter than the assistant panels, so all five severities fit on one screen.
+.panel-demo__glow-severity {
+    min-block-size: 16rem;
+}
+
+.panel-demo__assistant--rays {
+    --ims-panel-glow-rays-opacity: 0.4;
+}
+
 // The panel's own body text, distinct from the section prose above it: it sits
 // on the panel tint, so it keeps the panel's ink rather than the muted grey the
 // explanatory paragraphs use.

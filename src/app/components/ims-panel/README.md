@@ -1,7 +1,7 @@
 # IMS Panel Implementation Guide
 
 `ims-panel` wraps content in a toned container: a body filled with a severity's
-subtle tint, an optional `ims-panel-header` banded one step darker, and a plain
+surface tint, an optional `ims-panel-header` banded one step darker, and a plain
 `hr` that spans the full panel width as a section divider.
 
 Treat the behavior documented here as part of the component contract unless a
@@ -63,6 +63,16 @@ The header holds controls, not only text. Mark a trailing element with
 </ims-panel-header>
 ```
 
+Add `glow` to light the bottom right corner in the severity's colours, which are
+purple and blue by default:
+
+```html
+<ims-panel glow>
+    <ims-panel-header icon="assistant">עוזר חכם</ims-panel-header>
+    <p>במה אפשר לעזור היום?</p>
+</ims-panel>
+```
+
 ## Public API
 
 ### `ImsPanel`
@@ -70,6 +80,7 @@ The header holds controls, not only text. Mark a trailing element with
 | Member | Kind | Purpose |
 | --- | --- | --- |
 | `severity` | `input<ImsPanelSeverity>` | Tone of the body, border, header band and header text. Defaults to `'neutral'`. |
+| `glow` | `input<boolean>` | Lights the bottom right corner of the body. Decorative, works with every severity. Defaults to `false`. |
 
 ### `ImsPanelHeader`
 
@@ -96,6 +107,37 @@ on purpose. A button always reports something, so `info` is its free default. A
 panel usually groups content that carries no state, so the untoned one is grey
 and `info` is asked for. `neutral` binds no class: it is the ramp
 `src/styles/ims-panel.scss` already declares, so it cannot drift.
+
+## The glow
+
+`glow` paints a large, soft wash from the bottom right corner, with a fan of
+translucent sheets over it. The corner is physical, so it is the
+same one in RTL and LTR. The glow lies above the body fill and below the content
+and the header band, and it does not take pointer events.
+
+It is two layers in `src/styles/ims-panel.scss`, so each has its own strength:
+`::before` is the wash and `::after` is the fan. Both have the same background, a
+gradient from `--ims-panel-glow-start` to `--ims-panel-glow-end`, and differ only
+in their mask, of which only the alpha counts. The fan's mask is an inline SVG. An
+SVG in a data URI cannot read custom properties, so keeping the colour out of it is
+what keeps the colours in the tokens.
+
+The fan is one sheet drawn seven times, each turned 15° further and 1.5% smaller
+than the last, about a point just outside the corner. The glow is at most one and
+a half times the panel's height, so a short panel gets a smaller one.
+
+Its colours follow the severity, a neighbouring hue in the corner fading into the
+status hue:
+
+| Severity | Corner | Fades into |
+| --- | --- | --- |
+| `neutral`, `info` | `--ims-color-glow-start` (purple) | `--ims-color-glow-end` (house blue) |
+| `success` | `--ims-color-glow-success-start` (teal) | `--ims-color-glow-success-end` (green) |
+| `warning` | `--ims-color-glow-warning-start` (orange) | `--ims-color-glow-warning-end` (amber) |
+| `danger` | `--ims-color-glow-danger-start` (rose) | `--ims-color-glow-danger-end` (red) |
+
+The glow adds no meaning of its own. Whatever it should tell the user has to be in the
+content too.
 
 ## The divider
 
@@ -132,27 +174,31 @@ The panel itself is a plain container and adds no landmark. Wrap it in a
 ## Styling
 
 Classes: `.ims-panel`, `.ims-panel__content`, `.ims-panel--info` /
-`--success` / `--warning` / `--danger`, `.ims-panel-header`,
+`--success` / `--warning` / `--danger`, `.ims-panel--glow`, `.ims-panel-header`,
 `.ims-panel-header__icon`, `.ims-panel-header__content`,
 `.ims-panel-header__actions`.
 
-Four colour slots carry the severity. Every paint rule names a slot and never a
-palette token, so a severity is one block that repoints the four:
+These colour slots carry the severity. Every paint rule names a slot and never a
+palette token, so a severity is one block that repoints them:
 
 | Variable | Paints |
 | --- | --- |
-| `--ims-panel-fill` | Body background. |
+| `--ims-panel-fill` | Body background: the severity's `--ims-color-status-*-surface`, half a step lighter than its `-subtle` tint. |
 | `--ims-panel-border` | Surrounding hairline, header's lower edge, and the `hr`. |
 | `--ims-panel-header-fill` | Header band. |
 | `--ims-panel-header-color` | Header text and icon. |
 | `--ims-panel-header-heading-color` | A projected `h1`–`h6`, a step or two up the ramp so it reads as its severity. |
+| `--ims-panel-glow-start`, `--ims-panel-glow-end` | The two ends of the glow, when there is one. |
 
-Two more are the intended customization API:
+Five more are the intended customization API:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `--ims-panel-padding` | `0.6rem` | Body padding, header inline padding, and the divider's bleed distance. |
 | `--ims-panel-radius` | `0.75rem` | Corner radius. |
+| `--ims-panel-glow-size` | `30rem` | How far the wash reaches from the corner. The fan scales with it. |
+| `--ims-panel-glow-opacity` | `0.74` | Strength of the wash. |
+| `--ims-panel-glow-rays-opacity` | `0.2` | Strength of the fan. It adds to the wash: the two defaults leave muted text over the corner right at WCAG AA (4.5:1), so raising either one takes it below. |
 
 The header takes its colours by inheritance: it is projected into the panel, so
 it is a DOM descendant and the slots reach it. The severity classes sit on the
@@ -191,6 +237,10 @@ text goes one step darker, to `--ims-color-warning-900`, which puts it at 6.5:1.
 - Keep `overflow: clip` rather than `hidden` on the panel: the header band must
   stop at the rounded corners, but a panel holds selects and tooltips whose
   overlays must not be trapped in a scroll container.
+- Keep the glow's seven sheets on one sequence of turn and scale, or the fan
+  looks uneven.
+- Keep `isolation: isolate` on `.ims-panel--glow`, or the glow's negative
+  `z-index` drops it behind the panel's own fill.
 - Keep the warning header text at step 900, or the warning header drops below
   AA.
 - Keep the header free of a `role`, or a header holding controls starts lying to

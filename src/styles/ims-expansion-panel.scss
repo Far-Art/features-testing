@@ -43,7 +43,7 @@
 // one's body never takes its parent's tone, and every paint rule reads them
 // beneath the public variables, so a call site's value still wins.
 :where(.ims-expansion-panel) {
-    --ims-expansion-panel-tone-fill: var(--ims-color-status-neutral-subtle);
+    --ims-expansion-panel-tone-fill: var(--ims-color-status-neutral-surface);
     --ims-expansion-panel-tone-border: var(--ims-color-status-neutral-border);
     // The soft house blue rather than info's band, as on ims-panel: the step
     // between the two keeps a default panel from reading as an `info` one.
@@ -53,13 +53,13 @@
 }
 
 :where(.ims-expansion-panel--info) {
-    --ims-expansion-panel-tone-fill: var(--ims-color-status-info-subtle);
+    --ims-expansion-panel-tone-fill: var(--ims-color-status-info-surface);
     --ims-expansion-panel-tone-border: var(--ims-color-status-info-border);
     --ims-expansion-panel-tone-header-fill: var(--ims-color-status-info-accent);
 }
 
 :where(.ims-expansion-panel--success) {
-    --ims-expansion-panel-tone-fill: var(--ims-color-status-success-subtle);
+    --ims-expansion-panel-tone-fill: var(--ims-color-status-success-surface);
     --ims-expansion-panel-tone-border: var(--ims-color-status-success-border);
     --ims-expansion-panel-tone-header-fill: var(--ims-color-status-success-accent);
     --ims-expansion-panel-tone-header-color: var(--ims-color-on-status-success);
@@ -70,7 +70,7 @@
 // darker than the other hues', as ims-panel and .ims-button--warning have them:
 // amber is the light hue, and read straight across it misses AA.
 :where(.ims-expansion-panel--warning) {
-    --ims-expansion-panel-tone-fill: var(--ims-color-status-warning-subtle);
+    --ims-expansion-panel-tone-fill: var(--ims-color-status-warning-surface);
     --ims-expansion-panel-tone-border: var(--ims-color-status-warning-border);
     --ims-expansion-panel-tone-header-fill: var(--ims-color-status-warning-accent);
     --ims-expansion-panel-tone-header-color: var(--ims-color-warning-900);
@@ -78,7 +78,7 @@
 }
 
 :where(.ims-expansion-panel--danger) {
-    --ims-expansion-panel-tone-fill: var(--ims-color-status-danger-subtle);
+    --ims-expansion-panel-tone-fill: var(--ims-color-status-danger-surface);
     --ims-expansion-panel-tone-border: var(--ims-color-status-danger-border);
     --ims-expansion-panel-tone-header-fill: var(--ims-color-status-danger-accent);
     --ims-expansion-panel-tone-header-color: var(--ims-color-on-status-danger);

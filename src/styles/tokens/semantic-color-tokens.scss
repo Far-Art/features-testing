@@ -89,6 +89,16 @@
     --ims-color-on-status-danger: var(--ims-color-danger-800);
     --ims-color-status-danger-accent: var(--ims-color-danger-300);
 
+    // Body fill of a container toned by a status: ims-panel and ims-expansion-panel.
+    // Halfway from the subtle tint to white. Subtle is the lightest step of its ramp
+    // and is made for small things that must stand out, such as a snackbar or a table
+    // row; behind a whole panel of content it is too heavy.
+    --ims-color-status-neutral-surface: color-mix(in srgb, var(--ims-color-status-neutral-subtle), #FFFFFF);
+    --ims-color-status-info-surface: color-mix(in srgb, var(--ims-color-status-info-subtle), #FFFFFF);
+    --ims-color-status-success-surface: color-mix(in srgb, var(--ims-color-status-success-subtle), #FFFFFF);
+    --ims-color-status-warning-surface: color-mix(in srgb, var(--ims-color-status-warning-subtle), #FFFFFF);
+    --ims-color-status-danger-surface: color-mix(in srgb, var(--ims-color-status-danger-subtle), #FFFFFF);
+
     // Primary accent: links, primary buttons, active/selected state, checked controls.
     --ims-color-interactive: var(--ims-color-primary-500);
     // Primary accent, higher contrast — text/icons sitting on top of an --interactive-subtle fill, hover/pressed states.
@@ -143,4 +153,20 @@
     // --search-match: no ramp is amber, and borrowing --warning-* would tie a
     // neutral "this changed" cue to a status hue.
     --ims-color-value-changed: #FEF4D7;
+
+    // The two ends of a decorative glow (`<ims-panel glow>`): purple at the light
+    // source, the house blue where it fades out. The purple is a literal because no
+    // ramp has one. Decoration only: neither end carries meaning.
+    --ims-color-glow-start: #8116EC;
+    --ims-color-glow-end: var(--ims-color-primary-600);
+
+    // The same two ends for a glow that carries a status: a neighbouring hue at the
+    // light source, the status hue where it fades out. Literals too, and brighter
+    // than the ramps: at a glow's low alpha, a ramp's 600 turns muddy.
+    --ims-color-glow-success-start: #00A3A0;
+    --ims-color-glow-success-end: #0A9A4A;
+    --ims-color-glow-warning-start: #F06000;
+    --ims-color-glow-warning-end: #E0A000;
+    --ims-color-glow-danger-start: #D10080;
+    --ims-color-glow-danger-end: #E00040;
 }
