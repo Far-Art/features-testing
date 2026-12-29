@@ -93,11 +93,11 @@
     // Halfway from the subtle tint to white. Subtle is the lightest step of its ramp
     // and is made for small things that must stand out, such as a snackbar or a table
     // row; behind a whole panel of content it is too heavy.
-    --ims-color-status-neutral-surface: color-mix(in srgb, var(--ims-color-status-neutral-subtle), #FFFFFF);
-    --ims-color-status-info-surface: color-mix(in srgb, var(--ims-color-status-info-subtle), #FFFFFF);
-    --ims-color-status-success-surface: color-mix(in srgb, var(--ims-color-status-success-subtle), #FFFFFF);
-    --ims-color-status-warning-surface: color-mix(in srgb, var(--ims-color-status-warning-subtle), #FFFFFF);
-    --ims-color-status-danger-surface: color-mix(in srgb, var(--ims-color-status-danger-subtle), #FFFFFF);
+    --ims-color-status-neutral-surface: color-mix(in srgb, var(--ims-color-status-neutral-subtle), #FFFFFF 45%);
+    --ims-color-status-info-surface: color-mix(in srgb, var(--ims-color-status-info-subtle), #FFFFFF 20%);
+    --ims-color-status-success-surface: color-mix(in srgb, var(--ims-color-status-success-subtle), #FFFFFF 10%);
+    --ims-color-status-warning-surface: color-mix(in srgb, var(--ims-color-status-warning-subtle), #FFFFFF 10%);
+    --ims-color-status-danger-surface: color-mix(in srgb, var(--ims-color-status-danger-subtle), #FFFFFF 10%);
 
     // Primary accent: links, primary buttons, active/selected state, checked controls.
     --ims-color-interactive: var(--ims-color-primary-500);
