@@ -1,4 +1,5 @@
-<nav class="ims-pagination__bar" [attr.aria-label]="effectiveLabels().navigation" [style.--ims-pagination-digits]="pageDigits()">
+<div #room class="ims-pagination__room"></div>
+<nav #bar class="ims-pagination__bar" [attr.aria-label]="effectiveLabels().navigation" [style.--ims-pagination-digits]="pageDigits()">
     <div class="ims-pagination__pages">
         <button
             type="button"
@@ -64,5 +65,5 @@
         </label>
     }
 
-    <span class="ims-pagination__range" role="status">{{ rangeText() }}</span>
+    <span #range class="ims-pagination__range" role="status" [attr.data-longest]="longestRangeText()">{{ rangeText() }}</span>
 </nav>

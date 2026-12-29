@@ -1,12 +1,11 @@
 // Page navigation below a table: the rows showing, the page-size picker, and
 // the pages. See ImsPagination.
 //
-// The host is a size container, so the bar answers to the room it has rather
-// than to the window: a table in a dialog or a side panel gets the narrow bar
-// on a wide screen too. A size container has no width of its own from its
-// content, hence the explicit one.
+// The bar answers to the room it has rather than to the window: a table in a
+// dialog or a side panel gets the compact bar on a wide screen too. Not a size
+// container, which has no width from its content: `width: fit-content` would
+// leave it none. See fitPagination().
 .ims-pagination {
-    container-type: inline-size;
     display: block;
     inline-size: 100%;
     color: var(--ims-color-on-surface-muted);
@@ -23,7 +22,17 @@
 
 .ims-pagination__range {
     font-variant-numeric: tabular-nums;
+    text-align: end;
     white-space: nowrap;
+}
+
+// Keeps the range as wide as on the page where it is longest.
+.ims-pagination__range[data-longest]::after {
+    content: attr(data-longest);
+    display: block;
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
 }
 
 .ims-pagination__size {
@@ -146,7 +155,15 @@
 
 // Too narrow for everything on one line: the page buttons give way to the
 // current page's number.
-@container (max-width: 38rem) {
+//
+// The bar still asks for the width of the whole line, so that a host sized by
+// its content grows back once there is room for it.
+.ims-pagination--compact {
+    contain: inline-size;
+    contain-intrinsic-inline-size: var(--ims-pagination-line-width);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
     .ims-pagination__bar {
         column-gap: 0.75rem;
     }
@@ -157,5 +174,10 @@
 
     .ims-pagination__compact {
         display: inline;
+    }
+
+    // Can be on a line of its own, at the start edge.
+    .ims-pagination__range {
+        text-align: start;
     }
 }

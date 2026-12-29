@@ -4,6 +4,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     effect,
     ElementRef,
     inject,
@@ -11,6 +12,7 @@ import {
     input,
     LOCALE_ID,
     model,
+    NgZone,
     signal,
     viewChild
 } from '@angular/core';
@@ -18,6 +20,7 @@ import {IMS_READONLY_STATE, ImsReadonlyStateProvider} from '../../shared/readonl
 import {ImsIcon} from '../ims-icon';
 import {ImsSelectDirective} from '../ims-select';
 import {ImsTooltip} from '../ims-tooltip';
+import {fitPagination} from './ims-pagination-fit';
 import {ImsPaginationMotion, ImsPaginationView} from './ims-pagination-motion';
 import {IMS_PAGINATION_LABELS, ImsPaginationLabels} from './ims-pagination.types';
 import {
@@ -98,7 +101,12 @@ export class ImsPagination {
     /** Replaces individual texts of the application-wide `IMS_PAGINATION_LABELS`. */
     readonly labels = input<Partial<ImsPaginationLabels> | null>(null);
 
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+    /** As wide as the host and never any taller, so making the bar compact does not resize what is observed. */
+    private readonly room = viewChild.required<ElementRef<HTMLElement>>('room');
+    private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
     private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
+    private readonly range = viewChild.required<ElementRef<HTMLElement>>('range');
     private readonly injector = inject(Injector);
     private readonly injectedLabels = inject(IMS_PAGINATION_LABELS);
     private readonly numberFormat = new Intl.NumberFormat(inject(LOCALE_ID));
@@ -166,17 +174,20 @@ export class ImsPagination {
             return '';
         }
 
-        const labels = this.effectiveLabels();
         if (length <= 0) {
-            return labels.empty;
+            return this.effectiveLabels().empty;
         }
 
         const first = this.currentIndex() * this.effectivePageSize() + 1;
         const last = Math.min(length, first + this.effectivePageSize() - 1);
-        const range = first === last
-            ? this.formatNumber(first)
-            : `${LEFT_TO_RIGHT_ISOLATE}${this.formatNumber(first)}–${this.formatNumber(last)}${POP_ISOLATE}`;
-        return labels.range.replace('{range}', range).replace('{total}', this.formatNumber(length));
+        const range = first === last ? this.formatNumber(first) : this.formatRange(first, last);
+        return this.rangeOfTotal(range, length);
+    });
+
+    /** As wide as the range gets on any page. Its room is kept, so the bar's width does not change with the page. */
+    protected readonly longestRangeText = computed(() => {
+        const length = this.length();
+        return length ? this.rangeOfTotal(this.formatRange(length, length), length) : null;
     });
 
     protected readonly pageOfCountText = computed(() => {
@@ -201,6 +212,16 @@ export class ImsPagination {
             },
             {allowSignalWrites: true}
         );
+
+        // What sets the width of the bar, besides the range, which is observed.
+        effect(() => {
+            this.view();
+            this.pageDigits();
+            this.sizeOptions();
+            this.effectiveLabels();
+            afterNextRender(() => this.fit(), {injector: this.injector});
+        });
+        this.fitOnResize();
 
         const motion = new ImsPaginationMotion();
         let shown: ImsPaginationView | null = null;
@@ -288,6 +309,34 @@ export class ImsPagination {
 
     protected pageLabel(pageIndex: number): string {
         return this.effectiveLabels().page.replace('{page}', this.formatNumber(pageIndex + 1));
+    }
+
+    private fit(): void {
+        fitPagination(this.host.nativeElement, this.bar().nativeElement);
+    }
+
+    private fitOnResize(): void {
+        const zone = inject(NgZone);
+        const destroyRef = inject(DestroyRef);
+        afterNextRender(() => {
+            if (typeof ResizeObserver === 'undefined') {
+                return;
+            }
+
+            const observer = zone.runOutsideAngular(() => new ResizeObserver(() => this.fit()));
+            observer.observe(this.room().nativeElement);
+            // Its text also gets another width when a web font arrives.
+            observer.observe(this.range().nativeElement);
+            destroyRef.onDestroy(() => observer.disconnect());
+        });
+    }
+
+    private formatRange(first: number, last: number): string {
+        return `${LEFT_TO_RIGHT_ISOLATE}${this.formatNumber(first)}–${this.formatNumber(last)}${POP_ISOLATE}`;
+    }
+
+    private rangeOfTotal(range: string, total: number): string {
+        return this.effectiveLabels().range.replace('{range}', range).replace('{total}', this.formatNumber(total));
     }
 
     private goToPageText(pageIndex: number): string {

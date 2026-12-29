@@ -109,8 +109,11 @@ name assistive technology lists them by.
   their new slots at once, so quick clicks land, and a click during a slide goes
   on from where it is. A number changes colour as it crosses the square's edge.
   Nothing slides with reduced motion, or when the number of pages changes.
-- **Narrow containers.** Below `38rem` of its own width, not the window's, the
-  bar shows "page 2 of 7" instead of the page buttons.
+- **Narrow containers.** When everything does not fit on one line of its own
+  width, not the window's, the bar shows "page 2 of 7" instead of the page
+  buttons.
+- **Width.** As wide as its container by default. `width: fit-content` makes it
+  as wide as its content, the same on every page, and still compact without room.
 - **Focus.** Buttons at either end are disabled with `aria-disabled` alone, so
   focus stays on "next" when it reaches the last page. That is why they carry
   the shared button classes but not `ims-button-icon`, which sets `disabled`.
@@ -157,6 +160,7 @@ name assistive technology lists them by.
 | `ims-page.pipe.ts` | `ImsPagePipe`. |
 | `ims-pagination.types.ts` | The labels and their token. |
 | `ims-pagination.utils.ts` | Page arithmetic shared by the two, and which page buttons show. |
+| `ims-pagination-fit.ts` | Makes the bar compact when it does not fit on one line. |
 | `ims-pagination-motion.ts` | Slides the numbers and the square. |
 | `src/styles/ims-pagination.scss` | All presentation. Global, loaded from `src/styles.scss`. |
 | `src/app/pages/pagination-demo/` | Live examples, routed at `/pagination`. |
