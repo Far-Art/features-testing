@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ImsTooltip} from './ims-tooltip.directive';
 
@@ -10,6 +10,15 @@ import {ImsTooltip} from './ims-tooltip.directive';
     `
 })
 class TestHost {
+}
+
+@Component({
+    imports: [ImsTooltip],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: '<button [imsTooltip]="message()">Previous</button>'
+})
+class ChangingMessageHost {
+    readonly message = signal('Go to page 2');
 }
 
 describe('ImsTooltip', () => {
@@ -64,4 +73,63 @@ describe('ImsTooltip', () => {
 
         expect(shownTooltip()).toBeNull();
     });
+
+    describe('when its text changes while it is open', () => {
+        let changing: ComponentFixture<ChangingMessageHost>;
+        /** Where the host reports itself to be, which jsdom does not lay out. */
+        let hostTop: number;
+
+        beforeEach(() => {
+            vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+            vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800);
+            changing = TestBed.createComponent(ChangingMessageHost);
+            changing.detectChanges();
+
+            hostTop = 400;
+            const button = (changing.nativeElement as HTMLElement).querySelector('button')!;
+            vi.spyOn(button, 'getBoundingClientRect').mockImplementation(() => new DOMRect(500, hostTop, 32, 32));
+            document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', bubbles: true}));
+            button.focus();
+        });
+
+        afterEach(() => {
+            changing.destroy();
+            vi.restoreAllMocks();
+        });
+
+        /** The edges the overlay is pinned to. */
+        function placement(): string {
+            const {top, bottom, left, right} = document.querySelector<HTMLElement>('.cdk-overlay-pane')!.style;
+            return [top, bottom, left, right].join(' | ');
+        }
+
+        it('ends up at its host, though the host was elsewhere in the middle of the render', async () => {
+            const opened = placement();
+
+            hostTop = 550;
+            changing.componentInstance.message.set('Go to page 1');
+            changing.detectChanges();
+            expect(shownTooltip()?.textContent?.trim()).toBe('Go to page 1');
+            // Or the rest would pass without the tooltip following its host at all.
+            expect(placement()).not.toBe(opened);
+
+            hostTop = 400;
+            await nextFrame();
+            expect(placement()).toBe(opened);
+        });
+
+        it('stays closed when it closes before the next frame', async () => {
+            changing.componentInstance.message.set('Go to page 1');
+            changing.detectChanges();
+            changing.componentInstance.message.set('');
+            changing.detectChanges();
+            await nextFrame();
+
+            expect(shownTooltip()).toBeNull();
+        });
+    });
 });
+
+function nextFrame(): Promise<void> {
+    return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+}

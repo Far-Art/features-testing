@@ -237,6 +237,10 @@ strategy no choice but to push, which is the slide.
 It depends on `withPush(true)` and `withFlexibleDimensions(false)` on both
 callers. Remove either and the slide stops.
 
+A tooltip whose text changes while it is open is placed again just before the
+next paint. The text changes in the middle of a render, when its host may not be
+where that render leaves it.
+
 ## Animation
 
 Both surfaces fade and scale in, and fade and scale out again.

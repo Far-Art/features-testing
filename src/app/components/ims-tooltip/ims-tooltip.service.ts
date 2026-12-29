@@ -1,6 +1,6 @@
 import {Overlay, OverlayRef} from '@angular/cdk/overlay';
 import {ComponentPortal} from '@angular/cdk/portal';
-import {ComponentRef, Injectable, OnDestroy, inject} from '@angular/core';
+import {ComponentRef, Injectable, NgZone, OnDestroy, inject} from '@angular/core';
 import {ConnectedPosition} from '@angular/cdk/overlay';
 import {ImsTooltipPanel} from './ims-tooltip-panel';
 import {ImsTooltipSeverity} from './ims-tooltip.types';
@@ -59,6 +59,7 @@ export interface ImsTooltipState {
 @Injectable({providedIn: 'root'})
 export class ImsTooltipService implements OnDestroy {
     private readonly overlay = inject(Overlay);
+    private readonly ngZone = inject(NgZone);
     private overlayRef: OverlayRef | null = null;
     private panelRef: ComponentRef<ImsTooltipPanel> | null = null;
     private owner: object | null = null;
@@ -80,7 +81,8 @@ export class ImsTooltipService implements OnDestroy {
 
         const overlayRef = this.ensureOverlay(host, state);
 
-        if (!overlayRef.hasAttached()) {
+        const alreadyShown = overlayRef.hasAttached();
+        if (!alreadyShown) {
             this.panelRef = overlayRef.attach(new ComponentPortal(ImsTooltipPanel));
         }
 
@@ -98,6 +100,9 @@ export class ImsTooltipService implements OnDestroy {
 
         overlayRef.setDirection(state.direction);
         overlayRef.updatePosition();
+        if (alreadyShown) {
+            this.updatePositionBeforePaint(owner, overlayRef);
+        }
     }
 
     /**
@@ -128,6 +133,22 @@ export class ImsTooltipService implements OnDestroy {
         this.overlayRef = null;
         this.panelRef = null;
         this.owner = null;
+    }
+
+    /**
+     * Aims an open tooltip again once the page has settled.
+     *
+     * Its text changes in the middle of a render, often the one that moves its
+     * host: "next page" below a table is measured with the new rows in place and
+     * the room kept for missing ones not yet taken away. By the next frame the
+     * host is where it will be painted, and so is the tooltip.
+     */
+    private updatePositionBeforePaint(owner: object, overlayRef: OverlayRef): void {
+        this.ngZone.runOutsideAngular(() =>
+            requestAnimationFrame(() => {
+                if (this.isShowing(owner)) overlayRef.updatePosition();
+            })
+        );
     }
 
     /** Plays the fade-out, then detaches once it has had time to finish. */
