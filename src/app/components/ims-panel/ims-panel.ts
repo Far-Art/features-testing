@@ -28,7 +28,8 @@ import {ImsPanelSeverity} from './ims-panel.types';
  *
  * `glow` lights the bottom right corner of the body in the severity's colours, for
  * the one panel that should stand out, such as an assistant. It is off by default.
- * It is the `imsGlow` directive, which puts the same glow on any other element.
+ * `glowPosition`, `glowSize`, `glowOpacity` and `glowRaysOpacity` adjust it. All of
+ * them are the `imsGlow` directive, which puts the same glow on any other element.
  */
 @Component({
     selector: 'ims-panel',
@@ -45,9 +46,21 @@ import {ImsPanelSeverity} from './ims-panel.types';
         '[class.ims-panel--warning]': 'severity() === "warning"',
         '[class.ims-panel--danger]': 'severity() === "danger"'
     },
-    // `glow` is the imsGlow directive's own input. `severity` reaches both: the panel
-    // below, and the directive for the glow's colours.
-    hostDirectives: [{directive: ImsGlow, inputs: ['imsGlow: glow', 'imsGlowSeverity: severity']}]
+    // The glow inputs are the imsGlow directive's own. `severity` reaches both: the
+    // panel below, and the directive for the glow's colours.
+    hostDirectives: [
+        {
+            directive: ImsGlow,
+            inputs: [
+                'imsGlow: glow',
+                'imsGlowSeverity: severity',
+                'imsGlowPosition: glowPosition',
+                'imsGlowSize: glowSize',
+                'imsGlowOpacity: glowOpacity',
+                'imsGlowRaysOpacity: glowRaysOpacity'
+            ]
+        }
+    ]
 })
 export class ImsPanel {
     /**

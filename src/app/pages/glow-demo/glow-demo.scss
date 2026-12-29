@@ -53,6 +53,24 @@ code {
     align-items: center;
 }
 
+// Each box sits where its light comes from. Physical, like the positions: left to
+// right here is left to right on screen.
+.glow-demo__positions {
+    display: grid;
+    direction: ltr;
+    grid-template-areas:
+        'top-left top top-right'
+        'left . right'
+        'bottom-left bottom bottom-right';
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.glow-demo__position {
+    display: grid;
+    place-items: center;
+}
+
 // A plain box with nothing of the glow in it: what the directive adds is all of it.
 .glow-demo__card {
     box-sizing: border-box;

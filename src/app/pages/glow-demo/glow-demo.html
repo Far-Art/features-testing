@@ -46,6 +46,54 @@
 
 <section class="glow-demo">
     <div class="glow-demo__description">
+        <h2>מיקום</h2>
+        <p>
+            <code>imsGlowPosition</code> מציב את מקור האור באחת מארבע הפינות או במרכז אחת
+            הצלעות. ימין ושמאל הם פיזיים ולא מתהפכים עם כיוון הטקסט.
+        </p>
+    </div>
+
+    <div class="glow-demo__positions">
+        @for (position of positions; track position) {
+            <div
+                class="glow-demo__card glow-demo__position"
+                [style.grid-area]="position"
+                imsGlow
+                [imsGlowPosition]="position"
+            >
+                <code>{{ position }}</code>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="glow-demo">
+    <div class="glow-demo__description">
+        <h2>גודל ועוצמה</h2>
+        <p>
+            <code>imsGlowSize</code> מקבל אורך CSS או מספר פיקסלים. <code>imsGlowOpacity</code>
+            קובע את עוצמת הזוהר הרך, ו-<code>imsGlowRaysOpacity</code> את עוצמת הקרניים.
+        </p>
+    </div>
+
+    <div class="glow-demo__grid glow-demo__grid--wide">
+        <div class="glow-demo__card" imsGlow imsGlowSize="10rem">
+            <code>imsGlowSize="10rem"</code>
+        </div>
+        <div class="glow-demo__card" imsGlow imsGlowOpacity="1">
+            <code>imsGlowOpacity="1"</code>
+        </div>
+        <div class="glow-demo__card" imsGlow imsGlowRaysOpacity="0">
+            <code>imsGlowRaysOpacity="0"</code>
+        </div>
+        <div class="glow-demo__card" imsGlow imsGlowOpacity="0" imsGlowRaysOpacity="0.6">
+            <code>imsGlowOpacity="0" imsGlowRaysOpacity="0.6"</code>
+        </div>
+    </div>
+</section>
+
+<section class="glow-demo">
+    <div class="glow-demo__description">
         <h2>על אלמנטים אחרים</h2>
         <p>
             הזוהר מתכווץ לגובה האלמנט. <code>--ims-glow-size</code> מגביל את גודלו,

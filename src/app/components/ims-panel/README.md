@@ -82,6 +82,9 @@ purple and blue by default:
 | --- | --- | --- |
 | `severity` | `input<ImsPanelSeverity>` | Tone of the body, border, header band and header text. Defaults to `'neutral'`. |
 | `glow` | `input<boolean>` | Lights the bottom right corner of the body. Decorative, works with every severity. Defaults to `false`. |
+| `glowPosition` | `input<ImsGlowPosition>` | A corner, or the middle of a side. Defaults to `'bottom-right'`. |
+| `glowSize` | `input<string \| null>` | How far the glow reaches: a CSS length, or a number of pixels. |
+| `glowOpacity`, `glowRaysOpacity` | `input<number \| null>` | Strength of the soft glow and of the rays, `0` to `1`. |
 
 ### `ImsPanelHeader`
 
@@ -112,10 +115,11 @@ and `info` is asked for. `neutral` binds no class: it is the ramp
 ## The glow
 
 `glow` lights the bottom right corner of the body, in the severity's colours. The
-glow lies above the body fill and below the content and the header band.
+glow lies above the body fill and below the content and the header band, so a glow at the
+top comes out from behind the header.
 
 It is the `imsGlow` directive, which works on any element. The panel carries it as a host
-directive, with its `imsGlow` input named `glow` and `severity` passed through to it. So do
+directive, with its inputs renamed to `glow…` and `severity` passed through to it. So do
 not write `imsGlow` on an `ims-panel` as well. How the glow is drawn, its colours and its
 variables are in `src/app/shared/ims-glow.directive.md`.
 

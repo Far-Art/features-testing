@@ -1,28 +1,38 @@
-// The glow: a large, soft wash from the bottom right corner, and a small fan of
-// overlapping rays in the corner itself. The imsGlow directive puts .ims-glow on its
+// The glow: a large, soft wash from a corner of the host or the middle of a side, and
+// a small fan of overlapping rays at its source. The imsGlow directive puts .ims-glow on its
 // host and appends the elements below to it; ims-panel's `glow` is that directive.
 //
 // Everything on the host is in :where(), so it weighs nothing. The host's own
 // position, overflow and colours win whatever order the stylesheets load in, and
 // one class at a call site is enough to change a variable.
 :where(.ims-glow) {
-    // The two ends of the colour: at the corner, and where it fades out. Declared
-    // on the host itself, as the rest are, so a glow inside another one
-    // starts from the defaults instead of inheriting the outer one's settings.
+    // The two ends of the colour: at the source, and where it fades out. Declared
+    // on the host itself, as the rest are, so a glow inside another one starts from
+    // the defaults instead of inheriting the outer one's settings.
     --ims-glow-start: var(--ims-color-glow-start);
     --ims-glow-end: var(--ims-color-glow-end);
 
-    // Customization API. The size is how far the wash reaches from the corner, and
+    // Customization API. The size is how far the wash reaches from its source, and
     // the rays' size is their reach as a share of it. A host too short for the wash
     // scales the whole glow down with its height.
     --ims-glow-size: 35rem;
     --ims-glow-rays-size: 50%;
-    // Strength of the wash, and of the rays over it. The two add up in the corner.
-    // At the very corner of a neutral glow these leave body text at 6.3:1 but muted
-    // text (neutral-700) at 3.9:1, under AA's 4.5:1. Where muted text can reach the
-    // corner, bring the rays down to 0.28.
+    // Strength of the wash, and of the rays over it. The two add up at the source.
+    // Right on it, in a neutral glow, these leave body text at 5.5:1 or more but muted
+    // text (neutral-700) at 3.9:1 in a corner and 3.5:1 on a side, under AA's 4.5:1.
+    // Where muted text can reach the source, bring the rays down to 0.28 in a corner
+    // and 0.24 on a side.
     --ims-glow-opacity: 0.5;
     --ims-glow-rays-opacity: 0.38;
+
+    // The position: where on the host the source is, and which way the middle ray
+    // points from there, clockwise from straight up. A side also shows the four rays a
+    // corner has no room for. A position below repoints these and nothing else. The
+    // values here are the bottom right corner.
+    --ims-glow-x: 100%;
+    --ims-glow-y: 100%;
+    --ims-glow-direction: -37.5deg;
+    --ims-glow-side-rays: none;
 
     // The layer is placed against the host and cut at its edges and rounded
     // corners. `clip` rather than `hidden`, so the host does not become a scroll
@@ -51,39 +61,96 @@
     --ims-glow-end: var(--ims-color-glow-danger-end);
 }
 
-// The layer the directive appends to the host: a square on the corner that holds
-// the wash and the rays. An element rather than the host's pseudo-elements, which
-// leaves those free for the host and lets the rays be elements of their own.
+// Position. Physical sides rather than start and end: the light comes from the same
+// place in RTL and LTR.
 //
-// Physical right, not inline-end: the light comes from the bottom right in RTL
-// and LTR alike.
+// The corners are the bottom right one mirrored, and the four sides point straight in.
+:where(.ims-glow--bottom-left) {
+    --ims-glow-x: 0%;
+    --ims-glow-direction: 37.5deg;
+}
+
+:where(.ims-glow--top-right) {
+    --ims-glow-y: 0%;
+    --ims-glow-direction: -142.5deg;
+}
+
+:where(.ims-glow--top-left) {
+    --ims-glow-x: 0%;
+    --ims-glow-y: 0%;
+    --ims-glow-direction: 142.5deg;
+}
+
+:where(.ims-glow--top, .ims-glow--right, .ims-glow--bottom, .ims-glow--left) {
+    --ims-glow-side-rays: block;
+}
+
+:where(.ims-glow--top) {
+    --ims-glow-x: 50%;
+    --ims-glow-y: 0%;
+    --ims-glow-direction: 180deg;
+}
+
+:where(.ims-glow--right) {
+    --ims-glow-y: 50%;
+    --ims-glow-direction: -90deg;
+}
+
+:where(.ims-glow--bottom) {
+    --ims-glow-x: 50%;
+    --ims-glow-direction: 0deg;
+}
+
+:where(.ims-glow--left) {
+    --ims-glow-x: 0%;
+    --ims-glow-y: 50%;
+    --ims-glow-direction: 90deg;
+}
+
+// The layer the directive appends to the host. Elements rather than the host's
+// pseudo-elements, which leaves those free for the host and lets the rays be elements
+// of their own.
+//
+// It covers the host and cuts the source below, most of which lies outside. The host
+// cuts it too, along its rounded corners. The cut here is for a host that sets its own
+// `overflow`: without it the source would give that host something to scroll to.
 .ims-glow__layer {
     position: absolute;
-    // A pixel past both edges, which the host clips. Flush with them, a host of
-    // fractional height rounds to a hairline of bare background under the glow at
-    // 150% display scaling.
-    inset-block-end: -1px;
-    right: -1px;
+    // A pixel past every edge. Flush with them, a host of fractional height rounds to
+    // a hairline of bare background under the glow at 150% display scaling.
+    inset: -1px;
     z-index: -1;
-    // Past the host's height on purpose: the wash is meant to run off the top.
-    block-size: min(150%, var(--ims-glow-size));
-    aspect-ratio: 1;
+    overflow: clip;
     pointer-events: none;
+}
+
+// The light source: a square centered on the point the position names, as wide as the
+// wash is in both directions. All that is drawn is centered in it, so a position only
+// has to move it and turn the rays.
+.ims-glow__source {
+    position: absolute;
+    left: var(--ims-glow-x);
+    top: var(--ims-glow-y);
+    // Twice the reach. At most one and a half times the host's height each way: past
+    // it on purpose, since the wash is meant to run off the far side.
+    block-size: min(300%, var(--ims-glow-size) * 2);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
 }
 
 // The wash. The gradient is its colour and the mask is its shape, so the fade is
 // the same whatever the colours are.
-.ims-glow__layer::before {
+.ims-glow__source::before {
     content: '';
     position: absolute;
     inset: 0;
     background: radial-gradient(
-        circle farthest-side at 100% 100%,
+        circle closest-side,
         var(--ims-glow-start) 8%,
         var(--ims-glow-end) 50%
     );
     mask: radial-gradient(
-        circle farthest-side at 100% 100%,
+        circle closest-side,
         rgb(0 0 0 / 0.3),
         rgb(0 0 0 / 0.28) 35%,
         rgb(0 0 0 / 0.17) 65%,
@@ -103,33 +170,49 @@
     opacity: var(--ims-glow-rays-opacity);
 }
 
-// One ray: an oval that stands on the corner, reaching just past it, so all the rays
-// meet there and each overlap is a step deeper than the last.
-// All its lengths follow from --ims-glow-rays-size, the reach of its tip.
+// One ray: an oval that stands on the source, reaching just past it, so all the rays
+// meet there and each overlap is a step deeper than the last. All its lengths follow
+// from --ims-glow-rays-size, the reach of its tip, halved because the square is twice
+// the reach of the wash.
 //
 // `hard-light` is what mixes the colours. Plain transparency only stacks them, and
 // `multiply` greys them; this keeps the overlaps saturated on a light host and a
 // dark one.
 .ims-glow__ray {
+    --ims-glow-ray-reach: calc(var(--ims-glow-rays-size) / 2);
+
     position: absolute;
-    right: calc(var(--ims-glow-rays-size) * -0.375);
-    inset-block-end: calc(var(--ims-glow-rays-size) * -0.03);
-    block-size: calc(var(--ims-glow-rays-size) * 1.03);
-    inline-size: calc(var(--ims-glow-rays-size) * 0.75);
+    left: calc(50% - var(--ims-glow-ray-reach) * 0.375);
+    bottom: calc(50% - var(--ims-glow-ray-reach) * 0.03);
+    block-size: calc(var(--ims-glow-ray-reach) * 1.03);
+    inline-size: calc(var(--ims-glow-ray-reach) * 0.75);
     border-radius: 50%;
     background: linear-gradient(
         color-mix(in srgb, var(--ims-glow-start) 20%, transparent),
         color-mix(in srgb, var(--ims-glow-end) 20%, transparent) 85%
     );
     mix-blend-mode: hard-light;
-    // The corner itself: 1 / 1.03 of the way down the oval.
+    // The source itself: 1 / 1.03 of the way down the oval.
     transform-origin: 50% 97.087%;
 }
 
-// In even steps across the corner, starting and ending past the host's edges so the
-// fan has no visible first or last ray. The directive makes this many.
+// In even steps on both sides of the direction. The first seven span 135deg, which
+// fills a corner's 90 and runs past both of its edges, so the fan has no visible first
+// or last ray. The directive makes these and the four below.
 @for $ray from 1 through 7 {
     .ims-glow__ray:nth-child(#{$ray}) {
-        transform: rotate(#{30deg - ($ray - 1) * 22.5deg});
+        transform: rotate(calc(var(--ims-glow-direction) + #{(4 - $ray) * 22.5deg}));
+    }
+}
+
+// Two more on each end, for a side: it has 180deg to fill, and eleven span 225. Hidden
+// in a corner, where they would only darken the source.
+.ims-glow__ray:nth-child(n + 8) {
+    display: var(--ims-glow-side-rays);
+}
+
+@each $ray, $angle in (8: 90deg, 9: -90deg, 10: 112.5deg, 11: -112.5deg) {
+    .ims-glow__ray:nth-child(#{$ray}) {
+        transform: rotate(calc(var(--ims-glow-direction) + #{$angle}));
     }
 }
