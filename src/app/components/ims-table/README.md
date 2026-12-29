@@ -264,16 +264,20 @@ viewport for a table, not both.
 
 `imsTableMinRows` keeps room for that many rows when the table shows fewer, so
 nothing below it moves on a short last page, under a filter, or before the
-first rows load. `0`, the default, keeps none.
+first rows load. The default is `10`, the default page size of `ims-pagination`
+(`IMS_PAGINATION_DEFAULT_PAGE_SIZE`).
 
+- The default holds for every table, with or without pagination. Bind `0` on a
+  short table that should be only as tall as its rows.
+- Bind the page size when it is another, as above.
 - The room is inside the frame, below the rows and above a footer. It is drawn
   by the stylesheet, not with empty rows, so it is not striped, counted, focused
   or announced.
 - A missing row counts as tall as the average of those showing, or
   `--ims-table-row-height` before there are any. With rows of different heights
   the result is close rather than exact.
-- In `ims-tree-rows` only top-level rows count. Opening one still makes the
-  table taller.
+- In `ims-tree-rows` only top-level rows count, and an expandable row counts as
+  one, without its body. Opening one still makes the table taller.
 - It has no effect with a virtual viewport.
 
 ## Virtual Scrolling

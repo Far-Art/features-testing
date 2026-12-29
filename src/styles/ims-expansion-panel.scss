@@ -380,7 +380,8 @@ ims-grid-cell:has(> .ims-expansion-panel-toggle) {
     border-block-start-color: transparent;
 }
 
-:where(.ims-table-new) :where(.ims-expansion-panel--grid-row:last-child, .ims-expansion-panel--grid-row:has(+ ims-grid-footer)) {
+// Not above the room a short table keeps, where the last group meets no edge.
+:where(.ims-table-new:not(.ims-table-new--short)) :where(.ims-expansion-panel--grid-row:last-child, .ims-expansion-panel--grid-row:has(+ ims-grid-footer)) {
     border-block-end-color: transparent;
 }
 
@@ -615,9 +616,10 @@ table.ims-table-new > tbody.ims-expansion-panel:nth-of-type(even) > tr:first-chi
 }
 
 // The frame draws the bottom edge. While the last group is closed its header row
-// is the one against the frame, and its separator would double the edge.
-table.ims-table-new > tbody.ims-expansion-panel:last-child:not(.ims-expansion-panel--expanded) > tr > :is(td, th),
-table.ims-table-new:has(> tfoot) > tbody.ims-expansion-panel:last-of-type:not(.ims-expansion-panel--expanded) > tr > :is(td, th) {
+// is the one against the frame, and its separator would double the edge. Not
+// above the room a short table keeps.
+table.ims-table-new:not(.ims-table-new--short) > tbody.ims-expansion-panel:last-child:not(.ims-expansion-panel--expanded) > tr > :is(td, th),
+table.ims-table-new:not(.ims-table-new--short):has(> tfoot) > tbody.ims-expansion-panel:last-of-type:not(.ims-expansion-panel--expanded) > tr > :is(td, th) {
     border-block-end-color: transparent;
 }
 

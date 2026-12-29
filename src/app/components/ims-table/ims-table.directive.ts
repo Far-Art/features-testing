@@ -17,6 +17,7 @@ import {
     signal
 } from '@angular/core';
 import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
+import {IMS_PAGINATION_DEFAULT_PAGE_SIZE} from '../ims-pagination/ims-pagination.utils';
 import {keepRoomForRows} from './ims-table-min-rows';
 import {IMS_TABLE_ROW_ELEMENTS} from './ims-table-row.directive';
 import {IMS_TABLE_CONTEXT, ImsTableContext, ImsTableRowRef} from './ims-table.tokens';
@@ -110,11 +111,12 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
     readonly imsTableZebra = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
     /**
      * Rows the table keeps room for when it shows fewer, usually the page size,
-     * so that what is below it does not move on a page with fewer rows. `0`
+     * so that what is below it does not move on a page with fewer rows. By
+     * default that of `ims-pagination`, whether or not the table has one. `0`
      * keeps no room. Not for a virtual viewport, which has a height of its own.
      */
-    readonly imsTableMinRows = input<number, number | string | null | undefined>(0, {
-        transform: (value) => numberAttribute(value, 0)
+    readonly imsTableMinRows = input<number, number | string | null | undefined>(IMS_PAGINATION_DEFAULT_PAGE_SIZE, {
+        transform: (value) => numberAttribute(value, IMS_PAGINATION_DEFAULT_PAGE_SIZE)
     });
     /**
      * Colours of the header, the footer and the lines. Those besides

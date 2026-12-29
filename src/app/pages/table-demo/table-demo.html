@@ -39,7 +39,7 @@
         </label>
     </div>
 
-    <table ims-table [imsTableVariation]="variation()" [imsTableZebra]="zebra()" class="table-demo__table">
+    <table ims-table [imsTableMinRows]="0" [imsTableVariation]="variation()" [imsTableZebra]="zebra()" class="table-demo__table">
         <thead>
             <tr>
                 <th scope="col">מספר פוליסה</th>
@@ -88,7 +88,7 @@
         </p>
     </div>
 
-    <table ims-table [imsTableVariation]="variation()" class="table-demo__table table-demo__gradient-header">
+    <table ims-table [imsTableMinRows]="0" [imsTableVariation]="variation()" class="table-demo__table table-demo__gradient-header">
         <thead>
             <tr>
                 <th scope="col">מספר פוליסה</th>
@@ -111,6 +111,7 @@
 
     <ims-grid
         ims-table
+        [imsTableMinRows]="0"
         [imsTableVariation]="variation()"
         aria-label="פוליסות עם רקע לתאי כותרת"
         [imsGridSort]="headerDemoPolicies"
@@ -152,6 +153,7 @@
     <div class="table-demo__split">
         <table
             ims-table
+            [imsTableMinRows]="0"
             [imsTableVariation]="variation()"
             imsTableInteractive
             class="table-demo__table"
@@ -227,6 +229,7 @@
 
     <ims-grid
         ims-table
+        [imsTableMinRows]="0"
         [imsTableVariation]="variation()"
         imsTableInteractive
         [(imsTableSelected)]="gridSelectedId"
@@ -286,7 +289,7 @@
         <button type="button" ims-button ims-button-variation="outline" (click)="addPolicyRow()">הוסף שורה</button>
     </div>
 
-    <ims-grid ims-table [imsTableVariation]="variation()" aria-label="פוליסות לעריכה" [imsGridSort]="policyRows" #formSort="imsGridSort">
+    <ims-grid ims-table [imsTableMinRows]="0" [imsTableVariation]="variation()" aria-label="פוליסות לעריכה" [imsGridSort]="policyRows" #formSort="imsGridSort">
         <ims-grid-header>
             <ims-grid-cell width="10rem">
                 <ims-grid-sort-header field="policyNumber">מספר פוליסה</ims-grid-sort-header>
@@ -325,6 +328,7 @@
 
     <ims-grid
         ims-table
+        [imsTableMinRows]="0"
         [imsTableVariation]="variation()"
         aria-label="פוליסות לעריכה לפי מיון"
         [imsGridSort]="policyForms"

@@ -2,10 +2,14 @@
 const SHORT_TABLE_CLASS = 'ims-table-new--short';
 /** Height of the rows that are missing, read by ims-table.scss. */
 const MISSING_ROWS_HEIGHT = '--ims-table-missing-rows-height';
-/** The rows of the list itself: not a header, a footer, or rows nested in another row or table. */
+/** The rows of the list itself: not a header, a footer, the body of an expandable row, or rows nested in another row or table. */
 const LIST_ROWS = [
-    ':scope > tbody > tr',
+    ':scope > tbody:not(.ims-expansion-panel) > tr',
+    ':scope > tbody.ims-expansion-panel > tr:first-child',
     ':scope > ims-grid-row',
+    ':scope > ims-expansion-panel > ims-grid-row',
+    ':scope > ims-accordion > ims-grid-row',
+    ':scope > ims-accordion > ims-expansion-panel > ims-grid-row',
     ':scope > ims-tree-rows > .ims-tree-node > ims-grid-row'
 ].join(', ');
 

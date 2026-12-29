@@ -1,6 +1,7 @@
 import {ApplicationRef, ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {CdkVirtualScrollViewport, ScrollingModule} from '@angular/cdk/scrolling';
+import {ImsExpansionPanel, ImsExpansionPanelBody} from '../ims-expansion-panel';
 import {ImsGrid, ImsGridCell, ImsGridRow} from '../ims-grid';
 import {ImsTableDirective, ImsTableVariation} from './ims-table.directive';
 import {ImsTableRowDirective} from './ims-table-row.directive';
@@ -236,7 +237,7 @@ class SelectableTableHost {
     `
 })
 class MinRowsHost {
-    readonly minRows = signal(5);
+    readonly minRows = signal<number | null>(5);
     readonly items = signal<readonly string[]>(['a', 'b']);
     /** What `getBoundingClientRect()` is made to report for a row, which jsdom does not lay out. */
     readonly rowHeight = signal(40);
@@ -255,6 +256,33 @@ class MinRowsHost {
 })
 class MinRowsVirtualHost {
     readonly items = ['a'];
+}
+
+@Component({
+    imports: [ImsExpansionPanel, ImsExpansionPanelBody, ImsGrid, ImsGridCell, ImsGridRow, ImsTableDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        <table ims-table imsTableMinRows="5">
+            @for (item of items; track item) {
+                <tbody ims-expansion-panel>
+                    <tr><td>{{ item }}</td></tr>
+                    <tr><td><ims-expansion-panel-body>body</ims-expansion-panel-body></td></tr>
+                </tbody>
+            }
+        </table>
+
+        <ims-grid ims-table imsTableMinRows="5">
+            @for (item of items; track item) {
+                <ims-expansion-panel>
+                    <ims-grid-row><ims-grid-cell>{{ item }}</ims-grid-cell></ims-grid-row>
+                    <ims-expansion-panel-body>body</ims-expansion-panel-body>
+                </ims-expansion-panel>
+            }
+        </ims-grid>
+    `
+})
+class MinRowsExpandableHost {
+    readonly items = ['a', 'b'];
 }
 
 /** Every variation but the default, which has no class of its own. */
@@ -291,6 +319,13 @@ describe('ImsTableDirective', () => {
 
             expect(table(fixture).classList).toContain('ims-table-new');
             expect(table(fixture).classList).toContain('ims-table');
+        });
+
+        it('keeps room for 10 rows, the default page size of ims-pagination', async () => {
+            await settle(fixture);
+
+            expect(rows(fixture).length).toBe(4);
+            expect(missingRoom(table(fixture))).toBe('calc(6 * var(--ims-table-row-height) + 0px)');
         });
 
         it('marks a zebra table only while zebra is on', async () => {
@@ -748,6 +783,23 @@ describe('ImsTableDirective', () => {
             await settle(fixture);
             expect(missingRoom(table(fixture))).toBeNull();
             expect(table(fixture).style.getPropertyValue('--ims-table-missing-rows-height')).toBe('');
+        });
+
+        it('keeps room for the default number of rows when bound to null', async () => {
+            host.minRows.set(null);
+            await settle(fixture);
+            reportRowSizes();
+
+            expect(missingRoom(table(fixture))).toBe('calc(8 * 40px + 0px)');
+        });
+
+        it('counts an expandable row once, without its body', async () => {
+            const expandableFixture = TestBed.createComponent(MinRowsExpandableHost);
+            await settle(expandableFixture);
+
+            expect(missingRoom(table(expandableFixture))).toBe('calc(3 * var(--ims-table-row-height) + 0px)');
+            expect(missingRoom(minRowsGrid(expandableFixture))).toBe('calc(3 * var(--ims-table-row-height) + 0px)');
+            expandableFixture.destroy();
         });
 
         it('keeps no room around a virtual viewport', async () => {
