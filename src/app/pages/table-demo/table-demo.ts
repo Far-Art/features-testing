@@ -123,6 +123,10 @@ export class TableDemo {
     ];
     readonly variation = signal<ImsTableVariation>('default');
 
+    /** The disabled rows example. */
+    readonly tableDisabled = signal(false);
+    readonly disabledDemoSelectedId = signal<number | null>(2);
+
     readonly nativeOpenedId = signal<number | null>(null);
     readonly gridSelectedId = signal<number | null>(3);
     readonly gridOpenedId = signal<number | null>(null);
@@ -208,6 +212,10 @@ export class TableDemo {
 
     onZebraChange(event: Event): void {
         this.zebra.set((event.target as HTMLInputElement).checked);
+    }
+
+    onDisabledChange(event: Event): void {
+        this.tableDisabled.set((event.target as HTMLInputElement).checked);
     }
 
     onFillInput(event: Event): void {

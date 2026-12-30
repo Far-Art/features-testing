@@ -9,6 +9,8 @@ export interface ImsTableRowRef {
     readonly index: Signal<number | null>;
     /** What identifies the row in `imsTableSelected`, when the template binds it. */
     readonly imsTableRowValue: Signal<unknown>;
+    /** Whether the row, or its whole table, is disabled: no focus, keys or selection. */
+    readonly disabled: Signal<boolean>;
 
     /** Makes the row the table's tab stop (`0`), focusable by script only (`-1`), or not focusable (`null`). */
     setTabIndex(tabIndex: number | null): void;
@@ -27,12 +29,17 @@ export interface ImsTableRowRef {
 export interface ImsTableContext {
     /** Whether rows take focus, answer the keyboard, and emit their click outputs. */
     readonly imsTableInteractive: Signal<boolean>;
+    /** Whether every row is disabled. */
+    readonly imsTableDisabled: Signal<boolean>;
 
     /** Adds a row to keyboard navigation. */
     registerRow(row: ImsTableRowRef): void;
 
     /** Removes a row from keyboard navigation. */
     unregisterRow(row: ImsTableRowRef): void;
+
+    /** Works the tab stop out again once rendered, after a row was disabled or enabled. */
+    refreshTabStops(): void;
 
     /** Records that focus moved into `row`, making it the table's tab stop. */
     activateRow(row: ImsTableRowRef): void;

@@ -3,6 +3,7 @@ import {
     booleanAttribute,
     computed,
     contentChildren,
+    DestroyRef,
     Directive,
     effect,
     ElementRef,
@@ -32,6 +33,8 @@ export type ImsTableVariation = 'default' | 'dark' | 'dark-gradient' | 'light';
 
 /** Keys that move focus between rows. Enter and Space belong to the row itself. */
 const NAVIGATION_KEYS: ReadonlySet<string> = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp']);
+/** Those that go on toward the last row when they land on a disabled one. The others go on toward the first. */
+const FORWARD_SEARCH_KEYS: ReadonlySet<string> = new Set(['ArrowDown', 'PageDown', 'Home']);
 /** Rows moved by PageUp/PageDown when the scrollport or the row cannot be measured. */
 const FALLBACK_PAGE_SIZE = 10;
 /** Renders to wait for a virtual row scrolled toward before giving up on focusing it. */
@@ -47,6 +50,16 @@ interface ImsTableRowDomain {
 
     /** The rendered row at a logical index, or `null` when it is not rendered. */
     rowAt(index: number): ImsTableRowRef | null;
+}
+
+/** A walk over the rows for one that can take focus. */
+interface ImsTableFocusSearch {
+    /** Logical index to look at first. */
+    readonly index: number;
+    /** `1` to go on toward the last row, `-1` toward the first. */
+    readonly step: number;
+    /** Whether it already came to an end of the table and turned back, which it does once. */
+    readonly turned: boolean;
 }
 
 /** A virtual viewport's rows: the rendered window of a longer list. */
@@ -68,11 +81,14 @@ interface ImsTableVirtualDomain extends ImsTableRowDomain {
     host: {
         'class': 'ims-table-new',
         '[class.ims-table-new--interactive]': 'imsTableInteractive()',
+        '[class.ims-table-new--disabled]': 'imsTableDisabled()',
         '[class.ims-table-new--zebra]': 'imsTableZebra()',
         '[class.ims-table-new--dark]': 'imsTableVariation() === "dark"',
         '[class.ims-table-new--dark-gradient]': 'imsTableVariation() === "dark-gradient"',
         '[class.ims-table-new--light]': 'imsTableVariation() === "light"',
-        '[attr.role]': 'role()'
+        '[attr.role]': 'role()',
+        // Only a `grid` may carry it. The rows say it for themselves either way.
+        '[attr.aria-disabled]': '(imsTableInteractive() && imsTableDisabled()) || null'
     }
 })
 /**
@@ -86,7 +102,7 @@ interface ImsTableVirtualDomain extends ImsTableRowDomain {
  * Rows take part by carrying `ims-table-row`. In interactive mode the table is a
  * single tab stop: the active row has `tabindex="0"` and every other row `-1`.
  * Arrow keys, Home/End and PageUp/PageDown move between rows; Enter and Space
- * are handled by the row itself.
+ * are handled by the row itself. Disabled rows are passed over.
  *
  * Inside an `ims-grid`, a `cdk-virtual-scroll-viewport` holding the rows is
  * supported: the active row is tracked by its data index, and moving past the
@@ -99,6 +115,12 @@ interface ImsTableVirtualDomain extends ImsTableRowDomain {
 export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
     /** Makes rows focusable, keyboard navigable, and emit `rowClick` and `rowDblclick`. */
     readonly imsTableInteractive = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
+    /**
+     * Disables every row: they look disabled, and in an interactive table cannot
+     * be focused, clicked or selected. `imsTableRowDisabled` disables one row.
+     * The selection stays, and so do sort headers and controls in cells.
+     */
+    readonly imsTableDisabled = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
     /**
      * The `imsTableRowValue` of the selected row, or `null` when none is or the
      * selected row has no value. A click or Space on an interactive row writes it.
@@ -160,14 +182,22 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
     private activeRow: ImsTableRowRef | null = null;
     /** The tab stop inside a virtual viewport, tracked by data index because row elements are recycled. */
     private activeIndex = -1;
-    private pendingFocusIndex: number | null = null;
+    /** The virtual row being scrolled to, to be focused once it renders. */
+    private pendingFocus: ImsTableFocusSearch | null = null;
     private pendingFocusRenders = 0;
     private tabStopsDirty = false;
     private flushScheduled = false;
+    private destroyed = false;
 
     constructor() {
+        inject(DestroyRef).onDestroy(() => {
+            this.destroyed = true;
+            this.pendingFocus = null;
+        });
+
         effect(() => {
             this.imsTableInteractive();
+            this.imsTableDisabled();
             // Until a row has had focus, Tab enters at the selected one.
             this.imsTableSelected();
             this.markTabStopsDirty();
@@ -226,8 +256,12 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
         this.markTabStopsDirty();
     }
 
+    refreshTabStops(): void {
+        this.markTabStopsDirty();
+    }
+
     activateRow(row: ImsTableRowRef): void {
-        this.pendingFocusIndex = null;
+        this.pendingFocus = null;
         this.setActiveRow(row);
         this.syncTabStops();
     }
@@ -265,18 +299,22 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
             return false;
         }
 
-        const target = clamp(this.resolveTargetIndex(event.key, current, domain.count, row), 0, domain.count - 1);
-        if (target === current) {
-            // Still handled: at the first or last row the key does nothing, and
+        const target = findFocusable(domain, {
+            index: clamp(this.resolveTargetIndex(event.key, current, domain.count, row), 0, domain.count - 1),
+            step: FORWARD_SEARCH_KEYS.has(event.key) ? 1 : -1,
+            turned: false
+        });
+        if (!target || target.index === current) {
+            // Still handled: with no row to move to the key does nothing, and
             // must not fall through to scrolling the page instead.
             return true;
         }
 
-        const targetRow = domain.rowAt(target);
+        const targetRow = domain.rowAt(target.index);
         if (targetRow) {
             this.focusRow(targetRow);
         } else if (viewport && virtualDomain) {
-            this.revealVirtualIndex(viewport, virtualDomain, target);
+            this.revealVirtualRow(viewport, virtualDomain, target);
         }
 
         return true;
@@ -330,16 +368,21 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
     }
 
     /**
-     * Scrolls a virtual viewport until the row at `index` is rendered, then
+     * Scrolls a virtual viewport until the row at `target` is rendered, then
      * leaves focusing it to the next render.
      *
      * The viewport only re-measures on a scroll event, which arrives a frame
      * later — and never, in a hidden tab. `checkViewportSize()` makes it read the
      * new offset now, so the range is already updated when this returns.
      */
-    private revealVirtualIndex(viewport: CdkVirtualScrollViewport, domain: ImsTableVirtualDomain, index: number): void {
+    private revealVirtualRow(
+        viewport: CdkVirtualScrollViewport,
+        domain: ImsTableVirtualDomain,
+        target: ImsTableFocusSearch
+    ): void {
+        const index = target.index;
         this.activeIndex = index;
-        this.pendingFocusIndex = index;
+        this.pendingFocus = target;
         this.pendingFocusRenders = 0;
         this.scheduleFlush();
 
@@ -363,6 +406,25 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
         viewport.checkViewportSize();
     }
 
+    /**
+     * Scrolls on from inside a render hook, once that render is over. Until then
+     * the viewport still counts its own last update as pending, and drops a new
+     * range without rendering it.
+     */
+    private revealAfterRender(
+        viewport: CdkVirtualScrollViewport,
+        domain: ImsTableVirtualDomain,
+        target: ImsTableFocusSearch
+    ): void {
+        this.pendingFocus = target;
+        void Promise.resolve().then(() => {
+            // Something else may have taken focus, or the table be gone.
+            if (this.pendingFocus === target) {
+                this.revealVirtualRow(viewport, domain, target);
+            }
+        });
+    }
+
     private markTabStopsDirty(): void {
         this.tabStopsDirty = true;
         this.scheduleFlush();
@@ -377,7 +439,9 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
      * every-render hook has changed name.
      */
     private scheduleFlush(): void {
-        if (this.flushScheduled) {
+        // Rows written straight into the table's own view unregister after it is
+        // destroyed, when a render can no longer be waited for.
+        if (this.flushScheduled || this.destroyed) {
             return;
         }
 
@@ -392,8 +456,8 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
     }
 
     private flushAfterRender(): void {
-        if (this.pendingFocusIndex !== null) {
-            this.flushPendingFocus(this.pendingFocusIndex);
+        if (this.pendingFocus) {
+            this.flushPendingFocus(this.pendingFocus);
         }
 
         if (this.tabStopsDirty) {
@@ -402,18 +466,26 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
         }
     }
 
-    private flushPendingFocus(index: number): void {
+    private flushPendingFocus(pending: ImsTableFocusSearch): void {
         const viewport = this.viewport();
-        const row = viewport ? this.virtualDomain(viewport).rowAt(index) : null;
-        if (row) {
-            this.pendingFocusIndex = null;
-            this.focusRow(row);
+        const domain = viewport ? this.virtualDomain(viewport) : null;
+        if (viewport && domain?.rowAt(pending.index)) {
+            this.pendingFocus = null;
+            // Whether a row is disabled is known only once it renders. When this
+            // one is, go on from it, which can lead out of the window again.
+            const target = findFocusable(domain, pending);
+            const row = target && domain.rowAt(target.index);
+            if (row) {
+                this.focusRow(row);
+            } else if (target) {
+                this.revealAfterRender(viewport, domain, target);
+            }
             return;
         }
 
         this.pendingFocusRenders += 1;
         if (!viewport || this.pendingFocusRenders >= PENDING_FOCUS_RENDER_LIMIT) {
-            this.pendingFocusIndex = null;
+            this.pendingFocus = null;
             return;
         }
 
@@ -422,7 +494,12 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
         this.scheduleFlush();
     }
 
-    /** Gives the tab stop `tabindex="0"`, every other row `-1`, or clears both when not interactive. */
+    /**
+     * Gives the tab stop `tabindex="0"` and every other row `-1`. Clears both on
+     * a disabled row, which not even a click may focus, and on every row when
+     * the table is not interactive. The controls in those rows are the page's to
+     * disable: they stay in the tab order, or only the pointer could reach them.
+     */
     private syncTabStops(): void {
         const rows = this.connectedRows();
         const viewport = this.viewport();
@@ -430,7 +507,7 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
             this.syncVirtualRowIndexes(viewport);
         }
 
-        if (!this.imsTableInteractive()) {
+        if (!this.imsTableInteractive() || this.imsTableDisabled()) {
             for (const row of rows) {
                 row.setTabIndex(null);
                 row.setContentTabbable(true);
@@ -438,10 +515,20 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
             return;
         }
 
-        const tabStop = this.resolveTabStop(rows, viewport);
+        const active = this.renderedActiveRow(rows, viewport);
+        const tabStop = this.resolveTabStop(rows, viewport, active);
+        // A row disabled while it has focus would drop it to the page, and the
+        // keyboard user's place with it.
+        const focused = this.hostElement.ownerDocument.activeElement;
+        const handFocusOver = !this.pendingFocus && active?.disabled() && active.element === focused;
         for (const row of rows) {
-            row.setTabIndex(row === tabStop ? 0 : -1);
-            row.setContentTabbable(row === tabStop);
+            const disabled = row.disabled();
+            row.setTabIndex(disabled ? null : row === tabStop ? 0 : -1);
+            row.setContentTabbable(disabled || row === tabStop);
+        }
+
+        if (handFocusOver) {
+            tabStop?.element.focus();
         }
     }
 
@@ -461,22 +548,43 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
         }
     }
 
-    /**
-     * The row Tab lands on: the active one while it is rendered, else the first
-     * selected row, else the first row.
-     */
-    private resolveTabStop(rows: readonly ImsTableRowRef[], viewport: CdkVirtualScrollViewport | null): ImsTableRowRef | null {
+    /** The row that last had focus, or `null` before there is one and while it is not rendered. */
+    private renderedActiveRow(
+        rows: readonly ImsTableRowRef[],
+        viewport: CdkVirtualScrollViewport | null
+    ): ImsTableRowRef | null {
         if (viewport) {
-            const domain = this.virtualDomain(viewport);
-            return domain.rowAt(this.activeIndex) ?? domain.rendered.find(isSelectedRow) ?? domain.rendered[0] ?? null;
+            return this.virtualDomain(viewport).rowAt(this.activeIndex);
         }
 
-        if (this.activeRow && rows.includes(this.activeRow)) {
-            return this.activeRow;
+        return this.activeRow && rows.includes(this.activeRow) ? this.activeRow : null;
+    }
+
+    /**
+     * The row Tab lands on: the active one, or the nearest to it when it is
+     * disabled, else the first selected row, else the first row. Never a
+     * disabled one.
+     */
+    private resolveTabStop(
+        rows: readonly ImsTableRowRef[],
+        viewport: CdkVirtualScrollViewport | null,
+        active: ImsTableRowRef | null
+    ): ImsTableRowRef | null {
+        if (active && !active.disabled()) {
+            return active;
         }
 
-        const ordered = sortByDocumentOrder(rows);
-        return ordered.find(isSelectedRow) ?? ordered[0] ?? null;
+        const ordered = viewport ? this.virtualDomain(viewport).rendered : sortByDocumentOrder(rows);
+        if (active) {
+            const focusable = (row: ImsTableRowRef): boolean => !row.disabled() && isVisibleRow(row);
+            const position = ordered.indexOf(active);
+            return ordered.slice(position + 1).find(focusable)
+                ?? ordered.slice(0, position).reverse().find(focusable)
+                ?? null;
+        }
+
+        const enabled = ordered.filter((row) => !row.disabled());
+        return enabled.find(isSelectedRow) ?? enabled[0] ?? null;
     }
 
     /**
@@ -584,6 +692,22 @@ function warnMissingRowIndex(): void {
 
 function clamp(value: number, min: number, max: number): number {
     return Math.min(Math.max(value, min), max);
+}
+
+/**
+ * The first row from `search.index` on that is not disabled, looking the other
+ * way when there is none up to the end. A virtual row that is not rendered
+ * counts as found, since only rendering it tells whether it is disabled.
+ */
+function findFocusable(domain: ImsTableRowDomain, search: ImsTableFocusSearch): ImsTableFocusSearch | null {
+    const {step, turned} = search;
+    for (let index = search.index; index >= 0 && index < domain.count; index += step) {
+        if (!domain.rowAt(index)?.disabled()) {
+            return {index, step, turned};
+        }
+    }
+
+    return turned ? null : findFocusable(domain, {index: search.index - step, step: -step, turned: true});
 }
 
 /** What identifies a row that has no `imsTableRowValue`. */

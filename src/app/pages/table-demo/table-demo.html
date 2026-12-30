@@ -219,6 +219,59 @@
 
 <section class="table-demo">
     <div class="table-demo__description">
+        <h2>שורות מושבתות</h2>
+        <p>
+            <code>imsTableRowDisabled</code> משבית שורה אחת, ו-<code>imsTableDisabled</code> את כל הטבלה. שורה מושבתת
+            אינה נבחרת ואינה מקבלת פוקוס, והחצים מדלגים עליה. שורה שכבר נבחרה נשארת מסומנת גם כשהיא מושבתת.
+        </p>
+    </div>
+
+    <div class="table-demo__toolbar">
+        <label class="table-demo__color" for="table-demo-disabled">
+            <input id="table-demo-disabled" type="checkbox" [checked]="tableDisabled()" (change)="onDisabledChange($event)">
+            <span>השבתת הטבלה (<code dir="ltr">imsTableDisabled</code>)</span>
+        </label>
+    </div>
+
+    <ims-grid
+        ims-table
+        [imsTableMinRows]="0"
+        [imsTableVariation]="variation()"
+        imsTableInteractive
+        [imsTableDisabled]="tableDisabled()"
+        [(imsTableSelected)]="disabledDemoSelectedId"
+        aria-label="פוליסות עם שורות מושבתות"
+    >
+        <ims-grid-header>
+            <ims-grid-cell>מספר פוליסה</ims-grid-cell>
+            <ims-grid-cell>שם לקוח</ims-grid-cell>
+            <ims-grid-cell>סטטוס</ims-grid-cell>
+            <ims-grid-cell class="ims-table-new__cell--numeric">פרמיה חודשית</ims-grid-cell>
+        </ims-grid-header>
+
+        @for (policy of policies; track policy.id) {
+            <ims-grid-row
+                ims-table-row
+                [imsTableRowValue]="policy.id"
+                [imsTableRowDisabled]="policy.status !== 'active'"
+                (rowClick)="onRowClick(policy, $event)"
+            >
+                <ims-grid-cell><span dir="ltr">{{ policy.policyNumber }}</span></ims-grid-cell>
+                <ims-grid-cell>{{ policy.customerName }}</ims-grid-cell>
+                <ims-grid-cell>{{ statusLabels[policy.status] }}</ims-grid-cell>
+                <ims-grid-cell class="ims-table-new__cell--numeric">₪ {{ policy.premium | number: '1.2-2' }}</ims-grid-cell>
+            </ims-grid-row>
+        }
+
+        <ims-grid-footer>
+            <ims-grid-cell span="1 / 4">סה״כ {{ policies.length }} פוליסות</ims-grid-cell>
+            <ims-grid-cell span="4 / 5" class="ims-table-new__cell--numeric">₪ {{ totalPremium | number: '1.2-2' }}</ims-grid-cell>
+        </ims-grid-footer>
+    </ims-grid>
+</section>
+
+<section class="table-demo">
+    <div class="table-demo__description">
         <h2>ims-grid אינטראקטיבי עם מיון</h2>
         <p>
             אותו מראה ואותה מקלדת על <code>ims-grid</code>. כותרות המיון נשארות עצירות Tab משלהן

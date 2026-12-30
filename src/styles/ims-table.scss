@@ -81,6 +81,9 @@ $variations: '.ims-table-new--dark, .ims-table-new--dark-gradient, .ims-table-ne
     // The stripe on every other row of an `imsTableZebra` table. Lighter than the
     // hover layer, and drawn beneath it, so a hovered stripe still darkens.
     --ims-table-stripe-layer: color-mix(in srgb, var(--ims-color-neutral-600) 4%, transparent);
+    // A disabled row, in place of its own fill, text colour and accent.
+    --ims-table-disabled-fill: var(--ims-color-surface-subtle);
+    --ims-table-disabled-color: var(--ims-color-on-surface-disabled);
     --ims-table-header-fill: var(--ims-color-surface-subtle);
     --ims-table-header-color: var(--ims-color-on-surface);
     // These have no value at rest: each falls back, where it is used, to the
@@ -161,6 +164,12 @@ $variations: '.ims-table-new--dark, .ims-table-new--dark-gradient, .ims-table-ne
     --ims-table-footer-fill: var(--ims-color-interactive-subtle);
     --ims-table-footer-line: var(--ims-color-primary-200);
     --ims-table-border: var(--ims-color-primary-200);
+}
+
+// The footer sums rows that are all disabled. The header keeps its look: its
+// sort headers still work.
+:where(.ims-table-new--disabled) {
+    --ims-table-footer-color: var(--ims-table-disabled-color);
 }
 
 .ims-table-new {
@@ -532,6 +541,48 @@ ims-grid-row[role='row'].ims-table-new__row--interactive:focus-visible:not([aria
 :where(table.ims-table-new > tbody > tr, ims-grid-row[role='row']).ims-danger {
     --ims-table-row-fill: var(--ims-color-status-danger-subtle);
     --ims-table-row-accent: var(--ims-color-status-danger);
+}
+
+// Disabled rows: one by one (`imsTableRowDisabled`) or the whole table
+// (`imsTableDisabled`), whose rows need no `ims-table-row` for it. A table nested
+// in a cell of a disabled one is not disabled with it.
+//
+// Painted on the row rather than by repointing its slots, which would reach the
+// rows nested inside it, and over its fill and preset, so that every disabled
+// row looks the same. Hover and focus have no layer here.
+$disabled-table-row: 'table.ims-table-new > tbody > tr:is(.ims-table-new__row--disabled, .ims-table-new--disabled > tbody > *)';
+$disabled-grid-row: "ims-grid-row[role='row']:is(.ims-table-new__row--disabled, .ims-table-new--disabled *:not(.ims-table-new--disabled .ims-table-new *))";
+
+#{$disabled-table-row},
+#{$disabled-grid-row} {
+    background-color: var(--ims-table-disabled-fill);
+    background-image:
+        linear-gradient(var(--ims-table-row-state-paint), var(--ims-table-row-state-paint)),
+        linear-gradient(var(--ims-table-row-stripe-paint), var(--ims-table-row-stripe-paint));
+    color: var(--ims-table-disabled-color);
+
+    // Still told apart, without the accent.
+    &:is([aria-selected='true'], .ims-selected) {
+        --ims-table-row-state-paint: color-mix(in srgb, var(--ims-table-disabled-color) 15%, transparent);
+    }
+
+    &.ims-active {
+        --ims-table-row-state-paint: color-mix(in srgb, var(--ims-table-disabled-color) 25%, transparent);
+    }
+}
+
+#{$disabled-table-row} > :first-child::before,
+#{$disabled-grid-row}::before {
+    background: var(--ims-table-disabled-color);
+}
+
+.ims-table-new--interactive .ims-table-new__row--disabled {
+    cursor: not-allowed;
+}
+
+// The room a short table keeps below its rows.
+.ims-table-new--disabled {
+    background: var(--ims-table-disabled-fill);
 }
 
 // Amounts, counts and dates: digits of equal width, lined up on one edge: the

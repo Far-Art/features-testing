@@ -10,7 +10,7 @@ change explicitly replaces it.
 | File | Purpose |
 | --- | --- |
 | `ims-table.directive.ts` | `ImsTableDirective` on `table[ims-table]` and `ims-grid[ims-table]`: the host class, roles, tab stops, selection, keyboard navigation, virtual-viewport support. |
-| `ims-table-row.directive.ts` | `ImsTableRowDirective` on `tr[ims-table-row]` and `ims-grid-row[ims-table-row]`: `rowClick`, `rowDblclick`, the selected mark, click filtering, Enter and Space. |
+| `ims-table-row.directive.ts` | `ImsTableRowDirective` on `tr[ims-table-row]` and `ims-grid-row[ims-table-row]`: `rowClick`, `rowDblclick`, the selected mark, the disabled state, click filtering, Enter and Space. |
 | `ims-table-min-rows.ts` | Measures the room `imsTableMinRows` keeps. |
 | `ims-table.tokens.ts` | `IMS_TABLE_CONTEXT`, and the contracts between the table, its rows, and `ims-grid`. |
 | `index.ts` | Public API barrel. |
@@ -190,6 +190,44 @@ together with `imsTableRowValue`.
 Without `imsTableInteractive` nothing is marked, and a bound
 `imsTableSelected` is left alone.
 
+### Disabled
+
+```html
+<table ims-table imsTableInteractive [imsTableDisabled]="saving()">
+    …
+    <tr ims-table-row [imsTableRowDisabled]="policy.cancelled">…</tr>
+```
+
+`imsTableRowDisabled` disables one row, `imsTableDisabled` all of them. A
+disabled row:
+
+- is painted with `--ims-table-disabled-fill` and `--ims-table-disabled-color`,
+  over its own fill or preset, and does not answer hover. This works in a table
+  that is not interactive too.
+- cannot be focused or selected, and emits neither `rowClick` nor `rowDblclick`.
+- is passed over by the keyboard: a key that would land on it goes on to the next
+  row in the same direction, or stays when there is none. A disabled first row is
+  not the tab stop either.
+- gets `aria-disabled="true"`. So does an interactive table disabled as a whole.
+
+What disabling leaves alone:
+
+- **The selection.** A selected row that becomes disabled stays selected, in grey,
+  and `imsTableSelected` can still select a disabled row. Clear it in the page if
+  the row should no longer count.
+- **Controls in the row.** Disable a button or an input in the cell itself. One
+  left enabled can be clicked, and stays in the tab order so the keyboard can
+  reach it too.
+- **The header.** Sort headers still sort.
+- **Rows nested inside the row**, which have an `imsTableRowDisabled` of their own.
+
+A row disabled while it has focus hands it to the nearest enabled row. With the
+whole table disabled there is none, and focus is lost.
+
+A row without `ims-table-row` has no `imsTableRowDisabled`, but `imsTableDisabled`
+paints it as well. In a virtual viewport, a row off screen is known to be disabled
+only once it renders, so the keyboard scrolls to it first and then goes on.
+
 ### Why outputs, not native events
 
 Native `click` and `dblclick` on a row do not cover:
@@ -214,9 +252,9 @@ press still selects text.
 
 | Key | Effect |
 | --- | --- |
-| Tab | Enters the table at the active row: the last focused, else the first selected, else the first. |
+| Tab | Enters the table at the active row: the last focused, else the first selected, else the first. Never a disabled one. |
 | Tab again | The active row's own controls, then out of the table. |
-| ↑ / ↓ | Previous or next row. Stops at either end. |
+| ↑ / ↓ | Previous or next row that is not [disabled](#disabled). Stops at either end. |
 | Home / End | First or last row. |
 | PageUp / PageDown | One visible page of rows. |
 | Space | Selects the row, then `rowClick` |
@@ -329,6 +367,8 @@ so any rule on the table wins.
 | `--ims-table-row-accent` | `--ims-color-interactive` | Selection bar, selected, active and focused tints, focus lines |
 | `--ims-table-hover-layer` | neutral-600 at 7% | Hover layer |
 | `--ims-table-stripe-layer` | neutral-600 at 4% | Stripe layer of an `imsTableZebra` table |
+| `--ims-table-disabled-fill` | `--ims-color-surface-subtle` | Background of a disabled row |
+| `--ims-table-disabled-color` | `--ims-color-on-surface-disabled` | Text, selected tint and selection bar of a disabled row, and the footer text of a disabled table |
 | `--ims-table-header-fill` | `--ims-color-surface-subtle` | Header band. A color or a gradient. |
 | `--ims-table-header-cell-fill` | none | One header cell's own background, over the band. A color or a gradient. Not inherited. |
 | `--ims-table-header-color` | `--ims-color-on-surface` | Header text |
@@ -394,6 +434,7 @@ background, gradients included, on a native table and on an `ims-grid`:
 | Hover | `:hover` | `--ims-table-hover-layer`, on every row as a reading aid |
 | Selected | `aria-selected="true"` or `.ims-selected`; a clicked row gets both | Accent at 10%, plus a 3px bar on the start edge |
 | Active | `.ims-active` | Accent at 20%, no bar. Emphasis the call site asks for, with no ARIA meaning. |
+| Disabled | `imsTableRowDisabled`, or `imsTableDisabled` for every row | Grey fill and text, no hover or focus. A selected row keeps its tint and bar, in grey. |
 | Focused | `:focus-visible` | Accent at 8%, a 1px accent line along the top and bottom edges, and a 3px bar half the row's height. On a selected or active row the tints add up, and a selected row keeps its full bar. |
 
 Selected and active together take the stronger tint and the bar.

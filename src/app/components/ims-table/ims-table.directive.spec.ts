@@ -140,7 +140,12 @@ class GridTableHost {
                 <ims-grid-cell width="5rem">#</ims-grid-cell>
             </ims-grid-header>
             <cdk-virtual-scroll-viewport itemSize="32" minBufferPx="0" maxBufferPx="0">
-                <ims-grid-row [ims-table-row]="i" *cdkVirtualFor="let item of items; let i = index" [attr.data-row]="item">
+                <ims-grid-row
+                    [ims-table-row]="i"
+                    *cdkVirtualFor="let item of items; let i = index"
+                    [imsTableRowDisabled]="disabled()(item)"
+                    [attr.data-row]="item"
+                >
                     <ims-grid-cell>{{ item }}</ims-grid-cell>
                 </ims-grid-row>
             </cdk-virtual-scroll-viewport>
@@ -152,6 +157,59 @@ class GridTableHost {
 })
 class VirtualTableHost {
     readonly items = Array.from({length: 100}, (_, index) => index);
+    readonly disabled = signal<(item: number) => boolean>(() => false);
+}
+
+@Component({
+    imports: [ImsTableDirective, ImsTableRowDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        <table ims-table [imsTableInteractive]="interactive()" [imsTableDisabled]="tableDisabled()" [(imsTableSelected)]="selected">
+            <tbody>
+                @for (name of rows; track name) {
+                    <tr
+                        ims-table-row
+                        [imsTableRowValue]="name"
+                        [imsTableRowDisabled]="disabledRows().includes(name)"
+                        [attr.data-row]="name"
+                        (rowClick)="events.push('click ' + name)"
+                        (rowDblclick)="events.push('dblclick ' + name)"
+                    >
+                        <td class="name">{{ name }}</td>
+                        <td><button type="button" class="action">Open</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    `
+})
+class DisabledTableHost {
+    readonly interactive = signal(true);
+    readonly tableDisabled = signal(false);
+    readonly rows = ['a', 'b', 'c', 'd', 'e'];
+    readonly disabledRows = signal<readonly string[]>(['a', 'c', 'e']);
+    readonly selected = signal<string | null>(null);
+    readonly events: string[] = [];
+}
+
+/** Rows written straight into the table's own view, one nested in the other. */
+@Component({
+    imports: [ImsGrid, ImsGridCell, ImsGridRow, ImsTableDirective, ImsTableRowDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        <ims-grid ims-table imsTableInteractive>
+            <ims-grid-row ims-table-row imsTableRowDisabled data-row="outer" (rowClick)="clicks.push('outer')">
+                <ims-grid-cell>
+                    <ims-grid-row ims-table-row data-row="inner" (rowClick)="clicks.push('inner')">
+                        <ims-grid-cell class="inner-cell">inner</ims-grid-cell>
+                    </ims-grid-row>
+                </ims-grid-cell>
+            </ims-grid-row>
+        </ims-grid>
+    `
+})
+class DisabledNestedHost {
+    readonly clicks: string[] = [];
 }
 
 @Component({
@@ -690,6 +748,163 @@ describe('ImsTableDirective', () => {
         });
     });
 
+    describe('with disabled rows', () => {
+        let fixture: ComponentFixture<DisabledTableHost>;
+        let host: DisabledTableHost;
+
+        beforeEach(async () => {
+            await TestBed.configureTestingModule({imports: [DisabledTableHost]}).compileComponents();
+            fixture = TestBed.createComponent(DisabledTableHost);
+            host = fixture.componentInstance;
+            document.body.append(fixture.nativeElement);
+            await settle(fixture);
+        });
+
+        afterEach(() => fixture.destroy());
+
+        it('marks a disabled row with its class and aria-disabled, and makes it no longer interactive', () => {
+            expect(disabledRows(fixture)).toEqual(['a', 'c', 'e']);
+            expect(rows(fixture).map((element) => element.getAttribute('aria-disabled'))).toEqual(['true', null, 'true', null, 'true']);
+            expect(row(fixture, 'a').classList).not.toContain('ims-table-new__row--interactive');
+            expect(row(fixture, 'b').classList).toContain('ims-table-new__row--interactive');
+        });
+
+        it('starts the tab stop on the first enabled row and leaves disabled ones unfocusable', () => {
+            expect(rowTabIndexes(fixture)).toEqual([null, '0', null, '-1', null]);
+        });
+
+        it('passes over disabled rows with every navigation key', () => {
+            row(fixture, 'b').focus();
+
+            // Without layout a page is ten rows, so PageDown and PageUp aim at the disabled ends.
+            const path = ['ArrowDown', 'ArrowUp', 'End', 'Home', 'PageDown', 'PageUp'].map((key) => {
+                pressKey(key);
+                return focusedRow();
+            });
+
+            expect(path).toEqual(['d', 'b', 'd', 'b', 'd', 'b']);
+        });
+
+        it('stays on the row, and still handles the key, when only disabled rows are left that way', () => {
+            row(fixture, 'b').focus();
+            expect(pressKey('ArrowUp').defaultPrevented).toBe(true);
+            expect(focusedRow()).toBe('b');
+
+            row(fixture, 'd').focus();
+            expect(pressKey('ArrowDown').defaultPrevented).toBe(true);
+            expect(focusedRow()).toBe('d');
+        });
+
+        it('selects and emits nothing for a click or double-click on a disabled row', async () => {
+            cell(fixture, 'a').click();
+            cell(fixture, 'a').dispatchEvent(new MouseEvent('dblclick', {bubbles: true}));
+            await settle(fixture);
+
+            expect(host.events).toEqual([]);
+            expect(host.selected()).toBeNull();
+
+            cell(fixture, 'b').click();
+            await settle(fixture);
+
+            expect(host.events).toEqual(['click b']);
+            expect(host.selected()).toBe('b');
+        });
+
+        it('keeps the controls of a disabled row in the tab order', () => {
+            expect(actionTabIndexes(fixture)).toEqual([null, null, null, '-1', null]);
+        });
+
+        it('keeps a selected row selected when it is disabled', async () => {
+            host.selected.set('b');
+            host.disabledRows.set(['b']);
+            await settle(fixture);
+
+            expect(selectedRows(fixture)).toEqual(['b']);
+            expect(row(fixture, 'b').getAttribute('aria-selected')).toBe('true');
+            expect(host.selected()).toBe('b');
+            // Tab enters at the first enabled row rather than at the selected one.
+            expect(rowTabIndexes(fixture)).toEqual(['0', null, '-1', '-1', '-1']);
+        });
+
+        it('hands focus to the nearest enabled row, the next one first, when the focused row is disabled', async () => {
+            row(fixture, 'b').focus();
+            host.disabledRows.set(['a', 'b', 'c']);
+            await settle(fixture);
+            expect(focusedRow()).toBe('d');
+
+            host.disabledRows.set(['a', 'c', 'd', 'e']);
+            await settle(fixture);
+            expect(focusedRow()).toBe('b');
+        });
+
+        it('does not take focus when the active row is disabled while focus is elsewhere', async () => {
+            row(fixture, 'b').focus();
+            row(fixture, 'b').blur();
+            host.disabledRows.set(['a', 'b', 'c']);
+            await settle(fixture);
+
+            expect(document.activeElement).toBe(document.body);
+            expect(rowTabIndexes(fixture)).toEqual([null, null, null, '0', '-1']);
+        });
+
+        it('disables every row with imsTableDisabled, and enables them again', async () => {
+            host.tableDisabled.set(true);
+            await settle(fixture);
+
+            expect(table(fixture).classList).toContain('ims-table-new--disabled');
+            expect(table(fixture).getAttribute('aria-disabled')).toBe('true');
+            expect(disabledRows(fixture)).toEqual(host.rows);
+            expect(rowTabIndexes(fixture)).toEqual([null, null, null, null, null]);
+            cell(fixture, 'b').click();
+            expect(host.events).toEqual([]);
+
+            host.tableDisabled.set(false);
+            await settle(fixture);
+
+            expect(table(fixture).hasAttribute('aria-disabled')).toBe(false);
+            expect(disabledRows(fixture)).toEqual(['a', 'c', 'e']);
+            expect(rowTabIndexes(fixture)).toEqual([null, '0', null, '-1', null]);
+        });
+
+        it('disables rows in a table that is not interactive, without aria-disabled on the table', async () => {
+            host.interactive.set(false);
+            await settle(fixture);
+            expect(disabledRows(fixture)).toEqual(['a', 'c', 'e']);
+
+            host.tableDisabled.set(true);
+            await settle(fixture);
+
+            expect(disabledRows(fixture)).toEqual(host.rows);
+            expect(row(fixture, 'b').getAttribute('aria-disabled')).toBe('true');
+            expect(table(fixture).hasAttribute('aria-disabled')).toBe(false);
+        });
+    });
+
+    describe('with rows written straight into its view', () => {
+        let fixture: ComponentFixture<DisabledNestedHost>;
+
+        beforeEach(async () => {
+            await TestBed.configureTestingModule({imports: [DisabledNestedHost]}).compileComponents();
+            fixture = TestBed.createComponent(DisabledNestedHost);
+            await settle(fixture);
+        });
+
+        it('leaves a row nested in a disabled one enabled', async () => {
+            (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.inner-cell')?.click();
+            await settle(fixture);
+
+            expect(fixture.componentInstance.clicks).toEqual(['inner']);
+            expect(disabledRows(fixture)).toEqual(['outer']);
+            expect(gridRow(fixture, 'outer').hasAttribute('tabindex')).toBe(false);
+            expect(gridRow(fixture, 'inner').getAttribute('tabindex')).toBe('0');
+            fixture.destroy();
+        });
+
+        it('is destroyed without an error', () => {
+            expect(() => fixture.destroy()).not.toThrow();
+        });
+    });
+
     describe('with imsTableMinRows', () => {
         let fixture: ComponentFixture<MinRowsHost>;
         let host: MinRowsHost;
@@ -1010,6 +1225,32 @@ describe('ImsTableDirective', () => {
             const grid = fixture.nativeElement.querySelector('ims-grid') as HTMLElement;
             expect(grid.querySelectorAll('ims-grid-row[tabindex="0"]').length).toBe(1);
         });
+
+        it('goes on through several windows of disabled rows, in either direction', async () => {
+            fixture.componentInstance.disabled.set((item) => item >= 1 && item <= 20);
+            await settle(fixture);
+            gridRow(fixture, '0').focus();
+
+            pressKey('ArrowDown');
+            await settleUntilFocused(fixture, '21');
+            expect(focusedRow()).toBe('21');
+
+            pressKey('ArrowUp');
+            await settleUntilFocused(fixture, '0');
+            expect(focusedRow()).toBe('0');
+        });
+
+        it('turns back to the last enabled row when the rows at the end are disabled', async () => {
+            fixture.componentInstance.disabled.set((item) => item > 90);
+            await settle(fixture);
+            gridRow(fixture, '0').focus();
+
+            pressKey('End');
+            await settleUntilFocused(fixture, '90');
+
+            expect(focusedRow()).toBe('90');
+            expect(document.activeElement?.getAttribute('tabindex')).toBe('0');
+        });
     });
 });
 
@@ -1020,6 +1261,13 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
     TestBed.inject(ApplicationRef).tick();
     await fixture.whenStable();
     fixture.detectChanges();
+}
+
+/** Settles until the row has focus, for a move that takes a render per window it crosses. Gives up after 30. */
+async function settleUntilFocused(fixture: ComponentFixture<unknown>, name: string): Promise<void> {
+    for (let attempt = 0; attempt < 30 && focusedRow() !== name; attempt += 1) {
+        await settle(fixture);
+    }
 }
 
 function pressKey(key: string, init: KeyboardEventInit = {}): KeyboardEvent {
@@ -1046,6 +1294,18 @@ function selectedRows(fixture: ComponentFixture<unknown>): (string | undefined)[
         (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.ims-selected'),
         (element) => element.dataset['row']
     );
+}
+
+/** Names of the rows that look disabled. */
+function disabledRows(fixture: ComponentFixture<unknown>): (string | undefined)[] {
+    return Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.ims-table-new__row--disabled'),
+        (element) => element.dataset['row']
+    );
+}
+
+function rowTabIndexes(fixture: ComponentFixture<unknown>): (string | null)[] {
+    return rows(fixture).map((element) => element.getAttribute('tabindex'));
 }
 
 function ariaSelected(fixture: ComponentFixture<unknown>): (string | null)[] {

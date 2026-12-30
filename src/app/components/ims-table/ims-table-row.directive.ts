@@ -1,4 +1,15 @@
-import {computed, DestroyRef, Directive, effect, ElementRef, inject, input, numberAttribute, output} from '@angular/core';
+import {
+    booleanAttribute,
+    computed,
+    DestroyRef,
+    Directive,
+    effect,
+    ElementRef,
+    inject,
+    input,
+    numberAttribute,
+    output
+} from '@angular/core';
 import {isSubmitShortcut} from '../../shared/ims-submit-shortcut';
 import {IMS_TABLE_CONTEXT, ImsTableRowRef} from './ims-table.tokens';
 
@@ -67,6 +78,8 @@ export type ImsTableRowTrigger = MouseEvent | KeyboardEvent;
         'class': 'ims-table-new__row',
         '[class.ims-table-new__row--interactive]': 'interactive()',
         '[class.ims-table-new__row--alternate]': 'alternate()',
+        '[class.ims-table-new__row--disabled]': 'disabled()',
+        '[attr.aria-disabled]': 'disabled() || null',
         // `undefined`, not `false`, which would strip an `ims-selected` the template wrote.
         '[class.ims-selected]': 'selected() || undefined',
         '(click)': 'onClick($event)',
@@ -95,6 +108,9 @@ export type ImsTableRowTrigger = MouseEvent | KeyboardEvent;
  * `ims-selected` and `aria-selected`, and the row selected before loses them.
  * A row whose template binds `aria-selected` is left to that binding.
  *
+ * With `imsTableRowDisabled` the row looks disabled, emits nothing, and cannot be
+ * selected or focused; the keyboard passes over it.
+ *
  * Inside a virtual viewport, bind the item's index to the attribute itself —
  * `[ims-table-row]="i"` with `let i = index` from `*cdkVirtualFor` — so the
  * table knows which item each recycled row element is showing.
@@ -114,6 +130,11 @@ export class ImsTableRowDirective implements ImsTableRowRef {
      * `null`, is still marked when clicked, and `imsTableSelected` is then `null`.
      */
     readonly imsTableRowValue = input<unknown>(null);
+    /**
+     * Disables this row alone; `imsTableDisabled` disables all of them. A row
+     * that was selected stays selected. Controls inside it are not disabled.
+     */
+    readonly imsTableRowDisabled = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
     /** Primary click on the row, or Space while the row has focus. */
     readonly rowClick = output<ImsTableRowTrigger>();
     /** Double-click on the row, or Enter while the row has focus. */
@@ -121,8 +142,12 @@ export class ImsTableRowDirective implements ImsTableRowRef {
 
     readonly element: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
     private readonly table = inject(IMS_TABLE_CONTEXT, {optional: true});
-    /** Whether the owning table is interactive. A row outside any table never is. */
-    readonly interactive = computed(() => this.table?.imsTableInteractive() ?? false);
+    /** Whether the row is disabled, by itself or with its whole table. */
+    readonly disabled = computed(() => this.imsTableRowDisabled() || (this.table?.imsTableDisabled() ?? false));
+    /** Whether the owning table is interactive. A row outside any table never is in one. */
+    private readonly inInteractiveTable = computed(() => this.table?.imsTableInteractive() ?? false);
+    /** Whether the row takes focus, clicks and keys: enabled, in an interactive table. */
+    readonly interactive = computed(() => this.inInteractiveTable() && !this.disabled());
     /**
      * Whether the bound item index is odd: the second, fourth, sixth item. A
      * zebra table stripes a virtual viewport's rows by this, since a row's
@@ -132,8 +157,8 @@ export class ImsTableRowDirective implements ImsTableRowRef {
         const index = this.index();
         return index !== null && index % 2 === 1;
     });
-    /** Whether the row is its interactive table's selected one. */
-    protected readonly selected = computed(() => this.interactive() && (this.table?.isRowSelected(this) ?? false));
+    /** Whether the row is its interactive table's selected one. Disabling a row does not deselect it. */
+    protected readonly selected = computed(() => this.inInteractiveTable() && (this.table?.isRowSelected(this) ?? false));
     /** Whether the row's `aria-selected` was written here rather than by the template. */
     private ownsAriaSelected = false;
     private contentTabbable = true;
@@ -144,7 +169,7 @@ export class ImsTableRowDirective implements ImsTableRowRef {
         // the rows of a table that never selects should not announce that they can be.
         effect((onCleanup) => {
             const selected = this.selected();
-            const selectable = this.interactive() && (this.imsTableRowValue() ?? null) !== null;
+            const selectable = this.inInteractiveTable() && (this.imsTableRowValue() ?? null) !== null;
             if (!selected && !selectable) {
                 return;
             }
@@ -164,6 +189,10 @@ export class ImsTableRowDirective implements ImsTableRowRef {
 
         table.registerRow(this);
         inject(DestroyRef).onDestroy(() => table.unregisterRow(this));
+        effect(() => {
+            this.imsTableRowDisabled();
+            table.refreshTabStops();
+        });
     }
 
     setTabIndex(tabIndex: number | null): void {
