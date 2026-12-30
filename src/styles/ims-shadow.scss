@@ -9,7 +9,7 @@
 //
 // It has to stay lighter than the element's border where the two touch. A shadow as
 // dark as the hairline or darker swallows it, and the bottom edge looks blurred. So
-// there is no dark contact layer under the edge, and the default opacity is low.
+// there is no dark contact layer under the edge, and the default opacity is moderate.
 
 @function shadow-color() {
     @return color-mix(in srgb, var(--ims-shadow-tint) calc(var(--ims-shadow-opacity) * 100%), transparent);
@@ -23,8 +23,9 @@
     // The shadow's colour. A mid grey rather than near-black, so the brand and status
     // colours work as tints at the same opacity.
     --ims-shadow-tint: var(--ims-color-neutral-500);
-    // Strength, 0 to 1. Much higher and the shadow starts to swallow a panel's border.
-    --ims-shadow-opacity: 0.22;
+    // Strength, 0 to 1. About the most a neutral panel on white can take: any higher
+    // and the shadow starts to swallow the panel's border.
+    --ims-shadow-opacity: 0.35;
 }
 
 .ims-shadow-small {
