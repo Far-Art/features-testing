@@ -109,12 +109,16 @@ ims-grid {
     ims-grid-cell {
         display: flex;
         align-items: center;
+        // Centers a cell that `imsTextTruncate` turns into a block, where
+        // `align-items` does nothing: an ellipsis needs a block, not a flex box.
+        align-content: center;
         min-width: 0;
         overflow: hidden;
         grid-column-end: span 1;
 
         &.ims-grid-cell-row-span {
             align-items: stretch;
+            align-content: normal;
         }
     }
 
