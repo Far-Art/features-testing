@@ -302,11 +302,12 @@ viewport for a table, not both.
 
 `imsTableMinRows` keeps room for that many rows when the table shows fewer, so
 nothing below it moves on a short last page, under a filter, or before the
-first rows load. The default is `10`, the default page size of `ims-pagination`
-(`IMS_PAGINATION_DEFAULT_PAGE_SIZE`).
+first rows load.
 
-- The default holds for every table, with or without pagination. Bind `0` on a
-  short table that should be only as tall as its rows.
+- A table without the input, or with `0`, is only as tall as its rows.
+- With no value, `<ims-grid ims-table imsTableMinRows>`, it is `10`, the default
+  page size of `ims-pagination` (`IMS_PAGINATION_DEFAULT_PAGE_SIZE`). So it is
+  when bound to `null` or `undefined`.
 - Bind the page size when it is another, as above.
 - The room is inside the frame, below the rows and above a footer. It is drawn
   by the stylesheet, not with empty rows, so it is not striped, counted, focused

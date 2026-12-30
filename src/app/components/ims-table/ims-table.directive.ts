@@ -133,11 +133,12 @@ export class ImsTableDirective<TSelected = unknown> implements ImsTableContext {
     readonly imsTableZebra = input<boolean, boolean | string | null | undefined>(false, {transform: booleanAttribute});
     /**
      * Rows the table keeps room for when it shows fewer, usually the page size,
-     * so that what is below it does not move on a page with fewer rows. By
-     * default that of `ims-pagination`, whether or not the table has one. `0`
-     * keeps no room. Not for a virtual viewport, which has a height of its own.
+     * so that what is below it does not move on a page with fewer rows. Without
+     * this input, or with `0`, it keeps no room. With no value it is the default
+     * page size of `ims-pagination`. Not for a virtual viewport, which has a
+     * height of its own.
      */
-    readonly imsTableMinRows = input<number, number | string | null | undefined>(IMS_PAGINATION_DEFAULT_PAGE_SIZE, {
+    readonly imsTableMinRows = input<number, number | string | null | undefined>(0, {
         transform: (value) => numberAttribute(value, IMS_PAGINATION_DEFAULT_PAGE_SIZE)
     });
     /**

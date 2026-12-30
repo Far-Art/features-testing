@@ -343,6 +343,21 @@ class MinRowsExpandableHost {
     readonly items = ['a', 'b'];
 }
 
+@Component({
+    imports: [ImsGrid, ImsGridCell, ImsGridRow, ImsTableDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        <table ims-table imsTableMinRows>
+            <tbody><tr><td>a</td></tr></tbody>
+        </table>
+
+        <ims-grid ims-table imsTableMinRows>
+            <ims-grid-row><ims-grid-cell>a</ims-grid-cell></ims-grid-row>
+        </ims-grid>
+    `
+})
+class MinRowsBareHost {}
+
 /** Every variation but the default, which has no class of its own. */
 const VARIATIONS: readonly ImsTableVariation[] = ['dark', 'dark-gradient', 'light'];
 
@@ -379,11 +394,11 @@ describe('ImsTableDirective', () => {
             expect(table(fixture).classList).toContain('ims-table');
         });
 
-        it('keeps room for 10 rows, the default page size of ims-pagination', async () => {
+        it('keeps no room for missing rows without imsTableMinRows', async () => {
             await settle(fixture);
 
             expect(rows(fixture).length).toBe(4);
-            expect(missingRoom(table(fixture))).toBe('calc(6 * var(--ims-table-row-height) + 0px)');
+            expect(missingRoom(table(fixture))).toBeNull();
         });
 
         it('marks a zebra table only while zebra is on', async () => {
@@ -1006,6 +1021,15 @@ describe('ImsTableDirective', () => {
             reportRowSizes();
 
             expect(missingRoom(table(fixture))).toBe('calc(8 * 40px + 0px)');
+        });
+
+        it('keeps room for 10 rows, the default page size of ims-pagination, with no value', async () => {
+            const bareFixture = TestBed.createComponent(MinRowsBareHost);
+            await settle(bareFixture);
+
+            expect(missingRoom(table(bareFixture))).toBe('calc(9 * var(--ims-table-row-height) + 0px)');
+            expect(missingRoom(minRowsGrid(bareFixture))).toBe('calc(9 * var(--ims-table-row-height) + 0px)');
+            bareFixture.destroy();
         });
 
         it('counts an expandable row once, without its body', async () => {

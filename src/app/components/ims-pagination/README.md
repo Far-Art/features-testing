@@ -159,9 +159,9 @@ name assistive technology lists them by.
 
 ## Rows
 
-- **A short last page.** An `ims-table` stays as tall as a full page of 10 rows,
-  so the bar does not move. With another page size, bind it:
-  `<ims-grid ims-table [imsTableMinRows]="pageSize()">`. For a list that may fit
+- **A short last page.** Add `imsTableMinRows` to the `ims-table`, and it stays
+  as tall as a full page of 10 rows, so the bar does not move. With another page
+  size, bind it: `<ims-grid ims-table [imsTableMinRows]="pageSize()">`. For a list that may fit
   on one page, bind `policies().length > pageSize() ? pageSize() : 0` to keep no
   room for pages it does not have.
 - **Selection.** Give each row of an interactive table an `imsTableRowValue`, so
