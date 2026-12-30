@@ -76,6 +76,32 @@ readonly page = toSignal(toObservable(this.request).pipe(switchMap((request) => 
 Sorting has to happen on the server too: `imsGridSort` would only sort the page
 it is given.
 
+### Turning the page from outside the bar
+
+`next()`, `previous()` and `goTo(pageIndex)` do what the bar's own buttons do.
+Call them in a template through a reference:
+
+```html
+<button type="button" ims-button (click)="pagination.previous()">הקודם</button>
+<button type="button" ims-button (click)="pagination.next()">הבא</button>
+<button type="button" ims-button (click)="pagination.goTo(0)">להתחלה</button>
+
+<ims-pagination #pagination [length]="policies().length" [(pageIndex)]="pageIndex"/>
+```
+
+or in the class through a `viewChild`:
+
+```ts
+private readonly pagination = viewChild.required(ImsPagination);
+
+showFirstPage(): void {
+    this.pagination().goTo(0);
+}
+```
+
+They keep to the pages that exist and do nothing while `disabled`. Setting the
+bound `pageIndex` still works too, but `disabled` does not block it.
+
 ## API
 
 | Member | Default | Purpose |
@@ -86,6 +112,9 @@ it is given.
 | `pageSizeOptions` | `[]` | Sizes in the picker, which shows only when there are some. The size in force is added when missing. |
 | `disabled` | `false` | Blocks paging, such as while a row has unsaved edits. Not needed while a page loads. |
 | `labels` | `null` | Replaces individual texts of `IMS_PAGINATION_LABELS`. |
+| `next()` | | Goes to the next page. Does nothing on the last one, or while `length` is `null`. |
+| `previous()` | | Goes to the previous page. Does nothing on the first one. |
+| `goTo(pageIndex)` | | Goes to a page, from `0`, or to the nearest one that exists. |
 | `rows \| imsPage: pageIndex : pageSize` | `pageSize`: `10` | The rows of one page. |
 
 `IMS_PAGINATION_LABELS` holds the texts for the whole application, in Hebrew by

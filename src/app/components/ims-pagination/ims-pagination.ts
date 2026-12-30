@@ -14,6 +14,7 @@ import {
     model,
     NgZone,
     signal,
+    untracked,
     viewChild
 } from '@angular/core';
 import {IMS_READONLY_STATE, ImsReadonlyStateProvider} from '../../shared/readonly.directive';
@@ -57,6 +58,9 @@ const NEVER_READONLY: ImsReadonlyStateProvider = {
  *     [(pageIndex)]="pageIndex"
  * />
  * ```
+ *
+ * `next()`, `previous()` and `goTo()` turn the page from outside the bar,
+ * through a template reference or a `viewChild`.
  *
  * Its buttons carry the shared button classes without `ims-button-icon`, which
  * sets the native `disabled` attribute: a browser drops focus from a button
@@ -235,22 +239,37 @@ export class ImsPagination {
         });
     }
 
-    protected goTo(pageIndex: number): void {
-        if (!this.disabled()) {
-            this.pageIndex.set(pageIndex);
-        }
+    /**
+     * Goes to a page, counted from `0` as `pageIndex` is, or to the nearest one
+     * that exists. Any page is taken while `length` is not known. Does nothing
+     * while `disabled`.
+     */
+    goTo(pageIndex: number): void {
+        // Untracked, as in the two below, so an effect that turns the page does
+        // not run again whenever the page or the length changes.
+        untracked(() => {
+            if (!this.disabled()) {
+                this.pageIndex.set(clampPageIndex(pageIndex, this.pageCount() ?? Number.POSITIVE_INFINITY));
+            }
+        });
     }
 
-    protected previous(): void {
-        if (!this.previousDisabled()) {
-            this.pageIndex.set(this.currentIndex() - 1);
-        }
+    /** Goes to the previous page. Does nothing on the first one, or while `disabled`. */
+    previous(): void {
+        untracked(() => {
+            if (!this.previousDisabled()) {
+                this.pageIndex.set(this.currentIndex() - 1);
+            }
+        });
     }
 
-    protected next(): void {
-        if (!this.nextDisabled()) {
-            this.pageIndex.set(this.currentIndex() + 1);
-        }
+    /** Goes to the next page. Does nothing on the last one, while `length` is not known, or while `disabled`. */
+    next(): void {
+        untracked(() => {
+            if (!this.nextDisabled()) {
+                this.pageIndex.set(this.currentIndex() + 1);
+            }
+        });
     }
 
     /**

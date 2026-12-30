@@ -116,8 +116,15 @@
         <p>
             בלי <code>imsPage</code>: כל שינוי טוען את העמוד המבוקש, ו-<code>length</code> הוא הסך הכול שהשרת מחזיר.
             העמוד הקודם נשאר עד שהחדש מגיע, ואפשר לדפדף הלאה גם באמצע טעינה. כאן גודל העמוד קבוע: בלי
-            <code>pageSizeOptions</code> אין בורר.
+            <code>pageSizeOptions</code> אין בורר. הכפתורים שמעל הטבלה קוראים ל-<code>previous()</code>,
+            <code>next()</code> ו-<code>goTo()</code> של העימוד.
         </p>
+    </div>
+
+    <div class="pagination-demo__actions">
+        <button type="button" ims-button ims-button-variation="outline" (click)="serverPagination.previous()">הקודם</button>
+        <button type="button" ims-button ims-button-variation="outline" (click)="serverPagination.next()">הבא</button>
+        <button type="button" ims-button ims-button-variation="outline" (click)="serverPagination.goTo(49)">לעמוד 50</button>
     </div>
 
     <div class="pagination-demo__table">
@@ -143,6 +150,7 @@
         </ims-grid>
 
         <ims-pagination
+            #serverPagination
             [length]="serverPage()?.total ?? null"
             [(pageIndex)]="serverPageIndex"
             [labels]="{navigation: 'עמודי הפוליסות מהשרת'}"
