@@ -113,7 +113,7 @@ Some fixes change more than the file:
 - [ ] **ims-text-truncate.directive.spec.ts** (1)
   - `src/app/shared/ims-text-truncate.directive.spec.ts`
     - 7: `prefer-on-push-component-change-detection`: Components should not opt out of the default `ChangeDetectionStrategy.OnPush` change detection strategy
-- [ ] **ims-text-truncate.directive.ts** (5)
+- [x] **ims-text-truncate.directive.ts** (5)
   - `src/app/shared/ims-text-truncate.directive.ts`
     - 90: `no-input-rename`: Input bindings should not be aliased
     - 94: `no-input-rename`: Input bindings should not be aliased

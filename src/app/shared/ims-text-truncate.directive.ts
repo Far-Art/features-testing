@@ -96,17 +96,17 @@ export class ImsTextTruncateDirective implements OnDestroy {
      * Ignored on an `<input>`, `<textarea>` or `<select>` host, which is already a
      * clipping box.
      */
-    readonly display = input<string | null>('block', {alias: 'imsTruncateDisplay'});
+    readonly display = input<string | null>('block', {alias: 'imsTextTruncateDisplay'});
 
     /** Adds `tabindex="0"` so a normally non-focusable host can reveal the tooltip by keyboard. */
     readonly focusable = input<boolean, boolean | string | null | undefined>(false, {
-        alias: 'imsTruncateFocusable',
+        alias: 'imsTextTruncateFocusable',
         transform: booleanAttribute
     });
 
     /** Disables tooltip creation while preserving any configured truncation styles. */
     readonly popoverDisabled = input<boolean, boolean | string | null | undefined>(false, {
-        alias: 'imsTruncatePopoverDisabled',
+        alias: 'imsTextTruncatePopoverDisabled',
         transform: booleanAttribute
     });
 
@@ -116,11 +116,11 @@ export class ImsTextTruncateDirective implements OnDestroy {
      * Ignored on an `<input>`, `<textarea>` or `<select>` host, which its own
      * stylesheet sizes.
      */
-    readonly maxWidth = input<string | number | null>('100%', {alias: 'imsTruncateMaxWidth'});
+    readonly maxWidth = input<string | number | null>('100%', {alias: 'imsTextTruncateMaxWidth'});
 
     /** Maximum tooltip width. Numeric values are treated as pixels. */
     readonly popoverMaxWidth = input<string | number>('min(36rem, calc(100vw - 24px))', {
-        alias: 'imsTruncatePopoverMaxWidth'
+        alias: 'imsTextTruncatePopoverMaxWidth'
     });
 
     /**
