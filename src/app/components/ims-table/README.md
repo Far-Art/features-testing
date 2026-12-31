@@ -355,6 +355,14 @@ The viewport's scrollbar makes its rows narrower than the header and footer.
 (`--ims-grid-scrollbar-gutter`), so the columns line up with and without a
 scrollbar, and the header band still reaches the frame.
 
+Give every column a `width` or a `minWidth` here, as a length, a percentage or,
+for `width`, an `fr`. The rows cannot share the header's columns through
+`subgrid`, so a column sized by its content is measured twice, from the header's
+text and from the rendered rows' text, and the two do not line up. That is any
+column with neither, one with only a `maxWidth` such as `50%`, and one that uses
+`max-content`. `imsTextTruncate` does not help: cut text still counts at its full
+length.
+
 The grid writes its columns to two custom properties, which differ only in that
 scrollbar. Read them when debugging, but don't set them:
 
