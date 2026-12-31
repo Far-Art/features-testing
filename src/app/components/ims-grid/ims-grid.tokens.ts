@@ -1,5 +1,6 @@
 import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
 import {InjectionToken, Signal, TemplateRef} from '@angular/core';
+import {ImsGridColumnTrack} from './ims-grid-track';
 
 
 export type ImsGridAppearance = 'default';
@@ -24,8 +25,8 @@ export interface ImsGridRowContext {
     /** Returns the row/header host element used for ownership and DOM relation checks. */
     getHostElement(): HTMLElement;
 
-    /** Returns a header-declared CSS track for the requested column, when one exists. */
-    resolveColumnTrack(columnIndex: number): string | null;
+    /** Returns a header-declared track for the requested column, when one exists. */
+    resolveColumnTrack(columnIndex: number): ImsGridColumnTrack | null;
 
     /** Returns what `cell` draws ahead of its own content: the row's lead, in its first cell only. */
     resolveLead(cell: HTMLElement): TemplateRef<ImsGridRowLeadContext> | null;

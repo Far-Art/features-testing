@@ -1,5 +1,6 @@
 import {NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, signal} from '@angular/core';
+import {ImsGridColumnTrack, resolveDeclaredTrack} from './ims-grid-track';
 import {IMS_GRID_CONTEXT, IMS_GRID_ROW_CONTEXT, ImsGridRowLeadContext} from './ims-grid.tokens';
 
 type ResolvedCellSpan =
@@ -39,7 +40,12 @@ let nextCellId = 0;
  * `span="1 / 3"` to span visible grid columns one through two.
  */
 export class ImsGridCell {
-    /** Fixed column track width consumed from the header row. */
+    /**
+     * Column track width consumed from the header row: a length, a percentage of
+     * the grid, or a share of its leftover width such as `1fr`. `minWidth` and
+     * `maxWidth` bound it, so `width="1fr" maxWidth="50%"` flexes up to half
+     * the grid.
+     */
     readonly width = input<string | number | undefined>(undefined);
     /**
      * Minimum column track width consumed from the header row.
@@ -133,7 +139,7 @@ export class ImsGridCell {
         return this.elementRef.nativeElement.parentElement;
     }
 
-    /** Normalized fixed width input, when supplied. */
+    /** Normalized width input, when supplied. */
     get widthCss(): string | null {
         const width = this.width();
         if (width === undefined || width === null) {
@@ -164,37 +170,15 @@ export class ImsGridCell {
     }
 
     /**
-     * CSS grid track expression contributed by this cell when it is in a header row.
+     * Column track contributed by this cell when it is in a header row.
      *
-     * A fixed width opts out of intrinsic sizing. A minimum on its own takes a
-     * share of the leftover width, whatever the content. A maximum on its own
-     * still lets body cells influence the final track size.
+     * A width opts out of intrinsic sizing, within the minimum and maximum. A
+     * minimum on its own takes a share of the leftover width, whatever the
+     * content. A maximum on its own still lets body cells influence the final
+     * track size.
      */
-    get columnTrackCss(): string | null {
-        const width = this.widthCss;
-        if (width) {
-            return width;
-        }
-
-        const minWidth = this.minWidthCss;
-        const maxWidth = this.maxWidthCss;
-        if (minWidth && maxWidth) {
-            return `minmax(${minWidth}, ${maxWidth})`;
-        }
-
-        if (minWidth) {
-            return `minmax(${minWidth}, 1fr)`;
-        }
-
-        if (maxWidth) {
-            if (isFlexibleTrack(maxWidth)) {
-                return `minmax(auto, ${maxWidth})`;
-            }
-
-            return `fit-content(${maxWidth})`;
-        }
-
-        return null;
+    get columnTrack(): ImsGridColumnTrack | null {
+        return resolveDeclaredTrack(this.widthCss, this.minWidthCss, this.maxWidthCss);
     }
 
     /** Minimum visible column count implied by an explicit logical range. */
@@ -264,8 +248,4 @@ function toCssLength(value: string | number): string {
     }
 
     return normalized;
-}
-
-function isFlexibleTrack(value: string): boolean {
-    return /^-?\d*\.?\d+fr$/i.test(value);
 }

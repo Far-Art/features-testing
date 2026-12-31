@@ -18,6 +18,7 @@ import {
     untracked
 } from '@angular/core';
 import {ImsGridCell} from './ims-grid-cell';
+import {ImsGridColumnTrack} from './ims-grid-track';
 import {
     IMS_GRID_CONTEXT,
     IMS_GRID_ROW_CONTEXT,
@@ -193,10 +194,10 @@ export class ImsGridRow implements ImsGridRowContext {
         return this.hostElement;
     }
 
-    /** Returns the CSS track declared by the header cell at `columnIndex`, when set. */
-    resolveColumnTrack(columnIndex: number): string | null {
+    /** Returns the track declared by the header cell at `columnIndex`, when set. */
+    resolveColumnTrack(columnIndex: number): ImsGridColumnTrack | null {
         const cells = this.resolvePrimaryContainerCells(this.ownCells());
-        return cells[columnIndex]?.columnTrackCss ?? null;
+        return cells[columnIndex]?.columnTrack ?? null;
     }
 
     /** Returns the row's lead for its first cell, and nothing for the others or in a row without one. */

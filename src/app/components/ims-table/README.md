@@ -355,6 +355,19 @@ The viewport's scrollbar makes its rows narrower than the header and footer.
 (`--ims-grid-scrollbar-gutter`), so the columns line up with and without a
 scrollbar, and the header band still reaches the frame.
 
+The grid writes its columns to two custom properties, which differ only in that
+scrollbar. Read them when debugging, but don't set them:
+
+| Property | Lays out | Scrollbar |
+| --- | --- | --- |
+| `--ims-grid-template` | The rows in the viewport | Not in it: it is already out of their width. |
+| `--ims-grid-host-template` | The grid itself, and through `subgrid` its header, footer and any rows outside the viewport | Added to the end rail and taken out of percentages, so `50%` is as wide as in the rows. |
+
+Without a scrollbar both give the same columns. A `columnTemplate` of your own
+goes into both. Keep the structure of the generated one: the start rail, the
+columns with a `var(--ims-grid-column-gap)` track between them, and
+`var(--ims-grid-offset-end)` last, which is where the scrollbar is added.
+
 ## Colors
 
 All colors are custom properties. Each one inherits unless noted, so it can be
@@ -473,6 +486,14 @@ none of its columns can grow — all fixed widths, or `minmax(…, max-content)`
 the end rail takes the leftover width, so rows, the header band and the
 separators still reach the frame. `.ims-table-new__cell--numeric` lines digits up with `tabular-nums`
 on the end edge, in a header cell too, sort header included.
+
+`minWidth` and `maxWidth` also bound a `width`, and as in CSS the minimum wins
+over a smaller maximum. `width="1fr" maxWidth="50%"` shares the leftover width
+with the other `fr` columns until the column reaches half the grid; the others
+then take what it leaves. A percentage is of the grid's width, less the
+scrollbar of a virtual viewport in it. The share is approximate, though never
+past the maximum, beside both another `fr` column and one sized by its content,
+or with more than three other `fr` columns that have a maximum, or a minimum.
 
 A control in an `ims-grid` cell fills its column unless it has a width of its
 own, and its column never gets narrower than the control's minimum width. A

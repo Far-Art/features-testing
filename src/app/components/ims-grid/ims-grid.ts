@@ -1,10 +1,15 @@
 import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
 import {ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, forwardRef, inject, input, NgZone, Signal, signal} from '@angular/core';
 import {IMS_TABLE_CONTEXT} from '../ims-table/ims-table.tokens';
+import {ImsGridColumnTrack, resolveColumnTracks} from './ims-grid-track';
 import {IMS_GRID_CONTEXT, IMS_GRID_ROW_LEAD, ImsGridAppearance, ImsGridContext, ImsGridRowContext, ImsGridSemantics} from './ims-grid.tokens';
 
-/** The end rail as it appears in a column template. */
+/** The rails and the gutter as they appear in a column template. */
+const START_RAIL = 'var(--ims-grid-offset-start)';
+const COLUMN_GAP = 'var(--ims-grid-column-gap)';
 const END_RAIL = 'var(--ims-grid-offset-end)';
+/** Scrollbar width of a virtual viewport inside the grid. */
+const SCROLLBAR_GUTTER = 'var(--ims-grid-scrollbar-gutter)';
 
 @Component({
     selector: 'ims-grid',
@@ -156,11 +161,11 @@ export class ImsGrid implements ImsGridContext {
     /**
      * CSS `grid-template-columns` value applied to the root grid.
      *
-     * A header cell `width` is authoritative. Otherwise header and body cell
-     * intrinsic sizes both contribute, with optional minWidth/maxWidth
-     * constraints. Offset inputs are modeled as real grid tracks so components
-     * spanning the whole grid keep their natural width while cells align inside
-     * the offset rails.
+     * A header cell `width` is authoritative within its minWidth/maxWidth.
+     * Without one, header and body cell intrinsic sizes both contribute, with
+     * the same optional constraints. Offset inputs are modeled as real grid
+     * tracks so components spanning the whole grid keep their natural width
+     * while cells align inside the offset rails.
      */
     readonly resolvedColumnTemplate: Signal<string> = computed(() => {
         const explicitTemplate = this.columnTemplate()?.trim();
@@ -175,10 +180,13 @@ export class ImsGrid implements ImsGridContext {
 
         const headerRow = this.rows().find((row) => row.headerCellCount() > 0);
         const defaultTrack = this.defaultColumnTrack().trim() || 'auto';
-        const columnTracks: string[] = [];
+        const declaredTracks: ImsGridColumnTrack[] = [];
         for (let index = 0; index < columnCount; index += 1) {
-            columnTracks.push(headerRow?.resolveColumnTrack(index) ?? defaultTrack);
+            declaredTracks.push(headerRow?.resolveColumnTrack(index) ?? {css: defaultTrack, cap: null});
         }
+
+        const gaps = columnCount > 1 ? [`${COLUMN_GAP} * ${columnCount - 1}`] : [];
+        const columnTracks = resolveColumnTracks(declaredTracks, [START_RAIL, END_RAIL, ...gaps]);
 
         // A table paints its rows edge to edge inside its frame. When no column
         // can take the grid's leftover width, the end rail takes it, so the
@@ -191,10 +199,22 @@ export class ImsGrid implements ImsGridContext {
      * The template the grid itself is laid out on: the shared one, with the
      * scrollbar of a virtual viewport added to the end rail. The viewport's rows
      * use the shared one, since the scrollbar is already out of their width.
+     * Percentages leave the scrollbar out here too, or the header's would come
+     * out wider than the rows'.
      */
-    protected readonly hostColumnTemplate: Signal<string> = computed(() =>
-        this.resolvedColumnTemplate().replaceAll(END_RAIL, `calc(${END_RAIL} + var(--ims-grid-scrollbar-gutter))`)
-    );
+    protected readonly hostColumnTemplate: Signal<string> = computed(() => {
+        const template = this.resolvedColumnTemplate()
+                             .replace(/(\d*\.?\d+)%/g, `calc($1% - ${SCROLLBAR_GUTTER} * $1 / 100)`);
+        // Only the rail itself, which comes last: a capped column's track also
+        // names it, in a sum whose 100% has just had the scrollbar taken out.
+        const railStart = template.lastIndexOf(END_RAIL);
+        if (railStart < 0) {
+            return template;
+        }
+
+        const railEnd = railStart + END_RAIL.length;
+        return `${template.slice(0, railStart)}calc(${END_RAIL} + ${SCROLLBAR_GUTTER})${template.slice(railEnd)}`;
+    });
 
     constructor() {
         const document = this.hostElement.ownerDocument;
@@ -241,11 +261,11 @@ export class ImsGrid implements ImsGridContext {
 }
 
 function buildTemplateWithOffsetRails(columnTracks: readonly string[], fillEndRail: boolean): string {
-    const tracks = ['var(--ims-grid-offset-start)'];
+    const tracks = [START_RAIL];
 
     columnTracks.forEach((track, index) => {
         if (index > 0) {
-            tracks.push('var(--ims-grid-column-gap)');
+            tracks.push(COLUMN_GAP);
         }
 
         tracks.push(track);

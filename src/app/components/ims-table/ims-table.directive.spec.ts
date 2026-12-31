@@ -359,6 +359,32 @@ class MinRowsExpandableHost {
 class MinRowsBareHost {}
 
 /** Every variation but the default, which has no class of its own. */
+/** What a header cell declares for its column. */
+interface HeaderColumn {
+    readonly width?: string | number;
+    readonly minWidth?: string | number;
+    readonly maxWidth?: string | number;
+}
+
+@Component({
+    imports: [ImsGrid, ImsGridCell, ImsGridRow, ImsTableDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        <ims-grid id="columns" ims-table>
+            <ims-grid-header>
+                @for (column of columns(); track $index) {
+                    <ims-grid-cell [width]="column.width" [minWidth]="column.minWidth" [maxWidth]="column.maxWidth">
+                        Title
+                    </ims-grid-cell>
+                }
+            </ims-grid-header>
+        </ims-grid>
+    `
+})
+class ColumnWidthsHost {
+    readonly columns = signal<readonly HeaderColumn[]>([]);
+}
+
 const VARIATIONS: readonly ImsTableVariation[] = ['dark', 'dark-gradient', 'light'];
 
 describe('ImsTableDirective', () => {
@@ -1166,6 +1192,95 @@ describe('ImsTableDirective', () => {
             (gridRow(fixture, 'b').querySelector('ims-grid-cell') as HTMLElement).click();
 
             expect(host.clicks).toEqual(['b']);
+        });
+    });
+
+    describe('with widths bounded by minWidth and maxWidth', () => {
+        let fixture: ComponentFixture<ColumnWidthsHost>;
+
+        beforeEach(async () => {
+            await TestBed.configureTestingModule({imports: [ColumnWidthsHost]}).compileComponents();
+            fixture = TestBed.createComponent(ColumnWidthsHost);
+        });
+
+        afterEach(() => fixture.destroy());
+
+        /** The grid's template for `columns`, with the rails and the gutter by their short names. */
+        async function template(columns: readonly HeaderColumn[], property = '--ims-grid-template'): Promise<string> {
+            fixture.componentInstance.columns.set(columns);
+            await settle(fixture);
+            return gridById(fixture, 'columns').style.getPropertyValue(property)
+                                               .replaceAll('var(--ims-grid-offset-start)', 'start')
+                                               .replaceAll('var(--ims-grid-offset-end)', 'end')
+                                               .replaceAll('var(--ims-grid-column-gap)', 'gap')
+                                               .replaceAll('var(--ims-grid-scrollbar-gutter)', 'scrollbar');
+        }
+
+        // jsdom lays nothing out, so these check the track each header cell asks for.
+        it.each<[string, HeaderColumn, string]>([
+            ['caps a length', {width: '20rem', maxWidth: '10%'}, 'min(20rem, 10%)'],
+            ['raises a length to its minimum', {width: '5%', minWidth: '10rem'}, 'max(10rem, 5%)'],
+            [
+                'lets the minimum win over a smaller maximum',
+                {width: '20rem', minWidth: '15rem', maxWidth: '10rem'},
+                'max(15rem, min(20rem, 10rem))'
+            ],
+            ['reads numbers as pixels', {width: 200, maxWidth: 120}, 'min(200px, 120px)'],
+            ['keeps a length whose maximum is a keyword', {width: '20rem', maxWidth: 'max-content'}, '20rem'],
+            ['gives an fr width its minimum', {width: '2fr', minWidth: '20rem'}, 'minmax(20rem, 2fr)'],
+            ['stops an fr width at its content', {width: '1fr', maxWidth: 'max-content'}, 'minmax(auto, max-content)'],
+            ['stops at the content without a width', {maxWidth: 'max-content'}, 'minmax(auto, max-content)'],
+            ['fits the content up to a maximum', {maxWidth: '50%'}, 'fit-content(50%)'],
+            ['leaves a track function alone', {width: 'minmax(5rem, 1fr)', maxWidth: '50%'}, 'minmax(5rem, 1fr)']
+        ])('%s', async (_, column, track) => {
+            expect(await template([column, {width: '1fr'}])).toBe(`start ${track} gap 1fr end`);
+        });
+
+        it('caps an fr column at the smaller of its maximum and its share', async () => {
+            expect(await template([{width: '1fr', maxWidth: '50%'}, {width: '2fr'}, {width: '5rem'}])).toBe(
+                'start minmax(auto, min(50%, calc((100% - start - end - gap * 2 - 5rem) * 1 / 3))) gap 2fr gap 5rem end'
+            );
+        });
+
+        it('keeps the minimum of a capped fr column', async () => {
+            expect(await template([{width: '1fr', minWidth: '8rem', maxWidth: '50%'}, {width: '1fr'}]))
+                .toContain('start minmax(8rem, min(50%, ');
+        });
+
+        it('gives a capped fr column what another one leaves at its own maximum', async () => {
+            expect(await template([{width: '1fr', maxWidth: '60%'}, {width: '1fr', maxWidth: '20%'}])).toContain(
+                'start minmax(auto, min(60%, max('
+                + 'calc((100% - start - end - gap * 1) * 1 / 2), '
+                + 'calc((100% - start - end - gap * 1 - 20%) * 1 / 1)))) '
+            );
+        });
+
+        it('takes the minimum of another fr column out of the share', async () => {
+            expect(await template([{width: '1fr', maxWidth: '60%'}, {minWidth: '12rem'}])).toContain(
+                'start minmax(auto, min(60%, min('
+                + 'calc((100% - start - end - gap * 1) * 1 / 2), '
+                + 'calc((100% - start - end - gap * 1 - 12rem) * 1 / 1)))) '
+            );
+        });
+
+        it('leaves a keyword minimum out of the share, where it would not be valid', async () => {
+            expect(await template([{width: '1fr', maxWidth: '50%'}, {width: '1fr', minWidth: 'max-content'}])).toBe(
+                'start minmax(auto, min(50%, calc((100% - start - end - gap * 1) * 1 / 2))) gap minmax(max-content, 1fr) end'
+            );
+        });
+
+        it('fills the frame with the end rail when every column is capped', async () => {
+            expect(await template([{width: '1fr', maxWidth: '50%'}, {width: '5rem'}])).toMatch(/ gap 5rem minmax\(end, 1fr\)$/);
+        });
+
+        it('takes the scrollbar of a virtual viewport out of percentages once', async () => {
+            const columns = [{width: '1fr', maxWidth: '50%'}, {width: '1fr'}];
+
+            expect(await template(columns, '--ims-grid-host-template')).toBe(
+                'start minmax(auto, min(calc(50% - scrollbar * 50 / 100), '
+                + 'calc((calc(100% - scrollbar * 100 / 100) - start - end - gap * 1) * 1 / 2))) '
+                + 'gap 1fr calc(end + scrollbar)'
+            );
         });
     });
 
